@@ -38,7 +38,7 @@ const l1Find=x=>({t:'choose',head:{kind:'ear',tap:[[x.k,x.st]]},opts:()=>pickN(L
  prompt:[[x.k+'... '+x.k+' कित सै? हाथ लगाओ।',`${x.st}... ${x.st} kit sai? Haath lagaao.`]],after:[['यो सै '+x.k+'!',`Yo sai ${x.st}!`]]});
 const L1=[];
 L.forEach(x=>{
- L1.push({t:'intro',text:x.k,pic:x.p,cap:`<b>${x.k}</b> से ${x.w}`,tapA:[[x.k,x.st]],tapB:[[x.w,x.wt]],
+ L1.push({t:'intro',learn:'letter',text:x.k,pic:x.p,cap:`<b>${x.k}</b> से ${x.w}`,tapA:[[x.k,x.st]],tapB:[[x.w,x.wt]],
   prompt:[['यो सै '+x.k+'।',`Yo sai ${x.st}.`],[x.k+' से '+x.w+'।',`${x.st} se ${x.wt}.`]]});
  L1.push(l1Pic(x));L1.push(l1Find(x));
 });
@@ -65,7 +65,7 @@ const L2=[
  syFind(SY[1]),syFind(SY[2])
 ];
 W.forEach(x=>{
- L2.push({t:'build',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
+ L2.push({t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
  L2.push(wRead(x));
 });
 const typeStep=(x,seq,hint,keys)=>({t:'type',x,seq,hint,keys,prompt:[[x.w+' लिखो।',x.wt+' likho.'],hint[0]]});
@@ -84,19 +84,54 @@ LESSONS.forEach(l=>l.steps.push({t:'end'}));
 
 const PRAISE=[['शाबाश!','Shaabaash!'],['घणा बढ़िया!','Ghana badhiya!'],['वाह भई, सही!','Waah bhai, sahi!'],['बिल्कुल ठीक!','Bilkul theek!']];
 
-// Saved in this browser only: stars, where each lesson was left, which lessons are finished
-let state={lesson:0,step:-1,stars:0},STEPS=L1,inPractice=false,mem={at:[0,0],fin:[false,false]};
-try{const s=JSON.parse(localStorage.getItem('akshar1')||'null');
- if(s){if(typeof s.stars==='number')state.stars=Math.max(0,Math.floor(s.stars));
-  const at=Array.isArray(s.at)?s.at:[s.at];LESSONS.forEach((l,n)=>{if(Number.isInteger(at[n])&&at[n]>0&&at[n]<l.steps.length-1)mem.at[n]=at[n];if(Array.isArray(s.fin)&&s.fin[n]===true)mem.fin[n]=true})}
-}catch(e){}
-const save=()=>{
- if(!inPractice&&state.step>=0){const last=state.step>=STEPS.length-1;mem.at[state.lesson]=last?0:state.step;if(last)mem.fin[state.lesson]=true}
- try{localStorage.setItem('akshar1',JSON.stringify({stars:state.stars,at:mem.at,fin:mem.fin}))}catch(e){}
+// ---- progress: saved on this phone only (localStorage 'akshar1'); nothing is sent anywhere ----
+// at: step to resume in each lesson, max: furthest step reached (the forward arrow may go up to it),
+// fin: lessons finished, day: learning streak, bk: 1 once a backup has been shown.
+const NL=LESSONS.length;
+const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}; // local date as 20261213
+const dayNo=n=>Math.round(Date.UTC(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100)/864e5);
+let state={lesson:0,step:-1,stars:0},STEPS=L1,inPractice=false,pmax=0;
+const fresh=()=>({at:Array(NL).fill(0),max:Array(NL).fill(0),fin:Array(NL).fill(false),day:{last:0,streak:0,total:0},bk:0});
+let mem=fresh();
+const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+// Reads saved or restored progress defensively: anything odd is ignored, never trusted.
+const clean=(s)=>{
+ const m=fresh();let stars=0;
+ if(!s||typeof s!=='object')return {m,stars};
+ if(int(s.stars,0,1e6))stars=s.stars;
+ const at=Array.isArray(s.at)?s.at:[s.at],mx=Array.isArray(s.max)?s.max:[];
+ LESSONS.forEach((l,n)=>{const last=l.steps.length-1;
+  if(Array.isArray(s.fin)&&s.fin[n]===true)m.fin[n]=true;
+  if(int(at[n],1,last-1))m.at[n]=at[n];
+  m.max[n]=m.fin[n]?last:Math.max(m.at[n],int(mx[n],0,last)?mx[n]:0);
+ });
+ const d=s.day;
+ if(d&&int(d.last,20200101,29991231)&&int(d.streak,0,1e5)&&int(d.total,0,1e5))m.day={last:d.last,streak:d.streak,total:d.total};
+ if(s.bk===1)m.bk=1;
+ return {m,stars};
 };
+try{const c=clean(JSON.parse(localStorage.getItem('akshar1')||'null'));mem=c.m;state.stars=c.stars}catch(e){}
+const store=()=>{try{localStorage.setItem('akshar1',JSON.stringify({v:2,stars:state.stars,at:mem.at,max:mem.max,fin:mem.fin,day:mem.day,bk:mem.bk}))}catch(e){}};
+const save=()=>{
+ if(!inPractice&&state.step>=0){const n=state.lesson,last=STEPS.length-1,end=state.step>=last;
+  mem.max[n]=Math.max(mem.max[n],state.step);
+  mem.at[n]=end?0:state.step;if(end)mem.fin[n]=true}
+ store();
+};
+// A learning day counts once something is learned that day. Missing days just starts the count again, no scolding.
+const markToday=()=>{const t=today(),d=mem.day;if(d.last===t)return;
+ d.streak=d.last&&dayNo(t)-dayNo(d.last)===1?d.streak+1:1;d.total++;d.last=t;keepSafe()};
+const streakNow=()=>{const d=mem.day;return d.last&&dayNo(today())-dayNo(d.last)<=1?d.streak:0};
+const isOpen=n=>n===0||mem.fin[n-1]||mem.max[n]>0;
+const learned=kind=>LESSONS.reduce((a,l,n)=>a+l.steps.filter((st,i)=>st.learn===kind&&(mem.fin[n]||i<mem.max[n])).length,0);
+// Ask the browser to keep this site's data even when the phone runs low on space.
+// Chrome and Safari decide silently; Firefox would show a permission box, so it is skipped there.
+let askedKeep=false;
+function keepSafe(){if(askedKeep||/Firefox\//.test(navigator.userAgent))return;askedKeep=true;
+ try{navigator.storage?.persisted?.().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}}
 
 const $=id=>document.getElementById(id);
-const stage=$('stage'),next=$('next'),speakBtn=$('speak'),dots=$('dots');
+const stage=$('stage'),next=$('next'),back=$('back'),speakBtn=$('speak'),dots=$('dots');
 let current=null,idle=null,done=false;
 
 // ---- voice ----
@@ -191,41 +226,90 @@ const confetti=(n=40)=>{
 };
 
 // ---- rendering ----
-const drawDots=()=>{dots.innerHTML=state.step<0?'':STEPS.slice(0,-1).map((_,n)=>`<i class="${n<state.step?'on':n===state.step?'now':''}"></i>`).join('')};
+const drawDots=()=>{const mx=maxReached();dots.innerHTML=state.step<0?'':STEPS.slice(0,-1).map((_,n)=>`<i class="${n===state.step?'now':n<=mx?'on':''}"></i>`).join('')};
 const armIdle=()=>{clearTimeout(idle);if(!done&&current)idle=setTimeout(()=>{current.prompt&&say(current.prompt)},9000)};
-const suggested=()=>mem.fin[0]?1:0;
-const HOMESAY=()=>[[mem.fin[0]?'राम राम जी! नया पाठ तैयार सै, चमकते बटन पै हाथ लगाओ।':'राम राम जी! शुरू करण खातर चमकते बटन पै हाथ लगाओ।',mem.fin[0]?'Raam raam ji! Naya paath taiyaar sai, chamakte button pai haath lagaao.':'Raam raam ji! Shuru karan khaatar chamakte button pai haath lagaao.']];
+const maxReached=()=>inPractice?pmax:mem.max[state.lesson];
+// Timers belong to the screen that set them, so moving back or forward quickly never mixes screens up
+let view=0;const later=(fn,ms)=>{const v=view;setTimeout(()=>{if(v===view)fn()},ms)};
+let lead=null;const sayStep=p=>{const l=lead;lead=null;say(l?[...l,...p]:p)};
+
+// ---- journey map (home) ----
+const TICK=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1f9d55" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOCK=`<svg viewBox="0 0 48 48" class="lock"><path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="21" width="30" height="22" rx="6" fill="currentColor"/><circle cx="24" cy="31" r="3.5" fill="var(--card)"/></svg>`;
+const FLAME=`<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ff7a1a" stroke="#1d1a4d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 13c1.5 1.5 2.5 2.5 2.5 4a2.5 2.5 0 0 1-5 0c0-1.5 1-2.5 2.5-4z" fill="#ffd23f"/></svg>`;
+const SOON=3; // locked stops shown after the real lessons, so the learner sees the road ahead
+const suggested=()=>{for(let n=0;n<NL;n++)if(isOpen(n)&&!mem.fin[n])return n;return -1};
+const countsSay=()=>{
+ const a=learned('letter'),w=learned('word'),st=streakNow(),out=[];
+ if(a||w)out.push([`थमनै ${a?a+' अक्षर':''}${a&&w?' अर ':''}${w?w+' शब्द':''} सीख लिए सैं।`,`Thamnai ${a?a+' akshar':''}${a&&w?' ar ':''}${w?w+' shabd':''} seekh liye sain.`]);
+ if(st>=2)out.push([`आज लगातार ${st} दिन हो गए। घणा बढ़िया!`,`Aaj lagaataar ${st} din ho gaye. Ghana badhiya!`]);
+ else if(mem.day.total>=2)out.push([`थम ${mem.day.total} दिन तै सीख रहे सो।`,`Tham ${mem.day.total} din tai seekh rahe so.`]);
+ return out;
+};
+const HOMESAY=()=>{
+ const sg=suggested(),out=[['राम राम जी!','Raam raam ji!'],...countsSay()];
+ if(sg<0)out.push(['सारे पाठ पूरे हो गए! पुराणे पाठ फेर खेलो, नये पाठ जल्दी आवैंगे।','Saare paath poore ho gaye! Puraane paath pher khelo, naye paath jaldi aavainge.']);
+ else if(mem.at[sg])out.push(['जित छोड्या था, उड़ै तै आगे चालो। चमकते बटन पै हाथ लगाओ।','Jit chhodya tha, udai tai aage chaalo. Chamakte button pai haath lagaao.']);
+ else if(sg>0)out.push(['नया पाठ तैयार सै, चमकते बटन पै हाथ लगाओ।','Naya paath taiyaar sai, chamakte button pai haath lagaao.']);
+ else out.push(['शुरू करण खातर चमकते बटन पै हाथ लगाओ।','Shuru karan khaatar chamakte button pai haath lagaao.']);
+ return out;
+};
+const openLesson=n=>{
+ state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;
+ if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){} // phone's back button returns to the map
+ if(mem.at[n])lead=[['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']];
+ else if(mem.fin[n])lead=[['यो पाठ फेर तै। आगे के तीर तै आगे भी जा सको सो।','Yo paath pher tai. Aage ke teer tai aage bhi ja sako so.']];
+ go(mem.at[n]);
+};
+const renderMap=()=>{
+ const sg=suggested(),st=streakNow();
+ current={prompt:HOMESAY()};
+ const stops=LESSONS.map((l,n)=>{
+  const last=l.steps.length-1,fin=mem.fin[n],open=isOpen(n),now=n===sg;
+  const pct=fin?100:Math.round(mem.max[n]/last*100);
+  const cls=fin?'done':now?'now':open?'open':'locked';
+  return `<li class="stop ${cls} ${n%2?'r':'l'}"><button class="node" data-n="${n}" aria-label="पाठ ${n+1}${fin?' पूरा':open?'':' बंद'}"><span class="letter">${l.icon}</span>${PIC[l.pic]}${fin?`<span class="badge">${TICK}</span>`:''}</button><span class="num" aria-hidden="true">${n+1}</span>${!fin&&open&&pct>0?`<span class="bar" aria-hidden="true"><i data-w="${pct}"></i></span>`:''}</li>`;
+ }).concat(Array.from({length:SOON},(_,k)=>`<li class="stop locked soon ${(NL+k)%2?'r':'l'}"><button class="node" data-soon="1" aria-label="जल्दी आवैगा">${LOCK}</button><span class="num" aria-hidden="true">${NL+k+1}</span></li>`));
+ const link=(i)=>`<li class="link ${i%2?'rl':'lr'}" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M30 0C30 22 70 18 70 40"/></svg></li>`;
+ stage.innerHTML=`<div class="map"><button class="stats" id="stats" aria-label="मेरी पढ़ाई">${FACE(true)}<span class="chip">${STARON}<b>${state.stars}</b></span>${st?`<span class="chip">${FLAME}<b>${st}</b></span>`:''}</button><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
+ stage.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'); // set from script: the CSP forbids inline style attributes
+ $('stats').onclick=()=>say(countsSay().length?countsSay():[['एक एक अक्षर सीखते चालो। हर दिन थोड़ा।','Ek ek akshar seekhte chaalo. Har din thoda.']]);
+ stage.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
+  const n=b.dataset.soon?-1:+b.dataset.n;
+  if(n<0){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['यो पाठ जल्दी आवैगा।','Yo paath jaldi aavaiga.']]);return}
+  if(!isOpen(n)){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');oops();say([['यो पाठ अभी बंद सै। पहलां चमकता पाठ पूरा करो।','Yo paath abhi band sai. Pahlaan chamakta paath poora karo.']]);return}
+  openLesson(n);
+ });
+ // Bring today's stop (or the last finished one) to the middle of the screen, scrolling only up and down
+ const target=stage.querySelector('.stop.now')||[...stage.querySelectorAll('.stop.done')].pop(),box=stage.parentElement;
+ if(target){const r=target.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTop+=r.top-b.top-(box.clientHeight-r.height)/2}
+};
 const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}">${o.pic?PIC[o.pic]:`<span class="letter${o.text.length>1?' sm':''}">${o.text}</span>`}</button>`;
 
 const render=()=>{
- drawDots();done=false;next.classList.remove('show');showInstall(state.step<0);
- if(state.step<0){current={prompt:HOMESAY()};
-  const sg=suggested();
-  stage.innerHTML=`<div class="start">${FACE(true)}<h1>पढ़ना सीखें</h1><div class="lessons">${LESSONS.map((l,n)=>`<button class="lesson${n===sg?' sug':''}" data-n="${n}" aria-label="पाठ ${n+1}"><span class="letter">${l.icon}</span>${PIC[l.pic]}${mem.fin[n]?`<span class="badge">${STARON}</span>`:''}</button>`).join('')}</div></div>`;
-  stage.querySelectorAll('.lesson').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;
-   if(mem.at[n])say([['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']]);
-   go(mem.at[n])});
-  return;
- }
+ view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0);
+ document.body.classList.toggle('home',state.step<0);
+ back.classList.toggle('show',state.step>0);
+ if(state.step<0){renderMap();armIdle();return}
  const S=STEPS[state.step];
  if(S.t==='intro'){
   current={prompt:S.prompt};
   stage.innerHTML=`<div class="pair"><button class="big letter" id="tapA" aria-label="${S.text}">${S.text}</button><button class="big pic" id="tapB" aria-label="फोटू">${PIC[S.pic]}</button></div><div class="word" aria-hidden="true">${S.cap}</div>`;
   $('tapA').onclick=()=>say(S.tapA);$('tapB').onclick=()=>say(S.tapB);
-  say(S.prompt);setTimeout(()=>{done=true;next.classList.add('show')},1800);
+  sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},1800);
  }
  else if(S.t==='matra'){
   current={prompt:S.prompt};
   stage.innerHTML=`<div class="eq"><button class="big letter" id="tapA" aria-label="${S.a}">${S.a}</button><span>+</span><button class="big letter matra" id="tapM" aria-label="आ की मात्रा"><span>ा</span></button><span>=</span><button class="big letter wide hot" id="tapR" aria-label="${S.r}">${S.r}</button></div>`;
   $('tapA').onclick=()=>say([[S.a,S.a]]);$('tapM').onclick=()=>say([['आ की मात्रा','aa ki maatra']]);$('tapR').onclick=()=>say([[S.r,S.r]]);
-  say(S.prompt);setTimeout(()=>{done=true;next.classList.add('show')},2200);
+  sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},2200);
  }
  else if(S.t==='build'){
   const x=S.x;current={prompt:S.prompt};
   stage.innerHTML=`<div class="eq">${x.parts.map((p,n)=>`<button class="big letter part" data-n="${n}" aria-label="${p[0]}">${p[0]}</button>`).join('<span>+</span>')}</div><div class="pair"><button class="big letter wide" id="tapW" aria-label="${x.w}">${x.w}</button><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button></div>`;
   stage.querySelectorAll('.part').forEach(b=>b.onclick=()=>say([x.parts[+b.dataset.n]]));
   $('tapW').onclick=$('tapP').onclick=()=>say([...x.parts,[x.w,x.wt]]);
-  say(S.prompt);setTimeout(()=>{done=true;next.classList.add('show')},2400);
+  sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},2400);
  }
  else if(S.t==='choose'){
   current={prompt:S.prompt,ok:S.ok,after:S.after};const h=S.head;
@@ -234,7 +318,7 @@ const render=()=>{
    :`<div class="prompt"><button class="big letter${h.wide?' wide':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
   stage.innerHTML=head+`<div class="choices">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
   $('tapH').onclick=()=>say(h.tap);
-  say(S.prompt);
+  sayStep(S.prompt);
  }
  else if(S.t==='type'){
   const x=S.x,seq=S.seq;let pos=0,miss=0;
@@ -249,17 +333,18 @@ const render=()=>{
    else{miss++;oops();b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['ना, यो ना।','Na, yo na.'],S.hint[pos]]);
     if(miss>=2)stage.querySelector(`.key[data-k="${seq[pos]}"]`)?.classList.add('hint');}
   });
-  say(S.prompt);
+  sayStep(S.prompt);
  }
  else if(S.t==='end'){
   const Ls=LESSONS[state.lesson];
   current={prompt:[inPractice?['घणा बढ़िया! एक और राउंड?','Ghana badhiya! Ek aur round?']:Ls.done[0],['और खेलणा हो तो तारे आला बटन दबाओ।','Aur khelna ho to taare aala button dabaao.']]};
   stage.innerHTML=`<div class="start">${FACE(true)}<div class="stars" aria-label="तारे">${Array.from({length:Math.min(state.stars,24)},()=>STARON).join('')}</div><div class="pair"><button id="more" class="ear" aria-label="एक और राउंड"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd23f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
-  $('more').onclick=()=>{STEPS=[...Ls.practice(),{t:'end'}];inPractice=true;go(0)};
+  $('more').onclick=()=>{STEPS=[...Ls.practice(),{t:'end'}];inPractice=true;pmax=0;go(0)};
   $('again').onclick=()=>$('home').click();
   say(current.prompt);confetti(70);yay();done=true;
  }
  stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>pick(b));
+ if(state.step<maxReached())next.classList.add('show'); // already seen: the forward arrow may skip ahead
  armIdle();
 };
 
@@ -267,7 +352,7 @@ const win=(el)=>{
  done=true;clearTimeout(idle);
  el.classList.add('yes');
  stage.querySelectorAll('.choice').forEach(c=>{if(c!==el)c.style.opacity=.3});
- state.stars++;save();
+ state.stars++;markToday();save();
  el.insertAdjacentHTML('beforeend',`<span class="cheer">${STARON.replace('<svg','<svg width="48" height="48"')}</span>`);
  const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
  yay();confetti();say([p,...current.after]);
@@ -283,11 +368,17 @@ const pick=(b)=>{
  }
 };
 
-const go=(n)=>{state.step=n;save();render();stage.querySelector('button')?.focus({preventScroll:true})};
+const go=(n)=>{state.step=n;if(inPractice)pmax=Math.max(pmax,n);if(n>0&&!inPractice)markToday();save();render();stage.querySelector('button')?.focus({preventScroll:true})};
 next.onclick=()=>{if(state.step<STEPS.length-1)go(state.step+1)};
+back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
 speakBtn.onclick=()=>{if(current?.prompt){say(current.prompt);armIdle()}};
-$('home').onclick=()=>{inPractice=false;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();if(e.key==='ArrowRight'&&next.classList.contains('show'))next.click()});
+const goHome=()=>{inPractice=false;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
+// Home button and the phone's own back button both lead to the journey map (progress is already saved)
+$('home').onclick=()=>{if(history.state?.akshar)history.back();else goHome()};
+window.addEventListener('popstate',()=>{if(closeBackup()||closeHelp())return;if(state.step>=0)goHome()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHelp();closeBackup()}
+ if(e.key==='ArrowRight'&&next.classList.contains('show'))next.click();
+ if(e.key==='ArrowLeft'&&back.classList.contains('show'))back.click()});
 
 // ---- add to home screen (install) ----
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -299,9 +390,9 @@ const INSTALL_SAY=[['इसनै फोन पै लगा ल्यो। फ
 const HELP_SAY=isIOS
  ?[['इसनै फोन पै लगाण खातर, नीचे तीर आले बटन पै हाथ लगाओ।','Isnai phone pai lagaan khaatar, neeche teer aale button pai haath lagaao.'],['फेर, होम स्क्रीन पै जोड़ो, दबाओ। फेर, ऐड, दबाओ।','Pher, home screen pai jodo, dabaao. Pher, add, dabaao.']]
  :[['इसनै फोन पै लगाण खातर, ऊपर तीन बिंदी आले बटन पै हाथ लगाओ।','Isnai phone pai lagaan khaatar, oopar teen bindi aale button pai haath lagaao.'],['फेर, होम स्क्रीन पै जोड़ो, या, इंस्टॉल, दबाओ।','Pher, home screen pai jodo, ya, install, dabaao.']];
-const showInstall=(home)=>{onHome=home;installBtn.classList.toggle('show',home&&!isStandalone());if(home)applyUpdateIfSafe()};
+const showInstall=(home)=>{onHome=home;installBtn.classList.toggle('show',home&&!isStandalone());showBackup(home);if(home)applyUpdateIfSafe()};
 const openHelp=()=>{help.classList.add('open');$('helpClose').focus();say(HELP_SAY)};
-const closeHelp=()=>{if(!help.classList.contains('open'))return;help.classList.remove('open');try{speechSynthesis.cancel()}catch(e){}installBtn.focus({preventScroll:true});applyUpdateIfSafe()};
+const closeHelp=()=>{if(!help.classList.contains('open'))return false;help.classList.remove('open');try{speechSynthesis.cancel()}catch(e){}installBtn.focus({preventScroll:true});applyUpdateIfSafe();return true};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall(onHome)});
 installBtn.onclick=async()=>{
  if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;say(INSTALL_SAY);try{await p.prompt();await p.userChoice}catch(e){}}
@@ -310,17 +401,67 @@ installBtn.onclick=async()=>{
 $('helpSay').onclick=()=>say(HELP_SAY);
 $('helpClose').onclick=closeHelp;
 help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
-const keepSafe=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}};
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;closeHelp();showInstall(onHome);keepSafe();
  say([['घणा बढ़िया! इब फोन पै अक्षर का बटन आ गया। यो बिना नेट के भी चालैगा।','Ghana badhiya! Ib phone pai akshar ka button aa gaya. Yo bina net ke bhi chaalaiga.']])});
 if(isStandalone())keepSafe();
+
+// ---- backup to a new phone, with no account ----
+// The whole progress fits in a short link: #r=... after the app's address. The part after # never
+// leaves the phone when the link is opened (browsers do not send it to the server), so nothing is
+// uploaded anywhere. The old phone shows it as a QR code (the new phone's camera opens it), or shares
+// it, for example to the learner's own WhatsApp. Opening the link merges it with what is already on
+// the phone, keeping the furthest progress of each, so a restore can never lose anything.
+const bkBtn=$('backupBtn'),bkSheet=$('backup');
+const packProgress=()=>['2',state.stars,mem.at.join('-'),mem.max.join('-'),mem.fin.reduce((a,f,n)=>a|(f?1<<n:0),0),mem.day.last,mem.day.streak,mem.day.total].join('.');
+const backupLink=()=>location.origin+location.pathname+'#r='+packProgress();
+const unpack=(txt)=>{
+ if(!/^[0-9.\-]{1,200}$/.test(txt))return null;
+ const f=txt.split('.');if(f[0]!=='2'||f.length!==8)return null;
+ const nums=t=>t.split('-').map(Number),fb=Number(f[4]);
+ return clean({stars:Number(f[1]),at:nums(f[2]),max:nums(f[3]),fin:LESSONS.map((_,n)=>(fb>>n&1)===1),day:{last:Number(f[5]),streak:Number(f[6]),total:Number(f[7])}});
+};
+const restoreFromLink=()=>{
+ const h=location.hash;if(!h.startsWith('#r='))return;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} // tidy the address
+ const got=unpack(h.slice(3));if(!got)return;
+ const o=got.m;
+ LESSONS.forEach((_,n)=>{
+  if(o.max[n]>mem.max[n]){mem.max[n]=o.max[n];mem.at[n]=o.at[n]}
+  mem.fin[n]=mem.fin[n]||o.fin[n];if(mem.fin[n])mem.max[n]=LESSONS[n].steps.length-1;
+ });
+ state.stars=Math.max(state.stars,got.stars);
+ const a=mem.day,b=o.day;
+ mem.day={last:Math.max(a.last,b.last),streak:a.last===b.last?Math.max(a.streak,b.streak):(a.last>b.last?a:b).streak,total:Math.max(a.total,b.total)};
+ mem.bk=1;store();keepSafe();
+ restored=true;
+};
+let restored=false;
+const BK_SAY=[['नया फोन ल्यो तो, उसके कैमरे तै इस चौकोर की फोटू खींचो, अर जो लिंक आवै उसनै खोलो।','Naya phone lyo to, uske camere tai is chaukor ki photu kheencho, ar jo link aavai usnai kholo.'],['थारी सारी पढ़ाई नये फोन मैं आ जावैगी।','Thaari saari padhaai naye phone main aa jaavaigi.'],['या फेर, भेजण आले बटन तै इसनै अपणे WhatsApp पै भेज ल्यो।','Ya pher, bhejan aale button tai isnai apne WhatsApp pai bhej lyo.']];
+function showBackup(home){bkBtn.classList.toggle('show',home&&state.stars>0);bkBtn.classList.toggle('nudge',home&&!mem.bk&&mem.fin.some(Boolean))}
+const openBackup=()=>{
+ const link=backupLink();
+ $('qr').innerHTML=self.AksharQR?.svg(link)||'';
+ bkSheet.classList.add('open');$('bkClose').focus();
+ mem.bk=1;store();showBackup(true);
+ say(BK_SAY);
+};
+function closeBackup(){if(!bkSheet.classList.contains('open'))return false;bkSheet.classList.remove('open');try{speechSynthesis.cancel()}catch(e){}bkBtn.focus({preventScroll:true});applyUpdateIfSafe();return true}
+bkBtn.onclick=openBackup;
+$('bkSay').onclick=()=>say(BK_SAY);
+$('bkClose').onclick=closeBackup;
+bkSheet.addEventListener('click',e=>{if(e.target===bkSheet)closeBackup()});
+$('bkShare').onclick=async()=>{
+ const url=backupLink();
+ if(navigator.share){try{await navigator.share({title:'अक्षर – मेरी पढ़ाई',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);say([['लिंक कॉपी हो गया। इसनै WhatsApp पै चिपका कै भेज ल्यो।','Link copy ho gaya. Isnai WhatsApp pai chipka kai bhej lyo.']])}catch(e){}
+};
 
 // ---- offline: service worker with a safe update ----
 // A new version downloads quietly in the background. It is switched on only while the
 // learner is on the home screen, never in the middle of a lesson (progress is saved first).
 let waitingWorker=null,updating=false;
 function applyUpdateIfSafe(){
- if(waitingWorker&&onHome&&!help.classList.contains('open')&&!updating){updating=true;save();waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
+ if(waitingWorker&&onHome&&!help.classList.contains('open')&&!bkSheet.classList.contains('open')&&!updating){updating=true;save();waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
@@ -335,5 +476,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  });
 }
 
+restoreFromLink();
 render();
+if(restored){confetti(70);current={prompt:[['थारी पुराणी पढ़ाई आ गई! चालो आगे सीखां।','Thaari puraani padhaai aa gayi! Chaalo aage seekhaan.'],...current.prompt]};armIdle()}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#r=')){restoreFromLink();if(restored&&state.step<0)render()}});
 }

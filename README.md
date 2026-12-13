@@ -9,7 +9,8 @@ It is a Progressive Web App (PWA): open the link once, add it to the home screen
 | File | What it does |
 | --- | --- |
 | `index.html` | The page. Strict Content-Security-Policy: only files from this site can load. |
-| `js/app.js` | Lessons, voice, progress, install button, offline update logic. |
+| `js/app.js` | Lessons, voice, journey map, progress, backup, install button, offline update logic. |
+| `js/qr.js` | Small QR code maker written for this app (no outside library), used for the backup code. |
 | `css/app.css` | Styles. |
 | `sw.js` | Service worker: saves every file on the phone so the app works offline. |
 | `manifest.webmanifest` | App name, icon and colours used when it is installed. |
@@ -23,7 +24,16 @@ The whole app is about 250 KB, downloaded once.
 - Lesson 1: letters क घ ब म with pictures (केला, घर, बस, मछली), ending with reading a bus-stop sign.
 - Lesson 2: the आ matra and blending syllables into words (चाय, ताला, माला, कार), typing on a big simple keyboard, ending with reading a dhaba sign.
 
-Mistakes only fade the wrong option and replay the prompt. Progress resumes where the learner left off.
+Mistakes only fade the wrong option and replay the prompt.
+
+## Journey map and saved progress
+
+- **Home is a journey map:** a winding road of lesson stops. A finished stop has a green tick, today's stop glows, later stops are locked (a lesson opens when the one before it is finished). A started lesson shows a small progress bar. Tapping a finished stop replays it.
+- **Inside a lesson:** a back arrow (bottom left) goes to the previous screen; the forward arrow goes ahead once a screen is done, or straight away on any screen already seen. Replaying a finished lesson lets the learner page through all of it. The phone's own back button returns to the map.
+- **Resume:** every step is saved on the phone as it happens. Opening a lesson again continues exactly where the learner stopped, and the voice says so.
+- **Counts and streak:** the top of the map shows stars and the number of learning days in a row. Tapping it (and the home greeting) says aloud, for example, "थमनै 4 अक्षर अर 4 शब्द सीख लिए सैं" and "आज लगातार 3 दिन हो गए". A missed day simply starts the count again; there is no scolding.
+- **Keeping data safe:** once the learner makes progress the app asks the browser to keep its data even when the phone is low on space (`navigator.storage.persist()`; skipped on Firefox, which would show a permission box).
+- **Move to a new phone (no account):** the two-phones button on the map opens a QR code and a share button. The new phone's camera opens the code (or the learner taps the link sent to their own WhatsApp) and the progress is merged in, keeping the furthest progress of each lesson, so a restore never loses anything. The progress travels in the part of the link after `#`, which browsers never send to the server. Tested in Chromium; not yet tried on an iPhone, where a home-screen app keeps its data apart from Safari.
 
 ## Installing on a phone
 
@@ -41,7 +51,8 @@ Mistakes only fade the wrong option and replay the prompt. Progress resumes wher
 ## Privacy and security
 
 - No accounts, no analytics, no trackers, no ads, no third-party requests (the font is self-hosted).
-- Nothing leaves the device. Only the star count and lesson position are stored, in the browser's `localStorage` under the key `akshar1`.
+- Nothing leaves the device. Only stars, lesson positions, finished lessons and learning-day counts are stored, in the browser's `localStorage` under the key `akshar1`. No names, phone numbers or other personal data are asked for or stored.
+- The backup link holds only those numbers. When it is opened, every value is checked and anything unexpected is ignored.
 - Content-Security-Policy blocks inline scripts and any outside resources.
 
 ## Run locally
