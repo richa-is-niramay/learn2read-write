@@ -108,18 +108,41 @@ const pickVoices=()=>{
  fallbackVoice=v.find(x=>/en[-_]IN/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;
 };
 if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.('voiceschanged',pickVoices)}
+// A lone letter or syllable (क, घ, का, मा) is spoken on its own, slower and a bit longer,
+// so the learner hears the full sound "ka", "gha", "kaa" and not a clipped "k".
+// A bare consonant is always a letter. A syllable with a matra (का) or a romanised one (ka) is
+// treated as a letter only when it is the whole line or sits next to "...", since words like को, तो, ka are common.
+const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
+const SYL=/^[\u0915-\u0939\u0958-\u095F]\u093C?[\u093E-\u094C]?[\u0901\u0902]?$/;
+const ROMAN_SYL=/^[bcdfghjklmnpqrstvwyz]{1,3}(a|aa|i|ee|u|oo|e|ai|o|au)$/i;
+const LETTER_RATE=.55,TALK_RATE=.82;
+const chunks=(text,isHi)=>{
+ const words=text.trim().split(/\s+/).filter(Boolean),out=[];let buf=[];
+ const flush=()=>{const t=buf.join(' ').trim();if(t&&/\p{L}/u.test(t))out.push([t,TALK_RATE]);buf=[]};
+ words.forEach((w,i)=>{
+  const core=w.replace(/[।!?.,…]+/g,'');
+  const nearDots=/(\.\.\.|…)$/.test(w)||(i>0&&/(\.\.\.|…)$/.test(words[i-1]));
+  const isLetter=core&&(isHi?(CONS.test(core)||(SYL.test(core)&&(words.length===1||nearDots))):(ROMAN_SYL.test(core)&&(words.length===1||nearDots)));
+  if(isLetter){flush();out.push([core,LETTER_RATE])}else buf.push(w);
+ });
+ flush();
+ return out;
+};
 const say=(parts)=>{
  // parts: array of [hindi, roman]
  if(!('speechSynthesis' in window))return;
  speechSynthesis.cancel();
  speakBtn.classList.add('say');
- parts.forEach(([hi,ro],n)=>{
-  const u=new SpeechSynthesisUtterance(hiVoice?hi:ro);
+ const queue=[];
+ parts.forEach(([hi,ro])=>queue.push(...chunks(hiVoice?hi:ro,!!hiVoice)));
+ queue.forEach(([text,rate],n)=>{
+  const u=new SpeechSynthesisUtterance(text);
   if(hiVoice){u.voice=hiVoice;u.lang=hiVoice.lang}else if(fallbackVoice){u.voice=fallbackVoice;u.lang=fallbackVoice.lang}
-  u.rate=.82;u.pitch=1.05;
-  if(n===parts.length-1)u.onend=u.onerror=()=>speakBtn.classList.remove('say');
+  u.rate=rate;u.pitch=1.05;
+  if(n===queue.length-1)u.onend=u.onerror=()=>speakBtn.classList.remove('say');
   speechSynthesis.speak(u);
  });
+ if(!queue.length)speakBtn.classList.remove('say');
 };
 
 // ---- sound effects ----
