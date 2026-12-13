@@ -55,7 +55,9 @@ Service workers need `https` or `localhost`.
 
 ## Publishing (shareable link)
 
-Any static host works. With GitHub Pages: repository Settings → Pages → Deploy from a branch → `main` / root. The link will be `https://<owner>.github.io/learn2read-write/`. All paths are relative, so the app works from that sub-folder.
+Hosted on **Vercel** (team-true-education): every merge to `main` deploys the live link, and every pull request gets its own preview link. `vercel.json` adds security headers (no framing, no sniffing, no referrer, camera and microphone off) and makes sure phones always check for a new `sw.js`. There is no build step.
+
+Any other static host works too. With GitHub Pages: repository Settings → Pages → Deploy from a branch → `main` / root. The link will be `https://<owner>.github.io/learn2read-write/`. All paths are relative, so the app works from that sub-folder.
 
 ## Later: Play Store app
 
