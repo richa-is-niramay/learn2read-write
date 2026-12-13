@@ -110,39 +110,65 @@ const pickVoices=()=>{
 if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.('voiceschanged',pickVoices)}
 // A lone letter or syllable (क, घ, का, मा) is spoken on its own, slower and a bit longer,
 // so the learner hears the full sound "ka", "gha", "kaa" and not a clipped "k".
-// A bare consonant is always a letter. A syllable with a matra (का) or a romanised one (ka) is
-// treated as a letter only when it is the whole line or sits next to "...", since words like को, तो, ka are common.
+// Many voices say a bare क as just "k", so for speech a bare consonant gets its vowel written
+// out (क → कअ). That is heard as "ka" whether the voice reads it as one sound or letter by letter.
+// A syllable with a matra (का) or a romanised one (ka) counts as a letter only next to "...", before
+// से / se / मैं / main, after बणै / banai, or in a short line, since words like का, ka are also common grammar words.
 const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
-const SYL=/^[\u0915-\u0939\u0958-\u095F]\u093C?[\u093E-\u094C]?[\u0901\u0902]?$/;
-const ROMAN_SYL=/^[bcdfghjklmnpqrstvwyz]{1,3}(a|aa|i|ee|u|oo|e|ai|o|au)$/i;
-const LETTER_RATE=.55,TALK_RATE=.82;
+const HI_SYL=new Set([...SY.map(x=>x.k),...W.flatMap(x=>x.parts.map(p=>p[0]))].filter(k=>!CONS.test(k)));
+const ROMAN_LETTERS=new Set([...L.map(x=>x.st),...SY.map(x=>x.st),...W.flatMap(x=>x.parts.map(p=>p[1])),'cha','ya','ra']);
+const LETTER_NEXT=new Set(['से','मैं','se','main']),LETTER_PREV=new Set(['बणै','banai']);
+const LETTER_RATE=.5,TALK_RATE=.82;
+const strip=w=>w.replace(/[।!?.,…]+/g,'');
 const chunks=(text,isHi)=>{
  const words=text.trim().split(/\s+/).filter(Boolean),out=[];let buf=[];
  const flush=()=>{const t=buf.join(' ').trim();if(t&&/\p{L}/u.test(t))out.push([t,TALK_RATE]);buf=[]};
  words.forEach((w,i)=>{
-  const core=w.replace(/[।!?.,…]+/g,'');
-  const nearDots=/(\.\.\.|…)$/.test(w)||(i>0&&/(\.\.\.|…)$/.test(words[i-1]));
-  const isLetter=core&&(isHi?(CONS.test(core)||(SYL.test(core)&&(words.length===1||nearDots))):(ROMAN_SYL.test(core)&&(words.length===1||nearDots)));
-  if(isLetter){flush();out.push([core,LETTER_RATE])}else buf.push(w);
+  const core=strip(w);
+  const ctx=words.length<=3||/(\.\.\.|…)$/.test(w)||(i>0&&/(\.\.\.|…)$/.test(words[i-1]))||(i+1<words.length&&LETTER_NEXT.has(strip(words[i+1]).toLowerCase()))||(i>0&&LETTER_PREV.has(strip(words[i-1]).toLowerCase()));
+  let say=null;
+  if(isHi){
+   if(CONS.test(core))say=core+'अ';
+   else if(HI_SYL.has(core)&&ctx)say=core;
+  }else if(ROMAN_LETTERS.has(core.toLowerCase())&&ctx){
+   const r=core.toLowerCase();say=/[^a]a$/.test(r)?r+'h':r; // ka → kah, so English voices keep the vowel
+  }
+  if(say){flush();out.push([say,LETTER_RATE])}else buf.push(w);
  });
  flush();
  return out;
 };
+// Pauses are real timers, not punctuation: each piece is spoken, we wait for the voice to say it
+// has finished (onend), then wait this long before the next piece. Tune here.
+const LETTER_PAUSE_MS=800; // after a letter, e.g. "ka" ... "se kela"
+const LINE_PAUSE_MS=300;   // between ordinary sentences
+let sayRun=0;
 const say=(parts)=>{
  // parts: array of [hindi, roman]
  if(!('speechSynthesis' in window))return;
+ const run=++sayRun; // a newer say() stops this one, including its pending pauses
  speechSynthesis.cancel();
  speakBtn.classList.add('say');
  const queue=[];
  parts.forEach(([hi,ro])=>queue.push(...chunks(hiVoice?hi:ro,!!hiVoice)));
- queue.forEach(([text,rate],n)=>{
+ const finish=()=>{if(run===sayRun)speakBtn.classList.remove('say')};
+ const step=n=>{
+  if(run!==sayRun)return;
+  if(n>=queue.length)return finish();
+  const [text,rate]=queue[n],isLetter=rate===LETTER_RATE;
   const u=new SpeechSynthesisUtterance(text);
   if(hiVoice){u.voice=hiVoice;u.lang=hiVoice.lang}else if(fallbackVoice){u.voice=fallbackVoice;u.lang=fallbackVoice.lang}
   u.rate=rate;u.pitch=1.05;
-  if(n===queue.length-1)u.onend=u.onerror=()=>speakBtn.classList.remove('say');
+  let moved=false;
+  // Some phones never fire onend, so a backup timer (generous estimate of the speaking time) moves on too.
+  const backup=setTimeout(()=>go(),Math.max(1500,text.length*180/rate)+1000);
+  const go=()=>{if(moved)return;moved=true;clearTimeout(backup);
+   if(n+1>=queue.length)return finish();
+   setTimeout(()=>step(n+1),isLetter?LETTER_PAUSE_MS:LINE_PAUSE_MS)};
+  u.onend=u.onerror=go;
   speechSynthesis.speak(u);
- });
- if(!queue.length)speakBtn.classList.remove('say');
+ };
+ step(0);
 };
 
 // ---- sound effects ----
