@@ -1,0 +1,313 @@
+'use strict';
+// Akshar: voice-first Hindi reading lessons. Everything runs on the device; nothing is sent anywhere.
+{
+const PIC={
+banana:`<svg viewBox="0 0 120 120"><path d="M88 18c4-2 9 0 9 4l-3 6c6 30-8 66-50 74-12 2-22-2-24-8 0-3 3-4 7-4 30 0 52-24 54-62l-1-6c2-2 5-3 8-4z" fill="#ffd23f" stroke="#7a5a00" stroke-width="4" stroke-linejoin="round"/><path d="M84 34c2 32-16 58-48 64" fill="none" stroke="#e0a800" stroke-width="5" stroke-linecap="round"/><path d="M90 16l4-8" stroke="#6b4a1e" stroke-width="7" stroke-linecap="round"/></svg>`,
+house:`<svg viewBox="0 0 120 120"><path d="M14 58 60 18l46 40" fill="#e5306f" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M24 54h72v50H24z" fill="#ffe7b0" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M50 104V76h20v28" fill="#1257b8" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><rect x="32" y="64" width="14" height="14" fill="#9fd8ff" stroke="#1d1a4d" stroke-width="4"/><rect x="74" y="64" width="14" height="14" fill="#9fd8ff" stroke="#1d1a4d" stroke-width="4"/><path d="M8 106h104" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+bus:`<svg viewBox="0 0 120 120"><rect x="10" y="26" width="100" height="62" rx="12" fill="#e8251a" stroke="#1d1a4d" stroke-width="5"/><path d="M10 66h100" stroke="#ffd23f" stroke-width="7"/><g fill="#9fd8ff" stroke="#1d1a4d" stroke-width="4"><rect x="18" y="34" width="18" height="20" rx="3"/><rect x="42" y="34" width="18" height="20" rx="3"/><rect x="66" y="34" width="18" height="20" rx="3"/><rect x="90" y="34" width="14" height="26" rx="3"/></g><g fill="#2b2b2b" stroke="#1d1a4d" stroke-width="4"><circle cx="32" cy="90" r="11"/><circle cx="88" cy="90" r="11"/></g><g fill="#bbb"><circle cx="32" cy="90" r="4"/><circle cx="88" cy="90" r="4"/></g><path d="M6 106h108" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+fish:`<svg viewBox="0 0 120 120"><path d="M92 60 112 40v40z" fill="#ff8a3d" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><ellipse cx="56" cy="60" rx="44" ry="28" fill="#2aa7c9" stroke="#1d1a4d" stroke-width="5"/><path d="M50 34c8 10 8 42 0 52" fill="none" stroke="#1d1a4d" stroke-width="4" stroke-linecap="round" opacity=".5"/><circle cx="32" cy="54" r="6" fill="#fff" stroke="#1d1a4d" stroke-width="3"/><circle cx="31" cy="54" r="2.6" fill="#1d1a4d"/><path d="M18 68q6 4 12 2" fill="none" stroke="#1d1a4d" stroke-width="3.5" stroke-linecap="round"/></svg>`
+};
+const STAR=`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#fff4d6" stroke="#1d1a4d" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const STARON=STAR.replace('#fff4d6','#ffd23f');
+const EAR=`<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const FACE=(happy)=>`<svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1d1a4d" stroke-width="4"><path d="M60 4v14M60 102v14M4 60h14M102 60h14M20 20l10 10M90 90l10 10M20 100l10-10M90 30l10-10" stroke-linecap="round" stroke="#e5306f"/><circle cx="60" cy="60" r="38" fill="#ffd23f"/></g><circle cx="46" cy="54" r="5" fill="#1d1a4d"/><circle cx="74" cy="54" r="5" fill="#1d1a4d"/><circle cx="38" cy="68" r="6" fill="#ff8fa3" opacity=".7"/><circle cx="82" cy="68" r="6" fill="#ff8fa3" opacity=".7"/><path d="${happy?'M42 70q18 20 36 0z':'M44 72q16 10 32 0'}" fill="${happy?'#e5306f':'none'}" stroke="#1d1a4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+
+// New pictures for lesson 2
+Object.assign(PIC,{
+tea:`<svg viewBox="0 0 120 120"><path d="M50 30q-6-8 0-14M62 30q-6-8 0-14M74 30q-6-8 0-14" fill="none" stroke="#8a7a6a" stroke-width="4" stroke-linecap="round"/><path d="M34 38h52l-7 62H41z" fill="#dff3ff" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M37 52h46l-5 46H42z" fill="#c07a3a"/><path d="M40 70h40" stroke="#a5642c" stroke-width="3"/><path d="M14 106h92" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+lock:`<svg viewBox="0 0 120 120"><path d="M40 54V38a20 20 0 0 1 40 0v16" fill="none" stroke="#8a95a3" stroke-width="10"/><path d="M40 54V38a20 20 0 0 1 40 0v16" fill="none" stroke="#1d1a4d" stroke-width="3"/><rect x="26" y="52" width="68" height="54" rx="10" fill="#ffd23f" stroke="#1d1a4d" stroke-width="5"/><circle cx="60" cy="74" r="7" fill="#1d1a4d"/><path d="M60 78v14" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/></svg>`,
+garland:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="2.5">${Array.from({length:16},(_,n)=>{const a=n/16*Math.PI*2;return `<circle cx="${(60+36*Math.sin(a)).toFixed(1)}" cy="${(52-34*Math.cos(a)).toFixed(1)}" r="9" fill="${n%2?'#ff8a1d':'#ffd23f'}"/>`}).join('')}<path d="M60 86v18" stroke-width="5"/><circle cx="60" cy="108" r="7" fill="#e5306f"/></g></svg>`,
+car:`<svg viewBox="0 0 120 120"><path d="M14 74l8-22q4-10 14-10h46q10 0 15 10l9 22v16H14z" fill="#f4f4f4" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M30 56l5-9q2-3 6-3h16v12zM63 44h17q4 0 6 3l5 9H63z" fill="#9fd8ff" stroke="#1d1a4d" stroke-width="4" stroke-linejoin="round"/><rect x="16" y="68" width="10" height="6" rx="2" fill="#ffd23f"/><rect x="94" y="68" width="10" height="6" rx="2" fill="#e8251a"/><g fill="#2b2b2b" stroke="#1d1a4d" stroke-width="4"><circle cx="36" cy="90" r="11"/><circle cx="86" cy="90" r="11"/></g><g fill="#bbb"><circle cx="36" cy="90" r="4"/><circle cx="86" cy="90" r="4"/></g><path d="M6 106h108" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`
+});
+
+// Content: Hindi (Devanagari), learners in Haridwar, Haryanvi-flavoured voice. Each spoken line is [hindi, romanised fallback].
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickN=(arr,keep,n)=>[keep,...shuffle(arr.filter(o=>o!==keep)).slice(0,n)];
+
+// Lesson 1: four letters
+const L=[
+ {k:'क',st:'ka',w:'केला',wt:'kela',p:'banana'},
+ {k:'घ',st:'gha',w:'घर',wt:'ghar',p:'house'},
+ {k:'ब',st:'ba',w:'बस',wt:'bus',p:'bus'},
+ {k:'म',st:'ma',w:'मछली',wt:'machhlee',p:'fish'}
+];
+const picOf=x=>({id:x.p,pic:x.p,label:x.w});
+const l1Pic=x=>({t:'choose',head:{kind:'tile',text:x.k,tap:[[x.k,x.st]]},opts:()=>pickN(L,x,2).map(picOf),ok:x.p,
+ prompt:[[x.k+' से के? सही फोटू पै हाथ लगाओ।',`${x.st} se ke? Sahi photu pai haath lagaao.`]],after:[[x.k+' से '+x.w+'!',`${x.st} se ${x.wt}!`]]});
+const l1Find=x=>({t:'choose',head:{kind:'ear',tap:[[x.k,x.st]]},opts:()=>pickN(L,x,2).map(o=>({id:o.k,text:o.k,label:'अक्षर'})),ok:x.k,
+ prompt:[[x.k+'... '+x.k+' कित सै? हाथ लगाओ।',`${x.st}... ${x.st} kit sai? Haath lagaao.`]],after:[['यो सै '+x.k+'!',`Yo sai ${x.st}!`]]});
+const L1=[];
+L.forEach(x=>{
+ L1.push({t:'intro',text:x.k,pic:x.p,cap:`<b>${x.k}</b> से ${x.w}`,tapA:[[x.k,x.st]],tapB:[[x.w,x.wt]],
+  prompt:[['यो सै '+x.k+'।',`Yo sai ${x.st}.`],[x.k+' से '+x.w+'।',`${x.st} se ${x.wt}.`]]});
+ L1.push(l1Pic(x));L1.push(l1Find(x));
+});
+L1.push({t:'choose',head:{kind:'sign',text:'बस',tap:[['ब... स... बस','ba... s... bus']]},opts:()=>pickN(L,L[2],2).map(picOf),ok:'bus',
+ prompt:[['बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Board pai ke likhya sai? Photu pai haath lagaao.']],after:[['बस! थमनै बोर्ड पढ़ लिया!','Bus! Thamnai board padh liya!']]});
+
+// Lesson 2: the aa matra (ा) and blending letters into words. कार is an English word, common on streets.
+const SY=[{k:'का',st:'kaa'},{k:'मा',st:'maa'},{k:'बा',st:'baa'},{k:'क',st:'ka'},{k:'म',st:'ma'},{k:'ब',st:'ba'}];
+const W=[
+ {w:'चाय',wt:'chaay',p:'tea',parts:[['चा','chaa'],['य','ya']]},
+ {w:'ताला',wt:'taala',p:'lock',parts:[['ता','taa'],['ला','laa']]},
+ {w:'माला',wt:'maala',p:'garland',parts:[['मा','maa'],['ला','laa']]},
+ {w:'कार',wt:'car',p:'car',parts:[['का','kaa'],['र','ra']]}
+];
+const wPic=x=>({id:x.p,pic:x.p,label:x.w});
+const syFind=s=>({t:'choose',head:{kind:'ear',tap:[[s.k,s.st]]},opts:()=>{const base=s.k[0],o=SY.filter(y=>y!==s&&(y.k[0]===base||y.k.length===2));return [s,...shuffle(o).slice(0,2)].map(y=>({id:y.k,text:y.k,label:'अक्षर'}))},ok:s.k,
+ prompt:[[s.k+'... '+s.k+' कित सै? हाथ लगाओ।',`${s.st}... ${s.st} kit sai? Haath lagaao.`]],after:[['यो सै '+s.k+'!',`Yo sai ${s.st}!`]]});
+const wRead=x=>({t:'choose',head:{kind:'tile',wide:1,text:x.w,tap:[...x.parts,[x.w,x.wt]]},opts:()=>pickN(W,x,2).map(wPic),ok:x.p,
+ prompt:[['के लिख्या सै? पढ़ कै सही फोटू पै हाथ लगाओ।','Ke likhya sai? Padh kai sahi photu pai haath lagaao.']],after:[[x.w+'!',x.wt+'!']]});
+const L2=[
+ {t:'matra',a:'क',r:'का',prompt:[['यो डंडा सै आ की मात्रा।','Yo danda sai aa ki maatra.'],['क मैं लगाओ तो बणै का।','Ka main lagaao to banai kaa.'],['क... का।','ka... kaa.']]},
+ syFind(SY[0]),
+ {t:'matra',a:'म',r:'मा',prompt:[['म मैं आ की मात्रा, बणै मा।','Ma main aa ki maatra, banai maa.'],['म... मा।','ma... maa.']]},
+ syFind(SY[1]),syFind(SY[2])
+];
+W.forEach(x=>{
+ L2.push({t:'build',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
+ L2.push(wRead(x));
+});
+const typeStep=(x,seq,hint,keys)=>({t:'type',x,seq,hint,keys,prompt:[[x.w+' लिखो।',x.wt+' likho.'],hint[0]]});
+L2.push(typeStep(W[0],['च','ा','य'],[['च','cha'],['आ की मात्रा','aa ki maatra'],['य','ya']],['च','ा','य','क','ल','त']));
+L2.push(typeStep(W[3],['क','ा','र'],[['क','ka'],['आ की मात्रा','aa ki maatra'],['र','ra']],['क','ा','र','म','ब','च']));
+L2.push({t:'choose',head:{kind:'sign',stall:1,text:'चाय',tap:[['चा... य... चाय','chaa... ya... chaay']]},opts:()=>pickN(W,W[0],2).map(wPic),ok:'tea',
+ prompt:[['ढाबे के बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Dhaabe ke board pai ke likhya sai? Photu pai haath lagaao.']],after:[['चाय! इब थम ढाबे का बोर्ड भी पढ़ सको सो!','Chaay! Ib tham dhaabe ka board bhi padh sako so!']]});
+
+const LESSONS=[
+ {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
+  practice:()=>shuffle([...L.map(l1Pic),...L.map(l1Find)]).slice(0,6)},
+ {steps:L2,icon:'का',pic:'tea',done:[['घणा बढ़िया! थमनै मात्रा जोड़ कै शब्द पढ़ लिए!','Ghana badhiya! Thamnai maatra jod kai shabd padh liye!']],
+  practice:()=>shuffle([...W.map(wRead),...SY.slice(0,3).map(syFind)]).slice(0,6)}
+];
+LESSONS.forEach(l=>l.steps.push({t:'end'}));
+
+const PRAISE=[['शाबाश!','Shaabaash!'],['घणा बढ़िया!','Ghana badhiya!'],['वाह भई, सही!','Waah bhai, sahi!'],['बिल्कुल ठीक!','Bilkul theek!']];
+
+// Saved in this browser only: stars, where each lesson was left, which lessons are finished
+let state={lesson:0,step:-1,stars:0},STEPS=L1,inPractice=false,mem={at:[0,0],fin:[false,false]};
+try{const s=JSON.parse(localStorage.getItem('akshar1')||'null');
+ if(s){if(typeof s.stars==='number')state.stars=Math.max(0,Math.floor(s.stars));
+  const at=Array.isArray(s.at)?s.at:[s.at];LESSONS.forEach((l,n)=>{if(Number.isInteger(at[n])&&at[n]>0&&at[n]<l.steps.length-1)mem.at[n]=at[n];if(Array.isArray(s.fin)&&s.fin[n]===true)mem.fin[n]=true})}
+}catch(e){}
+const save=()=>{
+ if(!inPractice&&state.step>=0){const last=state.step>=STEPS.length-1;mem.at[state.lesson]=last?0:state.step;if(last)mem.fin[state.lesson]=true}
+ try{localStorage.setItem('akshar1',JSON.stringify({stars:state.stars,at:mem.at,fin:mem.fin}))}catch(e){}
+};
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'),next=$('next'),speakBtn=$('speak'),dots=$('dots');
+let current=null,idle=null,done=false;
+
+// ---- voice ----
+let hiVoice=null,fallbackVoice=null;
+const pickVoices=()=>{
+ if(!('speechSynthesis' in window))return;
+ const v=speechSynthesis.getVoices();
+ hiVoice=v.find(x=>/^hi(-|_|$)/i.test(x.lang))||null;
+ fallbackVoice=v.find(x=>/en[-_]IN/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;
+};
+if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.('voiceschanged',pickVoices)}
+// A lone letter or syllable (क, घ, का, मा) is spoken on its own, slower and a bit longer,
+// so the learner hears the full sound "ka", "gha", "kaa" and not a clipped "k".
+// A bare consonant is always a letter. A syllable with a matra (का) or a romanised one (ka) is
+// treated as a letter only when it is the whole line or sits next to "...", since words like को, तो, ka are common.
+const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
+const SYL=/^[\u0915-\u0939\u0958-\u095F]\u093C?[\u093E-\u094C]?[\u0901\u0902]?$/;
+const ROMAN_SYL=/^[bcdfghjklmnpqrstvwyz]{1,3}(a|aa|i|ee|u|oo|e|ai|o|au)$/i;
+const LETTER_RATE=.55,TALK_RATE=.82;
+const chunks=(text,isHi)=>{
+ const words=text.trim().split(/\s+/).filter(Boolean),out=[];let buf=[];
+ const flush=()=>{const t=buf.join(' ').trim();if(t&&/\p{L}/u.test(t))out.push([t,TALK_RATE]);buf=[]};
+ words.forEach((w,i)=>{
+  const core=w.replace(/[।!?.,…]+/g,'');
+  const nearDots=/(\.\.\.|…)$/.test(w)||(i>0&&/(\.\.\.|…)$/.test(words[i-1]));
+  const isLetter=core&&(isHi?(CONS.test(core)||(SYL.test(core)&&(words.length===1||nearDots))):(ROMAN_SYL.test(core)&&(words.length===1||nearDots)));
+  if(isLetter){flush();out.push([core,LETTER_RATE])}else buf.push(w);
+ });
+ flush();
+ return out;
+};
+const say=(parts)=>{
+ // parts: array of [hindi, roman]
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ speakBtn.classList.add('say');
+ const queue=[];
+ parts.forEach(([hi,ro])=>queue.push(...chunks(hiVoice?hi:ro,!!hiVoice)));
+ queue.forEach(([text,rate],n)=>{
+  const u=new SpeechSynthesisUtterance(text);
+  if(hiVoice){u.voice=hiVoice;u.lang=hiVoice.lang}else if(fallbackVoice){u.voice=fallbackVoice;u.lang=fallbackVoice.lang}
+  u.rate=rate;u.pitch=1.05;
+  if(n===queue.length-1)u.onend=u.onerror=()=>speakBtn.classList.remove('say');
+  speechSynthesis.speak(u);
+ });
+ if(!queue.length)speakBtn.classList.remove('say');
+};
+
+// ---- sound effects ----
+let ac=null;
+const tone=(notes,type='sine')=>{
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  notes.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const s=ac.currentTime+t;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)});
+ }catch(e){}
+};
+const yay=()=>tone([[523,0,.18],[659,.1,.18],[784,.2,.3],[1047,.32,.45]],'triangle');
+const oops=()=>tone([[330,0,.18],[262,.14,.25]],'sine');
+const confetti=(n=40)=>{
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const fx=$('fx'),c=['#e5306f','#1257b8','#1f9d55','#ffd23f','#fff'];
+ // Built with DOM styles (not inline style attributes) so the strict Content-Security-Policy holds
+ const frag=document.createDocumentFragment();
+ for(let i=0;i<n;i++){const sp=document.createElement('span');sp.style.left=Math.random()*100+'%';sp.style.background=c[Math.floor(Math.random()*c.length)];sp.style.animationDelay=Math.random()*.5+'s';frag.appendChild(sp)}
+ fx.replaceChildren(frag);
+ setTimeout(()=>fx.replaceChildren(),2400);
+};
+
+// ---- rendering ----
+const drawDots=()=>{dots.innerHTML=state.step<0?'':STEPS.slice(0,-1).map((_,n)=>`<i class="${n<state.step?'on':n===state.step?'now':''}"></i>`).join('')};
+const armIdle=()=>{clearTimeout(idle);if(!done&&current)idle=setTimeout(()=>{current.prompt&&say(current.prompt)},9000)};
+const suggested=()=>mem.fin[0]?1:0;
+const HOMESAY=()=>[[mem.fin[0]?'राम राम जी! नया पाठ तैयार सै, चमकते बटन पै हाथ लगाओ।':'राम राम जी! शुरू करण खातर चमकते बटन पै हाथ लगाओ।',mem.fin[0]?'Raam raam ji! Naya paath taiyaar sai, chamakte button pai haath lagaao.':'Raam raam ji! Shuru karan khaatar chamakte button pai haath lagaao.']];
+const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}">${o.pic?PIC[o.pic]:`<span class="letter${o.text.length>1?' sm':''}">${o.text}</span>`}</button>`;
+
+const render=()=>{
+ drawDots();done=false;next.classList.remove('show');showInstall(state.step<0);
+ if(state.step<0){current={prompt:HOMESAY()};
+  const sg=suggested();
+  stage.innerHTML=`<div class="start">${FACE(true)}<h1>पढ़ना सीखें</h1><div class="lessons">${LESSONS.map((l,n)=>`<button class="lesson${n===sg?' sug':''}" data-n="${n}" aria-label="पाठ ${n+1}"><span class="letter">${l.icon}</span>${PIC[l.pic]}${mem.fin[n]?`<span class="badge">${STARON}</span>`:''}</button>`).join('')}</div></div>`;
+  stage.querySelectorAll('.lesson').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;
+   if(mem.at[n])say([['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']]);
+   go(mem.at[n])});
+  return;
+ }
+ const S=STEPS[state.step];
+ if(S.t==='intro'){
+  current={prompt:S.prompt};
+  stage.innerHTML=`<div class="pair"><button class="big letter" id="tapA" aria-label="${S.text}">${S.text}</button><button class="big pic" id="tapB" aria-label="फोटू">${PIC[S.pic]}</button></div><div class="word" aria-hidden="true">${S.cap}</div>`;
+  $('tapA').onclick=()=>say(S.tapA);$('tapB').onclick=()=>say(S.tapB);
+  say(S.prompt);setTimeout(()=>{done=true;next.classList.add('show')},1800);
+ }
+ else if(S.t==='matra'){
+  current={prompt:S.prompt};
+  stage.innerHTML=`<div class="eq"><button class="big letter" id="tapA" aria-label="${S.a}">${S.a}</button><span>+</span><button class="big letter matra" id="tapM" aria-label="आ की मात्रा"><span>ा</span></button><span>=</span><button class="big letter wide hot" id="tapR" aria-label="${S.r}">${S.r}</button></div>`;
+  $('tapA').onclick=()=>say([[S.a,S.a]]);$('tapM').onclick=()=>say([['आ की मात्रा','aa ki maatra']]);$('tapR').onclick=()=>say([[S.r,S.r]]);
+  say(S.prompt);setTimeout(()=>{done=true;next.classList.add('show')},2200);
+ }
+ else if(S.t==='build'){
+  const x=S.x;current={prompt:S.prompt};
+  stage.innerHTML=`<div class="eq">${x.parts.map((p,n)=>`<button class="big letter part" data-n="${n}" aria-label="${p[0]}">${p[0]}</button>`).join('<span>+</span>')}</div><div class="pair"><button class="big letter wide" id="tapW" aria-label="${x.w}">${x.w}</button><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button></div>`;
+  stage.querySelectorAll('.part').forEach(b=>b.onclick=()=>say([x.parts[+b.dataset.n]]));
+  $('tapW').onclick=$('tapP').onclick=()=>say([...x.parts,[x.w,x.wt]]);
+  say(S.prompt);setTimeout(()=>{done=true;next.classList.add('show')},2400);
+ }
+ else if(S.t==='choose'){
+  current={prompt:S.prompt,ok:S.ok,after:S.after};const h=S.head;
+  const head=h.kind==='ear'?`<div class="prompt"><button class="ear" id="tapH" aria-label="सुनिए">${EAR}</button></div>`
+   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
+   :`<div class="prompt"><button class="big letter${h.wide?' wide':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
+  stage.innerHTML=head+`<div class="choices">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
+  $('tapH').onclick=()=>say(h.tap);
+  say(S.prompt);
+ }
+ else if(S.t==='type'){
+  const x=S.x,seq=S.seq;let pos=0,miss=0;
+  current={prompt:S.prompt,after:[[x.w+'!',x.wt+'!']]};
+  stage.innerHTML=`<div class="pair"><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button><div class="big letter wide typed" id="typed" aria-live="polite"></div></div><div class="keys">${shuffle(S.keys.slice()).map(k=>`<button class="key letter" data-k="${k}" aria-label="${k}">${k==='ा'?'◌ा':k}</button>`).join('')}</div>`;
+  $('tapP').onclick=()=>say(S.prompt);
+  const typed=$('typed');
+  stage.querySelectorAll('.key').forEach(b=>b.onclick=()=>{
+   if(done)return;armIdle();
+   if(b.dataset.k===seq[pos]){pos++;miss=0;typed.textContent=seq.slice(0,pos).join('');stage.querySelectorAll('.key').forEach(k=>k.classList.remove('hint'));tone([[660,0,.12]],'triangle');
+    if(pos===seq.length)win(typed);else say([[typed.textContent,S.hint[pos-1][1]],S.hint[pos]]);}
+   else{miss++;oops();b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['ना, यो ना।','Na, yo na.'],S.hint[pos]]);
+    if(miss>=2)stage.querySelector(`.key[data-k="${seq[pos]}"]`)?.classList.add('hint');}
+  });
+  say(S.prompt);
+ }
+ else if(S.t==='end'){
+  const Ls=LESSONS[state.lesson];
+  current={prompt:[inPractice?['घणा बढ़िया! एक और राउंड?','Ghana badhiya! Ek aur round?']:Ls.done[0],['और खेलणा हो तो तारे आला बटन दबाओ।','Aur khelna ho to taare aala button dabaao.']]};
+  stage.innerHTML=`<div class="start">${FACE(true)}<div class="stars" aria-label="तारे">${Array.from({length:Math.min(state.stars,24)},()=>STARON).join('')}</div><div class="pair"><button id="more" class="ear" aria-label="एक और राउंड"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd23f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
+  $('more').onclick=()=>{STEPS=[...Ls.practice(),{t:'end'}];inPractice=true;go(0)};
+  $('again').onclick=()=>$('home').click();
+  say(current.prompt);confetti(70);yay();done=true;
+ }
+ stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>pick(b));
+ armIdle();
+};
+
+const win=(el)=>{
+ done=true;clearTimeout(idle);
+ el.classList.add('yes');
+ stage.querySelectorAll('.choice').forEach(c=>{if(c!==el)c.style.opacity=.3});
+ state.stars++;save();
+ el.insertAdjacentHTML('beforeend',`<span class="cheer">${STARON.replace('<svg','<svg width="48" height="48"')}</span>`);
+ const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+ yay();confetti();say([p,...current.after]);
+ next.classList.add('show');
+};
+const pick=(b)=>{
+ if(done)return;
+ armIdle();
+ if(b.dataset.k===current.ok)win(b);
+ else{
+  b.classList.add('no');oops();
+  say([['कोई बात ना, फेर कोशिश करो।','Koi baat na, pher koshish karo.'],...current.prompt.slice(-1)]);
+ }
+};
+
+const go=(n)=>{state.step=n;save();render();stage.querySelector('button')?.focus({preventScroll:true})};
+next.onclick=()=>{if(state.step<STEPS.length-1)go(state.step+1)};
+speakBtn.onclick=()=>{if(current?.prompt){say(current.prompt);armIdle()}};
+$('home').onclick=()=>{inPractice=false;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();if(e.key==='ArrowRight'&&next.classList.contains('show'))next.click()});
+
+// ---- add to home screen (install) ----
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(isIOS)document.documentElement.classList.add('ios');
+const installBtn=$('install'),help=$('help');
+let deferredPrompt=null,onHome=false;
+const INSTALL_SAY=[['इसनै फोन पै लगा ल्यो। फेर बिना नेट के भी चालैगा।','Isnai phone pai laga lyo. Pher bina net ke bhi chaalaiga.']];
+const HELP_SAY=isIOS
+ ?[['इसनै फोन पै लगाण खातर, नीचे तीर आले बटन पै हाथ लगाओ।','Isnai phone pai lagaan khaatar, neeche teer aale button pai haath lagaao.'],['फेर, होम स्क्रीन पै जोड़ो, दबाओ। फेर, ऐड, दबाओ।','Pher, home screen pai jodo, dabaao. Pher, add, dabaao.']]
+ :[['इसनै फोन पै लगाण खातर, ऊपर तीन बिंदी आले बटन पै हाथ लगाओ।','Isnai phone pai lagaan khaatar, oopar teen bindi aale button pai haath lagaao.'],['फेर, होम स्क्रीन पै जोड़ो, या, इंस्टॉल, दबाओ।','Pher, home screen pai jodo, ya, install, dabaao.']];
+const showInstall=(home)=>{onHome=home;installBtn.classList.toggle('show',home&&!isStandalone());if(home)applyUpdateIfSafe()};
+const openHelp=()=>{help.classList.add('open');$('helpClose').focus();say(HELP_SAY)};
+const closeHelp=()=>{if(!help.classList.contains('open'))return;help.classList.remove('open');try{speechSynthesis.cancel()}catch(e){}installBtn.focus({preventScroll:true});applyUpdateIfSafe()};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall(onHome)});
+installBtn.onclick=async()=>{
+ if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;say(INSTALL_SAY);try{await p.prompt();await p.userChoice}catch(e){}}
+ else openHelp();
+};
+$('helpSay').onclick=()=>say(HELP_SAY);
+$('helpClose').onclick=closeHelp;
+help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
+const keepSafe=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}};
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;closeHelp();showInstall(onHome);keepSafe();
+ say([['घणा बढ़िया! इब फोन पै अक्षर का बटन आ गया। यो बिना नेट के भी चालैगा।','Ghana badhiya! Ib phone pai akshar ka button aa gaya. Yo bina net ke bhi chaalaiga.']])});
+if(isStandalone())keepSafe();
+
+// ---- offline: service worker with a safe update ----
+// A new version downloads quietly in the background. It is switched on only while the
+// learner is on the home screen, never in the middle of a lesson (progress is saved first).
+let waitingWorker=null,updating=false;
+function applyUpdateIfSafe(){
+ if(waitingWorker&&onHome&&!help.classList.contains('open')&&!updating){updating=true;save();waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+   const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;applyUpdateIfSafe()}};
+   offer();
+   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')offer()})});
+   let lastCheck=Date.now();
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&Date.now()-lastCheck>36e5){lastCheck=Date.now();reg.update().catch(()=>{})}});
+  }).catch(()=>{});
+ });
+}
+
+render();
+}

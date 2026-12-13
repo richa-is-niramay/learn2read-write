@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>अक्षर – पढ़ना सीखें</title>
+<meta name="description" content="पढ़ना सीखें: आवाज़ और फोटू के साथ हिंदी पढ़ना-लिखना सीखने का आसान खेल। बिना नेट के भी चलता है।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc23a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17153a" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="अक्षर">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/baloo2-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon" id="home" aria-label="घर — शुरू से"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+    <div id="dots" aria-hidden="true"></div>
+    <button class="icon" id="speak" aria-label="फिर से सुनिए"><svg viewBox="0 0 24 24" fill="#1d1a4d"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#1d1a4d" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  </header>
+  <main><div class="stage" id="stage"><noscript>यह खेल चलाने के लिए JavaScript चालू करें।</noscript></div></main>
+  <footer><button id="next" aria-label="आगे"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></footer>
+</div>
+<div id="fx"></div>
+<!-- Shown on the home screen only when the app can be added to the phone -->
+<button id="install" aria-label="फोन पर लगाएँ"><svg viewBox="0 0 48 48" fill="none" stroke="#1d1a4d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="3" width="24" height="42" rx="5" fill="#fffaf0"/><path d="M21 40h6"/><path d="M24 10v18M17 21l7 7 7-7" stroke="#e5306f" stroke-width="4"/></svg></button>
+<div id="help" role="dialog" aria-modal="true" aria-label="फोन पर कैसे लगाएँ">
+  <div class="sheet">
+    <ol>
+      <li><b>1</b><span><span class="ios">नीचे <svg viewBox="0 0 24 24" fill="none" stroke="#1257b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> दबाएँ</span><span class="and">ऊपर <svg viewBox="0 0 24 24" fill="#1d1a4d"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg> दबाएँ</span></span></li>
+      <li><b>2</b><span>होम स्क्रीन पर जोड़ें <svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span></li>
+      <li><b>3</b><span><span class="ios">जोड़ें / Add</span><span class="and">इंस्टॉल / Install</span></span></li>
+    </ol>
+    <div class="row">
+      <button id="helpSay" aria-label="फिर से सुनिए"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button id="helpClose" aria-label="बंद करें"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
