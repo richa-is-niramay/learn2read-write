@@ -118,7 +118,7 @@ body.home footer{display:none}body.home #home{visibility:hidden}
 .stop.done .node{box-shadow:0 8px 0 #0d5a2f;outline:6px solid var(--ok);outline-offset:-6px}
 .stop.now .node{background:var(--acc);color:#fff;box-shadow:0 8px 0 #8d1240;animation:pulse 1.3s ease-in-out infinite}
 .stop.locked .node{opacity:.55;filter:grayscale(1)}
-.stop.soon .node .lock{width:44%;height:44%;color:var(--cardInk)}
+.stop.soon .node{background:transparent;box-shadow:none;border:5px dashed color-mix(in srgb,var(--ink) 45%,transparent);filter:none;opacity:.8}.stop.soon .node .lock{width:40%;height:40%;color:var(--ink);opacity:.6}
 .stop.locked .node .letter,.stop.locked .node>svg:not(.lock){opacity:.6}
 .num{margin-top:6px;min-width:40px;height:40px;border-radius:20px;background:var(--ink);color:var(--bg);font-size:24px;font-weight:800;display:grid;place-items:center;padding-top:3px}
 .bar{width:min(30vw,17vh,130px);height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin-top:6px;overflow:hidden}

@@ -235,6 +235,7 @@ let lead=null;const sayStep=p=>{const l=lead;lead=null;say(l?[...l,...p]:p)};
 
 // ---- journey map (home) ----
 const TICK=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1f9d55" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SAND=`<svg viewBox="0 0 48 48" class="lock" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h24M12 43h24M15 5c0 10 18 12 18 19S15 33 15 43M33 5c0 10-18 12-18 19s18 9 18 19"/><path d="M19 38c2-3 8-3 10 0z" fill="currentColor"/></svg>`;
 const LOCK=`<svg viewBox="0 0 48 48" class="lock"><path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="21" width="30" height="22" rx="6" fill="currentColor"/><circle cx="24" cy="31" r="3.5" fill="var(--card)"/></svg>`;
 const FLAME=`<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ff7a1a" stroke="#1d1a4d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 13c1.5 1.5 2.5 2.5 2.5 4a2.5 2.5 0 0 1-5 0c0-1.5 1-2.5 2.5-4z" fill="#ffd23f"/></svg>`;
 const SOON=3; // locked stops shown after the real lessons, so the learner sees the road ahead
@@ -269,14 +270,14 @@ const renderMap=()=>{
   const pct=fin?100:Math.round(mem.max[n]/last*100);
   const cls=fin?'done':now?'now':open?'open':'locked';
   return `<li class="stop ${cls} ${n%2?'r':'l'}"><button class="node" data-n="${n}" aria-label="पाठ ${n+1}${fin?' पूरा':open?'':' बंद'}"><span class="letter">${l.icon}</span>${PIC[l.pic]}${fin?`<span class="badge">${TICK}</span>`:''}</button><span class="num" aria-hidden="true">${n+1}</span>${!fin&&open&&pct>0?`<span class="bar" aria-hidden="true"><i data-w="${pct}"></i></span>`:''}</li>`;
- }).concat(Array.from({length:SOON},(_,k)=>`<li class="stop locked soon ${(NL+k)%2?'r':'l'}"><button class="node" data-soon="1" aria-label="जल्दी आवैगा">${LOCK}</button><span class="num" aria-hidden="true">${NL+k+1}</span></li>`));
+ }).concat(Array.from({length:SOON},(_,k)=>`<li class="stop locked soon ${(NL+k)%2?'r':'l'}"><button class="node" data-soon="1" aria-label="नया पाठ जल्दी आवैगा">${SAND}</button></li>`));
  const link=(i)=>`<li class="link ${i%2?'rl':'lr'}" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M30 0C30 22 70 18 70 40"/></svg></li>`;
  stage.innerHTML=`<div class="map"><button class="stats" id="stats" aria-label="मेरी पढ़ाई">${FACE(true)}<span class="chip">${STARON}<b>${state.stars}</b></span>${st?`<span class="chip">${FLAME}<b>${st}</b></span>`:''}</button><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
  stage.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'); // set from script: the CSP forbids inline style attributes
  $('stats').onclick=()=>say(countsSay().length?countsSay():[['एक एक अक्षर सीखते चालो। हर दिन थोड़ा।','Ek ek akshar seekhte chaalo. Har din thoda.']]);
  stage.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
   const n=b.dataset.soon?-1:+b.dataset.n;
-  if(n<0){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['यो पाठ जल्दी आवैगा।','Yo paath jaldi aavaiga.']]);return}
+  if(n<0){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['यो पाठ अभी बण रहा सै, जल्दी आवैगा। तब तक पुराणे पाठ फेर खेलो।','Yo paath abhi ban raha sai, jaldi aavaiga. Tab tak puraane paath pher khelo.']]);return}
   if(!isOpen(n)){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');oops();say([['यो पाठ अभी बंद सै। पहलां चमकता पाठ पूरा करो।','Yo paath abhi band sai. Pahlaan chamakta paath poora karo.']]);return}
   openLesson(n);
  });
