@@ -72,6 +72,7 @@ body.home footer{display:none}body.home #home{visibility:hidden}
 .matra{color:var(--acc)}.hot{background:#ffe08a}
 .choice .letter.sm{font-size:min(15vw,11vh,100px)}
 .sign.stall{background:#e8251a;border-color:#ffd23f}
+.sign.bank{background:#0f6e4a;border-color:#fff}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,14px);width:min(100%,520px)}
 .key{min-height:clamp(64px,11vh,96px);border-radius:20px;background:var(--card);color:var(--cardInk);box-shadow:0 6px 0 var(--line);font-size:clamp(36px,7vh,56px);font-weight:800;line-height:1;padding-top:.12em}
 .key:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
@@ -146,3 +147,6 @@ body.home footer{display:none}body.home #home{visibility:hidden}
 #backup .row svg{width:44px;height:44px}
 #bkShare{background:#1f9d55;box-shadow:0 6px 0 #0d5a2f}#bkSay{background:var(--acc);box-shadow:0 6px 0 #8d1240}#bkClose{background:#1d1a4d;box-shadow:0 6px 0 #0c0a26}
 body.home main{place-items:start center}
+.qs{display:flex;gap:10px;justify-content:center}.qs i{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+#goL{--s:min(40vw,24vh,170px);width:var(--s);height:var(--s);background:var(--acc);color:#fff;box-shadow:0 8px 0 #8d1240;animation:pulse 1.3s ease-in-out infinite}
+.eq.nowrap{flex-wrap:nowrap}.eq.nowrap .letter{font-size:min(13vw,10vh,80px)}

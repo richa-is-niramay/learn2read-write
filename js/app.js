@@ -20,6 +20,18 @@ garland:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="2.5">${Arr
 car:`<svg viewBox="0 0 120 120"><path d="M14 74l8-22q4-10 14-10h46q10 0 15 10l9 22v16H14z" fill="#f4f4f4" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M30 56l5-9q2-3 6-3h16v12zM63 44h17q4 0 6 3l5 9H63z" fill="#9fd8ff" stroke="#1d1a4d" stroke-width="4" stroke-linejoin="round"/><rect x="16" y="68" width="10" height="6" rx="2" fill="#ffd23f"/><rect x="94" y="68" width="10" height="6" rx="2" fill="#e8251a"/><g fill="#2b2b2b" stroke="#1d1a4d" stroke-width="4"><circle cx="36" cy="90" r="11"/><circle cx="86" cy="90" r="11"/></g><g fill="#bbb"><circle cx="36" cy="90" r="4"/><circle cx="86" cy="90" r="4"/></g><path d="M6 106h108" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`
 });
 
+// New pictures for lesson 3 (money words). Drawn here, no outside images.
+Object.assign(PIC,{
+note:`<svg viewBox="0 0 120 120"><rect x="8" y="30" width="104" height="60" rx="6" fill="#b9e3a8" stroke="#1d1a4d" stroke-width="5"/><rect x="18" y="40" width="84" height="40" rx="4" fill="none" stroke="#4f8a3c" stroke-width="3"/><circle cx="76" cy="60" r="14" fill="#e6f5dc" stroke="#4f8a3c" stroke-width="3"/><path d="M30 50h16M30 50q14 0 14 7t-14 7l14 12M30 57h16" fill="none" stroke="#1d1a4d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 46v28" stroke="#4f8a3c" stroke-width="3"/></svg>`,
+water:`<svg viewBox="0 0 120 120"><rect x="48" y="8" width="24" height="12" rx="3" fill="#1257b8" stroke="#1d1a4d" stroke-width="4"/><path d="M50 20h20v8q14 8 14 24v52q0 8-8 8H44q-8 0-8-8V52q0-16 14-24z" fill="#dff3ff" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M39 62h42v42q0 5-5 5H44q-5 0-5-5z" fill="#6cc4f0"/><rect x="36" y="54" width="48" height="18" fill="#fff" stroke="#1d1a4d" stroke-width="3"/><path d="M58 63q2-5 4 0a2 2 0 0 1-4 0z" fill="#1257b8"/></svg>`,
+medicine:`<svg viewBox="0 0 120 120"><rect x="14" y="30" width="92" height="60" rx="12" fill="#e9eef5" stroke="#1d1a4d" stroke-width="5"/><g fill="#fff" stroke="#8a95a3" stroke-width="3">${[34,60,86].map(x=>`<circle cx="${x}" cy="48" r="9"/><circle cx="${x}" cy="72" r="9"/>`).join('')}</g><g fill="#e5306f"><circle cx="34" cy="48" r="6"/><circle cx="60" cy="72" r="6"/><circle cx="86" cy="48" r="6"/></g></svg>`,
+food:`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="70" rx="52" ry="30" fill="#d7dde6" stroke="#1d1a4d" stroke-width="5"/><ellipse cx="60" cy="66" rx="42" ry="22" fill="#eef1f5"/><circle cx="36" cy="62" r="11" fill="#ffd23f" stroke="#1d1a4d" stroke-width="3"/><circle cx="62" cy="56" r="11" fill="#e8251a" stroke="#1d1a4d" stroke-width="3" opacity=".85"/><ellipse cx="80" cy="74" rx="16" ry="9" fill="#fff" stroke="#1d1a4d" stroke-width="3"/><path d="M28 78q14 8 30 4" fill="#e0a45a" stroke="#1d1a4d" stroke-width="3"/><path d="M60 30q-6-8 0-14M72 30q-6-8 0-14" fill="none" stroke="#8a7a6a" stroke-width="4" stroke-linecap="round"/></svg>`,
+idcard:`<svg viewBox="0 0 120 120"><rect x="8" y="26" width="104" height="68" rx="10" fill="#fffaf0" stroke="#1d1a4d" stroke-width="5"/><path d="M8 40h104" stroke="#ff8a1d" stroke-width="8"/><rect x="18" y="50" width="30" height="34" rx="4" fill="#9fd8ff" stroke="#1d1a4d" stroke-width="3"/><circle cx="33" cy="62" r="7" fill="#c07a3a"/><path d="M22 84q11-14 22 0" fill="#1257b8"/><path d="M58 56h42M58 68h34M58 80h24" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+price:`<svg viewBox="0 0 120 120"><path d="M14 46 46 14h52q8 0 8 8v52l-32 32q-6 6-12 0L14 58q-6-6 0-12z" fill="#ffd23f" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><circle cx="86" cy="34" r="7" fill="#fffaf0" stroke="#1d1a4d" stroke-width="4"/><path d="M46 52h22M46 52q20 0 20 9t-20 9l20 16M46 61h22" fill="none" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+passbook:`<svg viewBox="0 0 120 120"><rect x="22" y="10" width="76" height="100" rx="6" fill="#1257b8" stroke="#1d1a4d" stroke-width="5"/><path d="M34 10v100" stroke="#0c3d85" stroke-width="5"/><path d="M60 30 76 38H44z" fill="#ffd23f" stroke="#1d1a4d" stroke-width="3" stroke-linejoin="round"/><path d="M46 42v14M54 42v14M66 42v14M74 42v14M42 58h36" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><rect x="44" y="70" width="40" height="22" rx="3" fill="#fffaf0" stroke="#1d1a4d" stroke-width="3"/><path d="M50 78h28M50 85h18" stroke="#1d1a4d" stroke-width="3" stroke-linecap="round"/></svg>`,
+address:`<svg viewBox="0 0 120 120"><rect x="8" y="40" width="88" height="62" rx="6" fill="#fffaf0" stroke="#1d1a4d" stroke-width="5"/><path d="M8 44l44 30 44-30" fill="none" stroke="#1d1a4d" stroke-width="4" stroke-linejoin="round"/><path d="M22 88h30M22 96h20" stroke="#1d1a4d" stroke-width="3.5" stroke-linecap="round" opacity=".5"/><path d="M92 54q-16-20-16-32a16 16 0 0 1 32 0q0 12-16 32z" fill="#e8251a" stroke="#1d1a4d" stroke-width="4" stroke-linejoin="round"/><circle cx="92" cy="22" r="6" fill="#fff"/></svg>`
+});
+
 // Content: Hindi (Devanagari), learners in Haridwar, Haryanvi-flavoured voice. Each spoken line is [hindi, romanised fallback].
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pickN=(arr,keep,n)=>[keep,...shuffle(arr.filter(o=>o!==keep)).slice(0,n)];
@@ -32,9 +44,9 @@ const L=[
  {k:'म',st:'ma',w:'मछली',wt:'machhlee',p:'fish'}
 ];
 const picOf=x=>({id:x.p,pic:x.p,label:x.w});
-const l1Pic=x=>({t:'choose',head:{kind:'tile',text:x.k,tap:[[x.k,x.st]]},opts:()=>pickN(L,x,2).map(picOf),ok:x.p,
+const l1Pic=(x,set=L)=>({t:'choose',head:{kind:'tile',text:x.k,tap:[[x.k,x.st]]},opts:()=>pickN(set,x,2).map(picOf),ok:x.p,
  prompt:[[x.k+' से के? सही फोटू पै हाथ लगाओ।',`${x.st} se ke? Sahi photu pai haath lagaao.`]],after:[[x.k+' से '+x.w+'!',`${x.st} se ${x.wt}!`]]});
-const l1Find=x=>({t:'choose',head:{kind:'ear',tap:[[x.k,x.st]]},opts:()=>pickN(L,x,2).map(o=>({id:o.k,text:o.k,label:'अक्षर'})),ok:x.k,
+const l1Find=(x,set=L)=>({t:'choose',head:{kind:'ear',tap:[[x.k,x.st]]},opts:()=>pickN(set,x,2).map(o=>({id:o.k,text:o.k,label:'अक्षर'})),ok:x.k,
  prompt:[[x.k+'... '+x.k+' कित सै? हाथ लगाओ।',`${x.st}... ${x.st} kit sai? Haath lagaao.`]],after:[['यो सै '+x.k+'!',`Yo sai ${x.st}!`]]});
 const L1=[];
 L.forEach(x=>{
@@ -54,9 +66,9 @@ const W=[
  {w:'कार',wt:'car',p:'car',parts:[['का','kaa'],['र','ra']]}
 ];
 const wPic=x=>({id:x.p,pic:x.p,label:x.w});
-const syFind=s=>({t:'choose',head:{kind:'ear',tap:[[s.k,s.st]]},opts:()=>{const base=s.k[0],o=SY.filter(y=>y!==s&&(y.k[0]===base||y.k.length===2));return [s,...shuffle(o).slice(0,2)].map(y=>({id:y.k,text:y.k,label:'अक्षर'}))},ok:s.k,
+const syFind=(s,set=SY)=>({t:'choose',head:{kind:'ear',tap:[[s.k,s.st]]},opts:()=>{const base=s.k[0],o=set.filter(y=>y!==s&&(y.k[0]===base||y.k.length===2));return [s,...shuffle(o).slice(0,2)].map(y=>({id:y.k,text:y.k,label:'अक्षर'}))},ok:s.k,
  prompt:[[s.k+'... '+s.k+' कित सै? हाथ लगाओ।',`${s.st}... ${s.st} kit sai? Haath lagaao.`]],after:[['यो सै '+s.k+'!',`Yo sai ${s.st}!`]]});
-const wRead=x=>({t:'choose',head:{kind:'tile',wide:1,text:x.w,tap:[...x.parts,[x.w,x.wt]]},opts:()=>pickN(W,x,2).map(wPic),ok:x.p,
+const wRead=(x,set=W)=>({t:'choose',head:{kind:'tile',wide:1,text:x.w,tap:[...x.parts,[x.w,x.wt]]},opts:()=>pickN(set,x,2).map(wPic),ok:x.p,
  prompt:[['के लिख्या सै? पढ़ कै सही फोटू पै हाथ लगाओ।','Ke likhya sai? Padh kai sahi photu pai haath lagaao.']],after:[[x.w+'!',x.wt+'!']]});
 const L2=[
  {t:'matra',a:'क',r:'का',prompt:[['यो डंडा सै आ की मात्रा।','Yo danda sai aa ki maatra.'],['क मैं लगाओ तो बणै का।','Ka main lagaao to banai kaa.'],['क... का।','ka... kaa.']]},
@@ -74,11 +86,42 @@ L2.push(typeStep(W[3],['क','ा','र'],[['क','ka'],['आ की मात�
 L2.push({t:'choose',head:{kind:'sign',stall:1,text:'चाय',tap:[['चा... य... चाय','chaa... ya... chaay']]},opts:()=>pickN(W,W[0],2).map(wPic),ok:'tea',
  prompt:[['ढाबे के बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Dhaabe ke board pai ke likhya sai? Photu pai haath lagaao.']],after:[['चाय! इब थम ढाबे का बोर्ड भी पढ़ सको सो!','Chaay! Ib tham dhaabe ka board bhi padh sako so!']]});
 
+// Lesson 3 (curriculum week 3, money words): new letters न प द ख, then नाम दाम खाता पता,
+// the words found on a passbook, a price tag and an address. Reuses lesson 1 and 2 step types.
+const L3L=[
+ {k:'न',st:'na',w:'नोट',wt:'note',p:'note'},
+ {k:'प',st:'pa',w:'पानी',wt:'paani',p:'water'},
+ {k:'द',st:'da',w:'दवा',wt:'dawa',p:'medicine'},
+ {k:'ख',st:'kha',w:'खाना',wt:'khaana',p:'food'}
+];
+const SY3=[{k:'ना',st:'naa'},{k:'दा',st:'daa'},{k:'खा',st:'khaa'},{k:'न',st:'na'},{k:'द',st:'da'},{k:'ख',st:'kha'}];
+const W3=[
+ {w:'नाम',wt:'naam',p:'idcard',parts:[['ना','naa'],['म','ma']]},
+ {w:'दाम',wt:'daam',p:'price',parts:[['दा','daa'],['म','ma']]},
+ {w:'खाता',wt:'khaata',p:'passbook',parts:[['खा','khaa'],['ता','taa']]},
+ {w:'पता',wt:'pata',p:'address',parts:[['प','pa'],['ता','taa']]}
+];
+const L3=[];
+L3L.forEach(x=>L3.push({t:'intro',learn:'letter',text:x.k,pic:x.p,cap:`<b>${x.k}</b> से ${x.w}`,tapA:[[x.k,x.st]],tapB:[[x.w,x.wt]],
+ prompt:[['यो सै '+x.k+'।',`Yo sai ${x.st}.`],[x.k+' से '+x.w+'।',`${x.st} se ${x.wt}.`]]}));
+L3.push(l1Find(L3L[3],L3L),l1Find(L3L[2],L3L));
+L3.push({t:'matra',a:'न',r:'ना',prompt:[['न मैं आ की मात्रा, बणै ना।','Na main aa ki maatra, banai naa.'],['न... ना।','na... naa.']]});
+W3.forEach(x=>{
+ L3.push({t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
+ L3.push(wRead(x,W3));
+});
+L3.push(typeStep(W3[0],['न','ा','म'],[['न','na'],['आ की मात्रा','aa ki maatra'],['म','ma']],['न','ा','म','द','ख','प']));
+L3.push(typeStep(W3[2],['ख','ा','त','ा'],[['ख','kha'],['आ की मात्रा','aa ki maatra'],['त','ta'],['फेर आ की मात्रा','pher aa ki maatra']],['ख','ा','त','न','द','प']));
+L3.push({t:'choose',head:{kind:'sign',bank:1,text:'खाता',tap:[['खा... ता... खाता','khaa... taa... khaata']]},opts:()=>pickN(W3,W3[2],2).map(wPic),ok:'passbook',
+ prompt:[['बैंक की खिड़की पै के लिख्या सै? फोटू पै हाथ लगाओ।','Bank ki khidki pai ke likhya sai? Photu pai haath lagaao.']],after:[['खाता! इब थम बैंक मैं खाते आली खिड़की ढूंढ सको सो!','Khaata! Ib tham bank main khaate aali khidki dhoondh sako so!']]});
+
 const LESSONS=[
  {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
-  practice:()=>shuffle([...L.map(l1Pic),...L.map(l1Find)]).slice(0,6)},
+  practice:()=>shuffle([...L.map(x=>l1Pic(x)),...L.map(x=>l1Find(x))]).slice(0,6)},
  {steps:L2,icon:'का',pic:'tea',done:[['घणा बढ़िया! थमनै मात्रा जोड़ कै शब्द पढ़ लिए!','Ghana badhiya! Thamnai maatra jod kai shabd padh liye!']],
-  practice:()=>shuffle([...W.map(wRead),...SY.slice(0,3).map(syFind)]).slice(0,6)}
+  practice:()=>shuffle([...W.map(x=>wRead(x)),...SY.slice(0,3).map(x=>syFind(x))]).slice(0,6)},
+ {steps:L3,icon:'दा',pic:'price',done:[['घणा बढ़िया! थमनै पैसे के शब्द पढ़ लिए: नाम, दाम, खाता, पता!','Ghana badhiya! Thamnai paise ke shabd padh liye: naam, daam, khaata, pata!']],
+  practice:()=>shuffle([...W3.map(x=>wRead(x,W3)),...SY3.slice(0,3).map(s=>syFind(s,SY3)),...L3L.map(x=>l1Pic(x,L3L))]).slice(0,6)}
 ];
 LESSONS.forEach(l=>l.steps.push({t:'end'}));
 
@@ -91,6 +134,11 @@ const NL=LESSONS.length;
 const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}; // local date as 20261213
 const dayNo=n=>Math.round(Date.UTC(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100)/864e5);
 let state={lesson:0,step:-1,stars:0},STEPS=L1,inPractice=false,pmax=0;
+// Skip ahead: a learner who finds a lesson easy taps the next (locked) stop and gets a short check of
+// 6 questions from the lesson they are on. At most 1 wrong first try marks that lesson done and opens
+// the next; otherwise they go back to it, no scolding. So nobody skips letters they do not know yet.
+let check=null; // {from,to,miss:Set of steps answered wrong first}
+const CHECK_MAX_MISS=1;
 const fresh=()=>({at:Array(NL).fill(0),max:Array(NL).fill(0),fin:Array(NL).fill(false),day:{last:0,streak:0,total:0},bk:0});
 let mem=fresh();
 const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
@@ -150,8 +198,8 @@ if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.(
 // A syllable with a matra (का) or a romanised one (ka) counts as a letter only next to "...", before
 // से / se / मैं / main, after बणै / banai, or in a short line, since words like का, ka are also common grammar words.
 const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
-const HI_SYL=new Set([...SY.map(x=>x.k),...W.flatMap(x=>x.parts.map(p=>p[0]))].filter(k=>!CONS.test(k)));
-const ROMAN_LETTERS=new Set([...L.map(x=>x.st),...SY.map(x=>x.st),...W.flatMap(x=>x.parts.map(p=>p[1])),'cha','ya','ra']);
+const HI_SYL=new Set([...SY,...SY3].map(x=>x.k).concat([...W,...W3].flatMap(x=>x.parts.map(p=>p[0]))).filter(k=>!CONS.test(k)));
+const ROMAN_LETTERS=new Set([...L,...L3L,...SY,...SY3].map(x=>x.st).concat([...W,...W3].flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']));
 const LETTER_NEXT=new Set(['से','मैं','se','main']),LETTER_PREV=new Set(['बणै','banai']);
 const LETTER_RATE=.5,TALK_RATE=.82;
 const strip=w=>w.replace(/[।!?.,…]+/g,'');
@@ -255,7 +303,13 @@ const HOMESAY=()=>{
  else out.push(['शुरू करण खातर चमकते बटन पै हाथ लगाओ।','Shuru karan khaatar chamakte button pai haath lagaao.']);
  return out;
 };
-const openLesson=n=>{
+const startCheck=to=>{
+ const from=to-1;state.lesson=from;inPractice=true;pmax=0;check={from,to,miss:new Set()};lead=null;
+ if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){}
+ STEPS=[{t:'checkstart'},...LESSONS[from].practice(),{t:'checkend'}];
+ go(0);
+};
+const openLesson=n=>{check=null;
  state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;
  if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){} // phone's back button returns to the map
  if(mem.at[n])lead=[['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']];
@@ -278,6 +332,7 @@ const renderMap=()=>{
  stage.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
   const n=b.dataset.soon?-1:+b.dataset.n;
   if(n<0){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['यो पाठ अभी बण रहा सै, जल्दी आवैगा। तब तक पुराणे पाठ फेर खेलो।','Yo paath abhi ban raha sai, jaldi aavaiga. Tab tak puraane paath pher khelo.']]);return}
+  if(!isOpen(n)&&isOpen(n-1)){startCheck(n);return}
   if(!isOpen(n)){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');oops();say([['यो पाठ अभी बंद सै। पहलां चमकता पाठ पूरा करो।','Yo paath abhi band sai. Pahlaan chamakta paath poora karo.']]);return}
   openLesson(n);
  });
@@ -290,7 +345,7 @@ const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}
 const render=()=>{
  view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0);
  document.body.classList.toggle('home',state.step<0);
- back.classList.toggle('show',state.step>0);
+ back.classList.toggle('show',state.step>0&&!check);
  if(state.step<0){renderMap();armIdle();return}
  const S=STEPS[state.step];
  if(S.t==='intro'){
@@ -315,7 +370,7 @@ const render=()=>{
  else if(S.t==='choose'){
   current={prompt:S.prompt,ok:S.ok,after:S.after};const h=S.head;
   const head=h.kind==='ear'?`<div class="prompt"><button class="ear" id="tapH" aria-label="सुनिए">${EAR}</button></div>`
-   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
+   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}${h.bank?' bank':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
    :`<div class="prompt"><button class="big letter${h.wide?' wide':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
   stage.innerHTML=head+`<div class="choices">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
   $('tapH').onclick=()=>say(h.tap);
@@ -331,10 +386,28 @@ const render=()=>{
    if(done)return;armIdle();
    if(b.dataset.k===seq[pos]){pos++;miss=0;typed.textContent=seq.slice(0,pos).join('');stage.querySelectorAll('.key').forEach(k=>k.classList.remove('hint'));tone([[660,0,.12]],'triangle');
     if(pos===seq.length)win(typed);else say([[typed.textContent,S.hint[pos-1][1]],S.hint[pos]]);}
-   else{miss++;oops();b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['ना, यो ना।','Na, yo na.'],S.hint[pos]]);
+   else{miss++;oops();b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['ना जी, यो कोन्या।','Na ji, yo konya.'],S.hint[pos]]);
     if(miss>=2)stage.querySelector(`.key[data-k="${seq[pos]}"]`)?.classList.add('hint');}
   });
   sayStep(S.prompt);
+ }
+ else if(S.t==='checkstart'){
+  const a=LESSONS[check.from],b=LESSONS[check.to],q=STEPS.length-2;
+  current={prompt:[['यो पाठ आसान लाग्या? कोई बात ना!','Yo paath aasaan laagya? Koi baat na!'],[`${q} सवाल का जवाब दो। सही हो गए तो अगला पाठ खुल जावैगा।`,`${q} sawaal ka jawaab do. Sahi ho gaye to agla paath khul jaavaiga.`],['शुरू करण खातर हरे तीर पै हाथ लगाओ।','Shuru karan khaatar hare teer pai haath lagaao.']]};
+  stage.innerHTML=`<div class="start">${FACE(true)}<div class="eq nowrap"><span class="big letter">${a.icon}</span><span aria-hidden="true">→</span><span class="big letter hot">${b.icon}</span></div><div class="qs" aria-hidden="true">${Array.from({length:q},()=>'<i></i>').join('')}</div></div>`;
+  sayStep(current.prompt);later(()=>{done=true;next.classList.add('show')},1500);
+ }
+ else if(S.t==='checkend'){
+  const pass=check.miss.size<=CHECK_MAX_MISS,{from,to}=check,last=LESSONS[from].steps.length-1;
+  if(pass){mem.fin[from]=true;mem.max[from]=last;mem.at[from]=0;store()}
+  current={prompt:pass?[['घणा बढ़िया! थमनै यो पाठ पहलां तै आवै सै।','Ghana badhiya! Thamnai yo paath pahlaan tai aavai sai.'],['अगला पाठ खुल गया। चमकते बटन पै हाथ लगाओ।','Agla paath khul gaya. Chamakte button pai haath lagaao.']]
+   :[['कोई बात ना। इस पाठ नै थोड़ा और खेल ल्यो, फेर आगे चालांगे।','Koi baat na. Is paath nai thoda aur khel lyo, pher aage chaalaange.'],['चमकते बटन पै हाथ लगाओ।','Chamakte button pai haath lagaao.']]};
+  const goTo=pass?to:from,L=LESSONS[goTo];
+  stage.innerHTML=`<div class="start">${FACE(pass)}<div class="pair"><button id="goL" class="node now" aria-label="पाठ ${goTo+1}"><span class="letter">${L.icon}</span>${PIC[L.pic]}</button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
+  $('goL').onclick=()=>openLesson(goTo);
+  $('again').onclick=()=>$('home').click();
+  check=null; // stays in practice mode until the learner leaves this screen
+  say(current.prompt);if(pass){confetti(70);yay()}done=true;
  }
  else if(S.t==='end'){
   const Ls=LESSONS[state.lesson];
@@ -362,6 +435,7 @@ const win=(el)=>{
 const pick=(b)=>{
  if(done)return;
  armIdle();
+ if(check&&b.dataset.k!==current.ok)check.miss.add(state.step);
  if(b.dataset.k===current.ok)win(b);
  else{
   b.classList.add('no');oops();
@@ -373,7 +447,7 @@ const go=(n)=>{state.step=n;if(inPractice)pmax=Math.max(pmax,n);if(n>0&&!inPract
 next.onclick=()=>{if(state.step<STEPS.length-1)go(state.step+1)};
 back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
 speakBtn.onclick=()=>{if(current?.prompt){say(current.prompt);armIdle()}};
-const goHome=()=>{inPractice=false;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
+const goHome=()=>{inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
 // Home button and the phone's own back button both lead to the journey map (progress is already saved)
 $('home').onclick=()=>{if(history.state?.akshar)history.back();else goHome()};
 window.addEventListener('popstate',()=>{if(closeBackup()||closeHelp())return;if(state.step>=0)goHome()});
