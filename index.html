@@ -18,6 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/baloo2-devanagari.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<script src="js/qr.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -28,11 +29,23 @@
     <button class="icon" id="speak" aria-label="फिर से सुनिए"><svg viewBox="0 0 24 24" fill="#1d1a4d"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#1d1a4d" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </header>
   <main><div class="stage" id="stage"><noscript>यह खेल चलाने के लिए JavaScript चालू करें।</noscript></div></main>
-  <footer><button id="next" aria-label="आगे"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></footer>
+  <footer><button class="icon nav" id="back" aria-label="पीछे"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="next" aria-label="आगे"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="nav" aria-hidden="true"></span></footer>
 </div>
 <div id="fx"></div>
 <!-- Shown on the home screen only when the app can be added to the phone -->
 <button id="install" aria-label="फोन पर लगाएँ"><svg viewBox="0 0 48 48" fill="none" stroke="#1d1a4d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="3" width="24" height="42" rx="5" fill="#fffaf0"/><path d="M21 40h6"/><path d="M24 10v18M17 21l7 7 7-7" stroke="#e5306f" stroke-width="4"/></svg></button>
+<!-- Shown on the home screen once there is progress: move it to a new phone with a QR code or a shared link -->
+<button id="backupBtn" aria-label="नये फोन मैं ले जाओ"><svg viewBox="0 0 48 48" fill="none" stroke="#1d1a4d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="17" height="32" rx="4" fill="#fffaf0"/><rect x="28" y="8" width="17" height="32" rx="4" fill="#fffaf0"/><path d="M9 35h5M34 35h5"/><path d="M14 22h18M27 17l5 5-5 5" stroke="#1f9d55" stroke-width="3.6"/></svg></button>
+<div id="backup" role="dialog" aria-modal="true" aria-label="नये फोन मैं ले जाओ">
+  <div class="sheet">
+    <div class="qrpair"><svg class="ph" viewBox="0 0 48 48" fill="none" stroke="#1d1a4d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="3" width="24" height="42" rx="5" fill="#fffaf0"/><circle cx="24" cy="18" r="6"/><path d="M21 39h6"/></svg><div id="qr"></div></div>
+    <div class="row">
+      <button id="bkShare" aria-label="भेजो"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6" fill="#fff"/><circle cx="6" cy="12" r="2.6" fill="#fff"/><circle cx="18" cy="19" r="2.6" fill="#fff"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button>
+      <button id="bkSay" aria-label="फिर से सुनिए"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button id="bkClose" aria-label="बंद करें"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+</div>
 <div id="help" role="dialog" aria-modal="true" aria-label="फोन पर कैसे लगाएँ">
   <div class="sheet">
     <ol>
