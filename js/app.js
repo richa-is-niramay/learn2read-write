@@ -117,9 +117,9 @@ L3.push({t:'choose',head:{kind:'sign',bank:1,text:'खाता',tap:[['खा..
 
 const LESSONS=[
  {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
-  practice:()=>shuffle([...L.map(l1Pic),...L.map(l1Find)]).slice(0,6)},
+  practice:()=>shuffle([...L.map(x=>l1Pic(x)),...L.map(x=>l1Find(x))]).slice(0,6)},
  {steps:L2,icon:'का',pic:'tea',done:[['घणा बढ़िया! थमनै मात्रा जोड़ कै शब्द पढ़ लिए!','Ghana badhiya! Thamnai maatra jod kai shabd padh liye!']],
-  practice:()=>shuffle([...W.map(wRead),...SY.slice(0,3).map(syFind)]).slice(0,6)},
+  practice:()=>shuffle([...W.map(x=>wRead(x)),...SY.slice(0,3).map(x=>syFind(x))]).slice(0,6)},
  {steps:L3,icon:'दा',pic:'price',done:[['घणा बढ़िया! थमनै पैसे के शब्द पढ़ लिए: नाम, दाम, खाता, पता!','Ghana badhiya! Thamnai paise ke shabd padh liye: naam, daam, khaata, pata!']],
   practice:()=>shuffle([...W3.map(x=>wRead(x,W3)),...SY3.slice(0,3).map(s=>syFind(s,SY3)),...L3L.map(x=>l1Pic(x,L3L))]).slice(0,6)}
 ];
@@ -134,6 +134,11 @@ const NL=LESSONS.length;
 const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}; // local date as 20261213
 const dayNo=n=>Math.round(Date.UTC(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100)/864e5);
 let state={lesson:0,step:-1,stars:0},STEPS=L1,inPractice=false,pmax=0;
+// Skip ahead: a learner who finds a lesson easy taps the next (locked) stop and gets a short check of
+// 6 questions from the lesson they are on. At most 1 wrong first try marks that lesson done and opens
+// the next; otherwise they go back to it, no scolding. So nobody skips letters they do not know yet.
+let check=null; // {from,to,miss:Set of steps answered wrong first}
+const CHECK_MAX_MISS=1;
 const fresh=()=>({at:Array(NL).fill(0),max:Array(NL).fill(0),fin:Array(NL).fill(false),day:{last:0,streak:0,total:0},bk:0});
 let mem=fresh();
 const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
@@ -298,7 +303,13 @@ const HOMESAY=()=>{
  else out.push(['शुरू करण खातर चमकते बटन पै हाथ लगाओ।','Shuru karan khaatar chamakte button pai haath lagaao.']);
  return out;
 };
-const openLesson=n=>{
+const startCheck=to=>{
+ const from=to-1;state.lesson=from;inPractice=true;pmax=0;check={from,to,miss:new Set()};lead=null;
+ if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){}
+ STEPS=[{t:'checkstart'},...LESSONS[from].practice(),{t:'checkend'}];
+ go(0);
+};
+const openLesson=n=>{check=null;
  state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;
  if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){} // phone's back button returns to the map
  if(mem.at[n])lead=[['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']];
@@ -321,6 +332,7 @@ const renderMap=()=>{
  stage.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
   const n=b.dataset.soon?-1:+b.dataset.n;
   if(n<0){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['यो पाठ अभी बण रहा सै, जल्दी आवैगा। तब तक पुराणे पाठ फेर खेलो।','Yo paath abhi ban raha sai, jaldi aavaiga. Tab tak puraane paath pher khelo.']]);return}
+  if(!isOpen(n)&&isOpen(n-1)){startCheck(n);return}
   if(!isOpen(n)){b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');oops();say([['यो पाठ अभी बंद सै। पहलां चमकता पाठ पूरा करो।','Yo paath abhi band sai. Pahlaan chamakta paath poora karo.']]);return}
   openLesson(n);
  });
@@ -333,7 +345,7 @@ const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}
 const render=()=>{
  view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0);
  document.body.classList.toggle('home',state.step<0);
- back.classList.toggle('show',state.step>0);
+ back.classList.toggle('show',state.step>0&&!check);
  if(state.step<0){renderMap();armIdle();return}
  const S=STEPS[state.step];
  if(S.t==='intro'){
@@ -379,6 +391,24 @@ const render=()=>{
   });
   sayStep(S.prompt);
  }
+ else if(S.t==='checkstart'){
+  const a=LESSONS[check.from],b=LESSONS[check.to],q=STEPS.length-2;
+  current={prompt:[['यो पाठ आसान लाग्या? कोई बात ना!','Yo paath aasaan laagya? Koi baat na!'],[`${q} सवाल का जवाब दो। सही हो गए तो अगला पाठ खुल जावैगा।`,`${q} sawaal ka jawaab do. Sahi ho gaye to agla paath khul jaavaiga.`],['शुरू करण खातर हरे तीर पै हाथ लगाओ।','Shuru karan khaatar hare teer pai haath lagaao.']]};
+  stage.innerHTML=`<div class="start">${FACE(true)}<div class="eq nowrap"><span class="big letter">${a.icon}</span><span aria-hidden="true">→</span><span class="big letter hot">${b.icon}</span></div><div class="qs" aria-hidden="true">${Array.from({length:q},()=>'<i></i>').join('')}</div></div>`;
+  sayStep(current.prompt);later(()=>{done=true;next.classList.add('show')},1500);
+ }
+ else if(S.t==='checkend'){
+  const pass=check.miss.size<=CHECK_MAX_MISS,{from,to}=check,last=LESSONS[from].steps.length-1;
+  if(pass){mem.fin[from]=true;mem.max[from]=last;mem.at[from]=0;store()}
+  current={prompt:pass?[['घणा बढ़िया! थमनै यो पाठ पहलां तै आवै सै।','Ghana badhiya! Thamnai yo paath pahlaan tai aavai sai.'],['अगला पाठ खुल गया। चमकते बटन पै हाथ लगाओ।','Agla paath khul gaya. Chamakte button pai haath lagaao.']]
+   :[['कोई बात ना। इस पाठ नै थोड़ा और खेल ल्यो, फेर आगे चालांगे।','Koi baat na. Is paath nai thoda aur khel lyo, pher aage chaalaange.'],['चमकते बटन पै हाथ लगाओ।','Chamakte button pai haath lagaao.']]};
+  const goTo=pass?to:from,L=LESSONS[goTo];
+  stage.innerHTML=`<div class="start">${FACE(pass)}<div class="pair"><button id="goL" class="node now" aria-label="पाठ ${goTo+1}"><span class="letter">${L.icon}</span>${PIC[L.pic]}</button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
+  $('goL').onclick=()=>openLesson(goTo);
+  $('again').onclick=()=>$('home').click();
+  check=null; // stays in practice mode until the learner leaves this screen
+  say(current.prompt);if(pass){confetti(70);yay()}done=true;
+ }
  else if(S.t==='end'){
   const Ls=LESSONS[state.lesson];
   current={prompt:[inPractice?['घणा बढ़िया! एक और राउंड?','Ghana badhiya! Ek aur round?']:Ls.done[0],['और खेलणा हो तो तारे आला बटन दबाओ।','Aur khelna ho to taare aala button dabaao.']]};
@@ -405,6 +435,7 @@ const win=(el)=>{
 const pick=(b)=>{
  if(done)return;
  armIdle();
+ if(check&&b.dataset.k!==current.ok)check.miss.add(state.step);
  if(b.dataset.k===current.ok)win(b);
  else{
   b.classList.add('no');oops();
@@ -416,7 +447,7 @@ const go=(n)=>{state.step=n;if(inPractice)pmax=Math.max(pmax,n);if(n>0&&!inPract
 next.onclick=()=>{if(state.step<STEPS.length-1)go(state.step+1)};
 back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
 speakBtn.onclick=()=>{if(current?.prompt){say(current.prompt);armIdle()}};
-const goHome=()=>{inPractice=false;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
+const goHome=()=>{inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
 // Home button and the phone's own back button both lead to the journey map (progress is already saved)
 $('home').onclick=()=>{if(history.state?.akshar)history.back();else goHome()};
 window.addEventListener('popstate',()=>{if(closeBackup()||closeHelp())return;if(state.step>=0)goHome()});

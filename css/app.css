@@ -147,3 +147,6 @@ body.home footer{display:none}body.home #home{visibility:hidden}
 #backup .row svg{width:44px;height:44px}
 #bkShare{background:#1f9d55;box-shadow:0 6px 0 #0d5a2f}#bkSay{background:var(--acc);box-shadow:0 6px 0 #8d1240}#bkClose{background:#1d1a4d;box-shadow:0 6px 0 #0c0a26}
 body.home main{place-items:start center}
+.qs{display:flex;gap:10px;justify-content:center}.qs i{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+#goL{--s:min(40vw,24vh,170px);width:var(--s);height:var(--s);background:var(--acc);color:#fff;box-shadow:0 8px 0 #8d1240;animation:pulse 1.3s ease-in-out infinite}
+.eq.nowrap{flex-wrap:nowrap}.eq.nowrap .letter{font-size:min(13vw,10vh,80px)}

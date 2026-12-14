@@ -27,6 +27,8 @@ The whole app is about 250 KB, downloaded once.
 
 Mistakes only fade the wrong option and replay the prompt.
 
+**Skip ahead:** if a lesson feels easy, tap the next (locked) stop on the map. A short spoken check of 6 questions from the current lesson starts. At most 1 wrong first try marks the current lesson done and opens the next one; otherwise the learner goes back to where they were, with no scolding. Only the very next lesson can be opened this way, so no letters are skipped unseen.
+
 ## Journey map and saved progress
 
 - **Home is a journey map:** a winding road of lesson stops. A finished stop has a green tick, today's stop glows, later stops are locked (a lesson opens when the one before it is finished). A started lesson shows a small progress bar. Tapping a finished stop replays it.
