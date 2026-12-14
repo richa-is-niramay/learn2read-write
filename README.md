@@ -23,6 +23,7 @@ The whole app is about 250 KB, downloaded once.
 
 - Lesson 1: letters क घ ब म with pictures (केला, घर, बस, मछली), ending with reading a bus-stop sign.
 - Lesson 2: the आ matra and blending syllables into words (चाय, ताला, माला, कार), typing on a big simple keyboard, ending with reading a dhaba sign.
+- Lesson 3: money words (curriculum week 3). New letters न प द ख with pictures (नोट, पानी, दवा, खाना), then नाम, दाम, खाता, पता built from syllables, typing नाम and खाता, ending with reading the खाता counter board at a bank.
 
 Mistakes only fade the wrong option and replay the prompt.
 

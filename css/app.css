@@ -72,6 +72,7 @@ body.home footer{display:none}body.home #home{visibility:hidden}
 .matra{color:var(--acc)}.hot{background:#ffe08a}
 .choice .letter.sm{font-size:min(15vw,11vh,100px)}
 .sign.stall{background:#e8251a;border-color:#ffd23f}
+.sign.bank{background:#0f6e4a;border-color:#fff}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,14px);width:min(100%,520px)}
 .key{min-height:clamp(64px,11vh,96px);border-radius:20px;background:var(--card);color:var(--cardInk);box-shadow:0 6px 0 var(--line);font-size:clamp(36px,7vh,56px);font-weight:800;line-height:1;padding-top:.12em}
 .key:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
