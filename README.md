@@ -1,4 +1,4 @@
-# पढ़ना लिखना सीखें (Akshar)
+# Lucky aaj kya seekha? (Akshar)
 
 A very simple, voice-first app that helps adults who never went to school learn to read and write Hindi (Devanagari). Every step is spoken, so the learner never has to read an instruction. The prompts use a friendly Haryanvi tone for the first learners in Haridwar.
 
