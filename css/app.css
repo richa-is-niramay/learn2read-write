@@ -130,23 +130,47 @@ body.home footer{display:none}body.home #home{visibility:hidden}
 .link.rl svg{transform:scaleX(-1)}
 .node.no2{animation:shake .4s}
 /* Backup to a new phone */
-#backupBtn{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;background:var(--card);box-shadow:0 6px 0 var(--line);display:none;place-items:center;z-index:4}
-#backupBtn.show{display:grid}#backupBtn.nudge{animation:pulse 1.6s ease-in-out infinite}
-#backupBtn svg{width:56px;height:56px}
-#backupBtn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
-#backup{position:fixed;inset:0;background:rgba(10,8,30,.7);display:none;place-items:center;padding:16px;z-index:6}
-#backup.open{display:grid}
-#backup .sheet{background:#fffaf0;color:#1d1a4d;border-radius:28px;width:min(100%,460px);max-height:100%;overflow:auto;padding:20px;display:grid;gap:16px;justify-items:center}
 .qrpair{display:flex;align-items:center;gap:12px}
 .qrpair .ph{width:56px;height:auto;flex:none}
 #qr{width:min(68vw,46vh,300px);aspect-ratio:1;border-radius:12px;overflow:hidden;border:4px solid #1d1a4d}
 #qr:empty{display:none}
 #qr svg{width:100%;height:100%;display:block}
-#backup .row{display:flex;gap:16px;justify-content:center}
-#backup .row button{width:84px;height:84px;border-radius:50%;display:grid;place-items:center}
-#backup .row svg{width:44px;height:44px}
 #bkShare{background:#1f9d55;box-shadow:0 6px 0 #0d5a2f}#bkSay{background:var(--acc);box-shadow:0 6px 0 #8d1240}#bkClose{background:#1d1a4d;box-shadow:0 6px 0 #0c0a26}
 body.home main{place-items:start center}
 .qs{display:flex;gap:10px;justify-content:center}.qs i{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 30%,transparent)}
 #goL{--s:min(40vw,24vh,170px);width:var(--s);height:var(--s);background:var(--acc);color:#fff;box-shadow:0 8px 0 #8d1240;animation:pulse 1.3s ease-in-out infinite}
 .eq.nowrap{flex-wrap:nowrap}.eq.nowrap .letter{font-size:min(13vw,10vh,80px)}
+
+/* ---- who is learning, sharing consent, name ---- */
+.hello{display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
+.hello h1{margin:0;font-size:clamp(24px,4.4vh,36px);line-height:1.1;text-align:center}
+.me{background:none;padding:0;border-radius:50%}
+.ava{--a:64px;width:var(--a);height:var(--a);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:calc(var(--a)*.52);line-height:1;box-shadow:0 5px 0 var(--line);background:var(--acc);flex:none;overflow:hidden}
+.ava span{padding-top:.14em}
+.ava .mascot{width:100%;height:100%}
+.ava.plus{background:var(--card)}.ava.plus svg{width:50%;height:50%}
+.who{display:grid;gap:clamp(16px,4vh,32px);justify-items:center;width:min(100%,520px)}
+.people{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px;width:100%}
+.person{background:var(--card);color:var(--cardInk);border-radius:28px;box-shadow:0 7px 0 var(--line);padding:16px 8px 10px;display:grid;gap:8px;justify-items:center;width:100%}
+.person .ava{--a:min(24vw,96px)}
+.person b{font-size:22px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.person.cur{outline:5px solid var(--ok);outline-offset:3px}
+.person:active,.yn button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--line)}
+.tools{display:flex;gap:18px}
+.consent,.namebox{display:grid;gap:clamp(12px,3vh,24px);justify-items:center;width:min(100%,520px);text-align:center}
+.sharepic{width:min(90%,360px);height:auto}
+.ear.pulse{animation:pulse 1.4s ease-in-out infinite}
+.yn{display:flex;gap:clamp(20px,8vw,48px);justify-content:center}
+.yn button{width:min(30vw,18vh,120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:0 7px 0 var(--line)}
+.yn svg{width:55%;height:55%}
+.yes{background:var(--ok)}.no{background:#c7342b}.skip{background:#6b6f8a}
+.yn .was{outline:5px solid var(--ink);outline-offset:4px}
+.fine{margin:0;font-size:14px;line-height:1.45;opacity:.85;user-select:text}
+.fine a{color:inherit;font-weight:700}
+.namebox .ava{--a:min(30vw,18vh,120px)}
+#nm{font:inherit;font-size:clamp(30px,5vh,44px);font-weight:800;text-align:center;width:min(100%,420px);padding:10px 14px 4px;border-radius:22px;border:4px solid var(--line);background:var(--card);color:var(--cardInk);user-select:text}
+#nm:focus-visible{outline:5px solid var(--acc);outline-offset:3px}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sw{width:48px;height:48px;border-radius:50%;box-shadow:0 4px 0 var(--line)}
+.sw.on{outline:5px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ear.pulse{animation:none}}

@@ -1,0 +1,9 @@
+/* Plain reading pages (privacy). Same self-hosted font as the app, nothing from third parties. */
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:500 800;font-display:swap;src:url(../fonts/baloo2-devanagari.woff2) format("woff2");unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:500 800;font-display:swap;src:url(../fonts/baloo2-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#17153a);--ink:light-dark(#1d1a4d,#fff4d6);--acc:#e5306f}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Baloo 2","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 64px}
+h1{font-size:32px;line-height:1.2;margin:0 0 8px}h2{font-size:22px;margin:28px 0 6px}
+a{color:var(--acc)}hr{border:0;border-top:2px solid currentColor;opacity:.2;margin:36px 0}
+li{margin:4px 0}.small{font-size:15px;opacity:.8}

@@ -1,0 +1,200 @@
+'use strict';
+// Teacher dashboard. Talks only to /api/admin on this site, with the key typed below (kept in this tab only).
+// Learner names come from phones: always escaped before they are shown.
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const COLORS = ['#e5306f', '#1257b8', '#1f9d55', '#ff7a1a', '#7b3fd1', '#0f9aa8', '#c2185b', '#5d7d10', '#b8860b', '#3949ab', '#d84315', '#00897b'];
+const TZ = 'Asia/Kolkata';
+const dayKey = s => new Date(s * 1000).toLocaleDateString('en-CA', { timeZone: TZ }); // 2026-12-15
+const fmtDay = k => new Date(k + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: TZ });
+const fmtTime = s => new Date(s * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ });
+const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+const first = s => { try { return [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(s)][0]?.segment || '' } catch { return [...s][0] || '' } };
+
+let key = sessionStorage.getItem('akshar-admin') || '';
+let learners = [];
+
+async function api(path, body) {
+  const r = await fetch('/api/admin' + path, {
+    method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit',
+    headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 401) { lock('That key did not work.'); throw new Error('locked'); }
+  if (!r.ok) throw new Error('Server said ' + r.status);
+  return r.json();
+}
+const status = t => { $('status').textContent = t || ''; };
+
+function lock(msg) {
+  key = ''; sessionStorage.removeItem('akshar-admin');
+  $('login').hidden = false; $('list').hidden = true; $('detail').hidden = true; $('bar').hidden = true;
+  $('loginMsg').textContent = msg || ''; $('key').value = ''; $('key').focus();
+}
+async function unlock() {
+  key = $('key').value.trim(); if (!key) return;
+  sessionStorage.setItem('akshar-admin', key);
+  $('loginMsg').textContent = 'Checking…';
+  try { await load(); $('login').hidden = true; $('bar').hidden = false; $('loginMsg').textContent = ''; } catch (e) { if (e.message !== 'locked') $('loginMsg').textContent = e.message; }
+}
+
+// ---- turning events into numbers ----
+// Minutes: within one day, gaps of up to 5 minutes between events count as learning time.
+function minutesByDay(ev) {
+  const byDay = new Map();
+  const ts = ev.map(e => e[0]).sort((a, b) => a - b);
+  for (let i = 0; i < ts.length; i++) {
+    const k = dayKey(ts[i]), gap = i ? ts[i] - ts[i - 1] : Infinity;
+    const add = gap <= 300 && dayKey(ts[i - 1]) === k ? gap : 20;
+    byDay.set(k, (byDay.get(k) || 0) + add);
+  }
+  return byDay; // seconds
+}
+function lastDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) out.push(dayKey(Date.now() / 1000 - i * 86400)); return out; }
+const VOICE = ['no voice', 'Hindi voice', 'English voice only'];
+function summary(l) {
+  const ev = l.ev || [], p = l.prog || {};
+  const mins = minutesByDay(ev), d7 = lastDays(7);
+  const wrong = ev.filter(e => e[1] === 'a' && e[4] === 0).length, right = ev.filter(e => e[1] === 'a' && e[4] === 1).length;
+  const opens = ev.filter(e => e[1] === 'o'), lastOpen = opens[opens.length - 1];
+  const quits = ev.filter(e => e[1] === 'q').length, errors = ev.filter(e => e[1] === 'e').length;
+  return {
+    fin: (p.fin || []).filter(Boolean).length, stars: p.stars || 0,
+    streak: p.day?.streak || 0, days: p.day?.total || 0,
+    min7: Math.round(d7.reduce((a, k) => a + (mins.get(k) || 0), 0) / 60),
+    activeDays30: [...mins.keys()].length,
+    wrongRate: right + wrong ? Math.round(wrong / (right + wrong) * 100) : null,
+    voice: lastOpen ? VOICE[lastOpen[3]] : '', installed: lastOpen ? lastOpen[2] === 1 : null,
+    quits, errors, mins
+  };
+}
+// Screens where the learner struggles: wrong answers, slow answers, "hear again", stuck with no tap, leaving.
+function struggles(ev) {
+  const m = new Map(), get = (l, s) => { const k = l + ':' + s; if (!m.has(k)) m.set(k, { l, s, wrong: 0, right: 0, ms: [], hear: 0, idle: 0, quit: 0 }); return m.get(k); };
+  for (const e of ev) {
+    if (e[1] === 'a') { const x = get(e[2], e[3]); if (e[4]) { x.right++; x.ms.push(e[5]); } else x.wrong++; }
+    else if (e[1] === 'h') get(e[2], e[3]).hear++;
+    else if (e[1] === 'i') get(e[2], e[3]).idle++;
+    else if (e[1] === 'q') get(e[2], e[3]).quit++;
+  }
+  return [...m.values()].map(x => ({ ...x, med: x.ms.length ? x.ms.sort((a, b) => a - b)[x.ms.length >> 1] : 0, score: x.wrong * 3 + x.idle * 2 + x.hear + x.quit * 3 }))
+    .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 12);
+}
+const where = (l, s) => `Lesson ${l + 1}, screen ${s + 1}`;
+const MODE = ['lesson', 'practice', 'skip check'];
+function describe(e) {
+  const [, k, a, b, c, d, f] = e;
+  switch (k) {
+    case 'o': return `Opened the app (${a ? 'installed' : 'in browser'}, ${VOICE[b]}${c > 1 ? `, ${c} learners on phone` : ''})`;
+    case 'ls': return `Started lesson ${a + 1}${b ? ` at screen ${b + 1}` : ''}`;
+    case 'cs': return `Tried to skip lesson ${a + 1} with a check`;
+    case 'a': return `${c ? 'Right' : 'Wrong'} answer · ${where(a, b)} · ${(d / 1000).toFixed(1)} s · ${MODE[f] || ''}`;
+    case 'le': return `Finished lesson ${a + 1} 🎉`;
+    case 'pe': return `Finished a practice round of lesson ${a + 1}`;
+    case 'ce': return `Skip check for lesson ${a + 1}: ${b ? 'passed' : 'not passed'} (${c} wrong)`;
+    case 'q': return `Left early · ${where(a, b)} after ${(c / 1000).toFixed(0)} s`;
+    case 'h': return `Tapped "hear again" · ${where(a, b)}`;
+    case 'i': return `No tap for 9 s · ${where(a, b)}`;
+    case 'bg': return `Put the app away mid-lesson · ${where(a, b)}`;
+    case 'sw': return 'Switched to this learner';
+    case 'n': return 'Restored on a new phone';
+    case 'e': return `App error: ${a}`;
+    default: return k;
+  }
+}
+
+// ---- list ----
+async function load() {
+  status('Loading…');
+  const d = await api('?op=list');
+  learners = d.learners.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  renderList(); status(learners.length ? '' : 'No learners have shared their progress yet.');
+}
+function avatar(l) { return `<span class="ava" data-c="${l.pic | 0}">${esc(first(l.name || '?'))}</span>`; }
+const paint = root => root.querySelectorAll('.ava[data-c]').forEach(a => { a.style.background = COLORS[+a.dataset.c] || COLORS[0]; });
+function renderList() {
+  const show = $('showHidden').checked, box = $('list');
+  $('detail').hidden = true; box.hidden = false;
+  box.innerHTML = learners.filter(l => show || !l.hidden).map(l => {
+    const s = summary(l), top = struggles(l.ev || []).find(x => x.wrong + x.idle > 0);
+    return `<button class="learner${l.hidden ? ' hid' : ''}" data-id="${esc(l.id)}">
+      <div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div><div class="sub">Last seen ${ago(l.updated || l.created)}${l.hidden ? ' · hidden' : ''}</div></div></div>
+      <div class="kpis"><div class="kpi"><b>${s.fin}</b><span>lessons done</span></div><div class="kpi"><b>${s.min7}</b><span>min this week</span></div><div class="kpi"><b>${s.streak}</b><span>day streak</span></div></div>
+      ${top ? `<div class="flag">Hardest: ${where(top.l, top.s)} (${top.wrong} wrong, ${top.idle} stuck)</div>` : ''}
+      ${s.voice === VOICE[0] || s.voice === VOICE[2] ? `<div class="flag bad">Phone has ${s.voice}: lessons may not speak Hindi</div>` : ''}
+      ${s.errors ? `<div class="flag bad">${s.errors} app error${s.errors > 1 ? 's' : ''} in 30 days</div>` : ''}
+    </button>`;
+  }).join('');
+  paint(box);
+  box.querySelectorAll('.learner').forEach(b => b.onclick = () => openLearner(b.dataset.id));
+}
+
+// ---- one learner ----
+async function openLearner(id) {
+  status('Loading…');
+  const { learner: l } = await api('?op=learner&id=' + encodeURIComponent(id));
+  status('');
+  const s = summary(l), days = lastDays(30), max = Math.max(60, ...days.map(k => s.mins.get(k) || 0));
+  const st = struggles(l.ev || []), errs = (l.ev || []).filter(e => e[1] === 'e').slice(-10).reverse();
+  const box = $('detail'); $('list').hidden = true; box.hidden = false;
+  box.innerHTML = `<button class="ghost back" id="back" type="button">← All learners</button>
+  <div class="card"><div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div>
+   <div class="sub">Joined ${fmtTime(Math.floor((l.created || 0) / 1000))} · last seen ${ago(l.updated || l.created)} · app ${esc(l.app || '?')} · ${esc(s.voice || 'voice unknown')}${s.installed === null ? '' : s.installed ? ' · installed' : ' · in browser'}</div></div></div>
+   <div class="kpis top"></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Minutes per day (last 30 days, India time)</h2><div class="chart" id="chart" role="img" aria-label="Minutes learned per day for the last 30 days"></div>
+    <details><summary>Show as table</summary><table><tr><th>Day</th><th class="n">Minutes</th></tr>${days.filter(k => s.mins.get(k)).map(k => `<tr><td>${fmtDay(k)}</td><td class="n">${Math.round(s.mins.get(k) / 60)}</td></tr>`).join('') || '<tr><td colspan="2">No learning yet</td></tr>'}</table></details></div>
+   <div class="card"><h2>Where they get stuck</h2>${st.length ? `<table><tr><th>Screen</th><th class="n">Wrong</th><th class="n">Right</th><th class="n">Typical time</th><th class="n">Hear again</th><th class="n">Stuck</th><th class="n">Left</th></tr>
+    ${st.map(x => `<tr><td class="nw">L${x.l + 1} · screen ${x.s + 1}</td><td class="n">${x.wrong}</td><td class="n">${x.right}</td><td class="n">${x.med ? (x.med / 1000).toFixed(1) + ' s' : '–'}</td><td class="n">${x.hear}</td><td class="n">${x.idle}</td><td class="n">${x.quit}</td></tr>`).join('')}</table>` : '<p class="msg">Nothing hard so far.</p>'}</div>
+   <div class="card"><h2>Progress</h2><table>
+    <tr><td>Lessons finished</td><td class="n">${s.fin}</td></tr><tr><td>Stars</td><td class="n">${s.stars}</td></tr>
+    <tr><td>Learning days in total</td><td class="n">${s.days}</td></tr><tr><td>Current streak</td><td class="n">${s.streak}</td></tr>
+    <tr><td>Wrong first answers</td><td class="n">${s.wrongRate === null ? '–' : s.wrongRate + '%'}</td></tr><tr><td>Lessons left early</td><td class="n">${s.quits}</td></tr>
+    ${(l.prog?.max || []).map((m, i) => `<tr><td>Lesson ${i + 1}</td><td class="n">${l.prog.fin[i] ? 'done' : m ? 'at screen ' + (m + 1) : 'not started'}</td></tr>`).join('')}</table></div>
+   <div class="card"><h2>Recent activity</h2><div class="tl"><table>${(l.ev || []).slice(-80).reverse().map(e => `<tr><td class="sub">${fmtTime(e[0])}</td><td>${esc(describe(e))}</td></tr>`).join('') || '<tr><td>No activity yet</td></tr>'}</table></div>
+    ${errs.length ? `<h3>App errors</h3><table>${errs.map(e => `<tr><td class="sub">${fmtTime(e[0])}</td><td>${esc(e[2])}</td></tr>`).join('')}</table>` : ''}</div>
+   <div class="card"><h2>Manage</h2>
+    <div class="row"><input type="text" id="newName" maxlength="30" value="${esc(l.name || '')}" aria-label="Name"><button id="rename" type="button">Save name</button></div>
+    <h3>New phone</h3><p class="sub">Makes a one-time link (valid 7 days). Send it to the learner or scan it with the new phone's camera. Their progress comes back, and the old phone stops sending.</p>
+    <button id="mkRestore" type="button">Make restore link</button><div class="restore" id="restoreBox"></div>
+    <h3>Other</h3><div class="row"><button class="ghost" id="hide" type="button">${l.hidden ? 'Show in list' : 'Hide from list'}</button>
+    <button class="danger" id="del" type="button">Delete all their data</button></div>
+    <p class="sub">Delete when the learner asks. It cannot be undone; their phone keeps its own progress but stops sending.</p></div>
+  </div>`;
+  paint(box);
+  // Chart: one series, one hue; hover or focus a day for its value.
+  const chart = $('chart');
+  chart.innerHTML = days.map((k, i) => { const v = s.mins.get(k) || 0; return `<div class="col" tabindex="0" data-k="${k}" data-v="${Math.round(v / 60)}"><i data-h="${(v / max * 100).toFixed(1)}"></i>${(days.length - 1 - i) % 7 === 0 ? `<em>${fmtDay(k)}</em>` : ''}</div>`; }).join('');
+  chart.querySelectorAll('i').forEach(i => { i.style.height = i.dataset.h + '%'; });
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; chart.appendChild(tip);
+  const showTip = c => { tip.textContent = `${fmtDay(c.dataset.k)}: ${c.dataset.v} min`; tip.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px'; tip.style.top = '0px'; tip.hidden = false; };
+  chart.querySelectorAll('.col').forEach(c => { c.onmouseenter = c.onfocus = () => showTip(c); c.onmouseleave = c.onblur = () => { tip.hidden = true; }; });
+  box.querySelector('.kpis').innerHTML = `<div class="kpi"><b>${s.fin}</b><span>lessons done</span></div><div class="kpi"><b>${s.min7}</b><span>min this week</span></div><div class="kpi"><b>${s.activeDays30}</b><span>active days (30)</span></div>`;
+
+  $('back').onclick = () => renderList();
+  $('rename').onclick = async () => { await api('', { op: 'rename', id: l.id, name: $('newName').value }); status('Name saved. The phone picks it up next time it is online.'); await load(); openLearner(l.id); };
+  $('hide').onclick = async () => { await api('', { op: 'hide', id: l.id, hidden: !l.hidden }); await load(); };
+  $('del').onclick = async () => {
+    if (!confirm(`Delete all data of ${l.name || 'this learner'} from the server? This cannot be undone.`)) return;
+    await api('', { op: 'delete', id: l.id }); status('Deleted.'); await load();
+  };
+  $('mkRestore').onclick = async () => {
+    const r = await api('', { op: 'restore', id: l.id });
+    const rb = $('restoreBox');
+    rb.innerHTML = `${self.AksharQR?.svg(r.link) || ''}<code>${esc(r.link)}</code><div class="row"><button type="button" id="copyLink">Copy link</button>${navigator.share ? '<button type="button" id="shareLink">Share</button>' : ''}</div>`;
+    $('copyLink').onclick = () => navigator.clipboard.writeText(r.link).then(() => status('Link copied.'));
+    if (navigator.share) $('shareLink').onclick = () => navigator.share({ url: r.link }).catch(() => {});
+  };
+  window.scrollTo(0, 0);
+}
+
+$('go').onclick = unlock;
+$('key').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+$('logout').onclick = () => lock('');
+$('reload').onclick = () => load().catch(e => status(e.message));
+$('showHidden').onchange = renderList;
+if (key) { $('login').hidden = true; $('bar').hidden = false; load().catch(e => { if (e.message !== 'locked') status(e.message); }); }
+else $('key').focus();
+}
