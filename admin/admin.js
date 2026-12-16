@@ -17,11 +17,18 @@ let learners = [];
 
 async function api(path, body) {
   const r = await fetch('/api/admin' + path, {
-    method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit',
-    headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    // same-origin credentials: preview links sit behind Vercel's login cookie, which must travel with the call.
+    method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin',
+    headers: { 'X-Admin-Key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
-  if (r.status === 401) { lock('That key did not work.'); throw new Error('locked'); }
+  if (r.status === 401 || r.status === 403) {
+    const d = await r.json().catch(() => null);
+    // Our own answer says "key needed"; anything else is the host (for example an expired Vercel login on a preview link).
+    if (d && d.error === 'key needed') lock('That key did not work. Check for a missing or extra character.');
+    else lock('The site asked for a sign-in first. Reload this page (sign in to Vercel if asked), then type the key again.');
+    throw new Error('locked');
+  }
   if (!r.ok) throw new Error('Server said ' + r.status);
   return r.json();
 }

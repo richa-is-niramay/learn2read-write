@@ -81,7 +81,7 @@ Mistakes only fade the wrong option and replay the prompt.
 - No accounts, no ads, no third-party scripts or requests (the font is self-hosted). Learning events go only to this site's own server, and only for learners who agreed.
 - Progress is always saved on the phone first (`localStorage` key `akshar1` for the first learner, `akshar1:<id>` for others, learner list in `akshar-p`, unsent events in `akshar-q:<id>`).
 - Every value from a phone is checked on the server and anything unexpected is dropped. Request bodies are limited to 48 KB and must come from this site.
-- Each learner's phone holds a random 256-bit key; the server stores only its hash. Restore codes are single use and expire in 7 days. The dashboard key is compared in constant time.
+- Each learner's phone holds a random 256-bit key; the server stores only its hash. Restore codes are single use and expire in 7 days. The dashboard key travels in an `X-Admin-Key` header and is compared in constant time.
 - Content-Security-Policy blocks inline scripts and any outside resources, on the app, the privacy page and the dashboard.
 
 ## Run locally

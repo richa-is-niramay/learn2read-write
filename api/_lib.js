@@ -176,8 +176,9 @@ export async function takeRestoreCode(code) {
 // Teacher-only routes: the key lives in the ADMIN_KEY environment variable on Vercel.
 export function isAdmin(request) {
   const key = process.env.ADMIN_KEY || '';
-  const m = /^Bearer (.+)$/.exec(request.headers.get('authorization') || '');
-  return key.length >= 20 && !!m && sameSecret(m[1], key);
+  // Own header, not Authorization, so it never clashes with the host's login on preview links.
+  const given = (request.headers.get('x-admin-key') || '').trim();
+  return key.length >= 20 && given.length > 0 && given.length <= 200 && sameSecret(given, key);
 }
 
 // What the phone gets back: never the token hash or the event log.

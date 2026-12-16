@@ -1,4 +1,4 @@
-// /api/admin — the teacher's dashboard. Every call needs the ADMIN_KEY (set on Vercel) as a Bearer token.
+// /api/admin — the teacher's dashboard. Every call needs the ADMIN_KEY (set on Vercel) in the X-Admin-Key header.
 //   GET  ?op=list               all learners, with the last 30 days of learning events
 //   GET  ?op=learner&id=...     one learner with all kept events
 //   POST {op:'rename', id, name} | {op:'hide', id, hidden} | {op:'delete', id} | {op:'restore', id}
