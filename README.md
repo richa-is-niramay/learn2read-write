@@ -9,8 +9,12 @@ It is a Progressive Web App (PWA): open the link once, add it to the home screen
 | File | What it does |
 | --- | --- |
 | `index.html` | The page. Strict Content-Security-Policy: only files from this site can load. |
-| `js/app.js` | Lessons, voice, journey map, progress, backup, install button, offline update logic. |
-| `js/qr.js` | Small QR code maker written for this app (no outside library), used for the backup code. |
+| `js/app.js` | Lessons, voice, journey map, progress, learners on a shared phone, consent, quiet backup, learning events, install button, offline update logic. |
+| `js/qr.js` | Small QR code maker written for this app (no outside library), used for restore links on the teacher dashboard. |
+| `privacy.html` | Privacy notice in Hindi and English (what is kept, why, where, how long, how to say no or delete). |
+| `api/` | Four small Vercel Functions: `sync`, `restore`, `forget`, `admin`. `_lib.js` holds the shared checks and storage code. |
+| `admin/` | The teacher dashboard at `/admin/` (needs the dashboard key). |
+| `test/` | `npm test` for the server checks; `test/server.js` runs the whole app locally with in-memory storage. Not deployed. |
 | `css/app.css` | Styles. |
 | `sw.js` | Service worker: saves every file on the phone so the app works offline. |
 | `manifest.webmanifest` | App name, icon and colours used when it is installed. |
@@ -36,7 +40,28 @@ Mistakes only fade the wrong option and replay the prompt.
 - **Resume:** every step is saved on the phone as it happens. Opening a lesson again continues exactly where the learner stopped, and the voice says so.
 - **Counts and streak:** the top of the map shows stars and the number of learning days in a row. Tapping it (and the home greeting) says aloud, for example, "थमनै 4 अक्षर अर 4 शब्द सीख लिए सैं" and "आज लगातार 3 दिन हो गए". A missed day simply starts the count again; there is no scolding.
 - **Keeping data safe:** once the learner makes progress the app asks the browser to keep its data even when the phone is low on space (`navigator.storage.persist()`; skipped on Firefox, which would show a permission box).
-- **Move to a new phone (no account):** the two-phones button on the map opens a QR code and a share button. The new phone's camera opens the code (or the learner taps the link sent to their own WhatsApp) and the progress is merged in, keeping the furthest progress of each lesson, so a restore never loses anything. The progress travels in the part of the link after `#`, which browsers never send to the server. Tested in Chromium; not yet tried on an iPhone, where a home-screen app keeps its data apart from Safari.
+- **Never lose progress, no chores for the learner:** if the learner agrees (see below), the app quietly copies their name, progress and learning events to a private store whenever there is internet: on opening, every few minutes while learning, after each lesson and when the app is put away. Offline it simply waits. The learner never signs in and never sees a backup step. What comes back is merged in, keeping the furthest progress of each lesson.
+- **New phone:** on the teacher dashboard, open the learner and tap *Make restore link*. It gives a one-time link and QR code (valid 7 days). Opening it on the new phone brings the learner's progress back; the old phone's key stops working. Old `#r=` backup links from earlier versions still work when opened.
+
+## Learners, names and consent
+
+- **Several learners:** each person who opens the link on their own phone is a separate learner. On a shared phone, the coloured circle at the top of the map opens *who is learning*: each person taps their own circle, or the + button to add a new learner. No passwords.
+- **Consent first (DPDP Act, India):** on first open (and once for learners who already used the app before this update), a spoken screen explains in Haryanvi Hindi that the name and progress are kept safely online so nothing is lost, that the teacher can see where they get stuck, that no phone number or location is taken, and that it is for people 18 and over. Green tick = yes, red cross = no. With no, everything still works and stays on the phone only. The shield button on the *who is learning* screen changes the answer; saying no after yes deletes the server copy.
+- **Name:** after the consent screen the learner (or a helper) can type a first name or nickname and pick a colour, or skip. The map then says “<name>, आज क्या सीखा?” and the greeting is spoken with the name. The teacher can also fix the name from the dashboard.
+
+## Teacher dashboard (`/admin/`)
+
+- Open `https://learn2read-write.vercel.app/admin` and type the dashboard key (the `ADMIN_KEY` environment variable on Vercel; change it there to lock out an old key). The key stays in that browser tab only.
+- Shows every learner who agreed: lessons done, minutes per day (India time), streak, which screens cause wrong answers, slow answers, “hear again” taps, 9-second stalls and early exits, recent activity, app errors, and whether the phone has a Hindi voice.
+- Manage: fix a name, make a restore link for a new phone, hide a learner from the list, or delete all their data when they ask.
+
+## Data kept on the server
+
+- One private Vercel Blob store in Mumbai (`learn2read-progress`, region bom1, private access). Nothing is public; only the server functions read or write it.
+- Per learner: random id, a hash of the phone's secret key, name, colour, progress, app version and learning events (small numbers like lesson, screen, right/wrong, milliseconds; app error messages up to 160 characters). Events older than 180 days are dropped; learners not seen for 2 years are deleted when the dashboard is opened.
+- Not collected: phone number, location, contacts, voice, photos, cookies, third-party trackers.
+- Live site and previews keep their data apart (`prod/` and `preview/`).
+- Cost: well inside Vercel's free Blob allowance for a handful of learners (each sync is one read and one write, at most every 5 minutes while learning).
 
 ## Installing on a phone
 
@@ -49,29 +74,32 @@ Mistakes only fade the wrong option and replay the prompt.
 - On first visit the service worker downloads every file. After that the app opens with no network at all.
 - Voice uses the phone's own text-to-speech (Hindi). On Android it works offline once the Hindi voice is downloaded under Settings → Text-to-speech.
 - **Updates:** when a new version is published, the phone downloads it quietly in the background. It is switched on only while the learner is on the app's home screen, never in the middle of a lesson, and progress is saved first.
-- **When you change any file, bump `VERSION` in `sw.js`** (for example `akshar-v1` → `akshar-v2`). If you add a new file, also add it to `ASSETS` in `sw.js`.
+- **When you change any file, bump `VERSION` in `sw.js`** (for example `akshar-v1` → `akshar-v2`) and the same value in `APP_V` in `js/app.js`. If you add a new file, also add it to `ASSETS` in `sw.js`. `/api/` and `/admin/` are never served from the phone's saved copy.
 
 ## Privacy and security
 
-- No accounts, no analytics, no trackers, no ads, no third-party requests (the font is self-hosted).
-- Nothing leaves the device. Only stars, lesson positions, finished lessons and learning-day counts are stored, in the browser's `localStorage` under the key `akshar1`. No names, phone numbers or other personal data are asked for or stored.
-- The backup link holds only those numbers. When it is opened, every value is checked and anything unexpected is ignored.
-- Content-Security-Policy blocks inline scripts and any outside resources.
+- No accounts, no ads, no third-party scripts or requests (the font is self-hosted). Learning events go only to this site's own server, and only for learners who agreed.
+- Progress is always saved on the phone first (`localStorage` key `akshar1` for the first learner, `akshar1:<id>` for others, learner list in `akshar-p`, unsent events in `akshar-q:<id>`).
+- Every value from a phone is checked on the server and anything unexpected is dropped. Request bodies are limited to 48 KB and must come from this site.
+- Each learner's phone holds a random 256-bit key; the server stores only its hash. Restore codes are single use and expire in 7 days. The dashboard key travels in an `X-Admin-Key` header and is compared in constant time.
+- Content-Security-Policy blocks inline scripts and any outside resources, on the app, the privacy page and the dashboard.
 
 ## Run locally
 
 ```sh
-python3 -m http.server 8000
-# open http://localhost:8000
+npm install
+npm test                                   # server checks
+ADMIN_KEY=any-local-key-of-20-chars node --import ./test/register.js test/server.js
+# open http://localhost:8787 (app) and http://localhost:8787/admin/ (dashboard); storage is in memory
 ```
 
-Service workers need `https` or `localhost`.
+Service workers need `https` or `localhost`. A plain static server (`python3 -m http.server`) still runs the app offline-only; the quiet backup just waits.
 
 ## Publishing (shareable link)
 
-Hosted on **Vercel** (team-true-education): every merge to `main` deploys the live link, and every pull request gets its own preview link. `vercel.json` adds security headers (no framing, no sniffing, no referrer, camera and microphone off) and makes sure phones always check for a new `sw.js`. There is no build step.
+Hosted on **Vercel** (team-true-education): every merge to `main` deploys the live link, and every pull request gets its own preview link. `vercel.json` adds security headers (no framing, no sniffing, no referrer, camera and microphone off) and makes sure phones always check for a new `sw.js`. There is no build step for the app; Vercel installs `@vercel/blob` for the functions in `api/`, which run in Mumbai (`bom1`). The functions need `BLOB_READ_WRITE_TOKEN` (added by Vercel when the store was connected) and `ADMIN_KEY`.
 
-Any other static host works too. With GitHub Pages: repository Settings → Pages → Deploy from a branch → `main` / root. The link will be `https://<owner>.github.io/learn2read-write/`. All paths are relative, so the app works from that sub-folder.
+Any other static host can serve the app offline-only (no backup or dashboard). With GitHub Pages: repository Settings → Pages → Deploy from a branch → `main` / root. The link will be `https://<owner>.github.io/learn2read-write/`. All paths are relative, so the app works from that sub-folder.
 
 ## Later: Play Store app
 

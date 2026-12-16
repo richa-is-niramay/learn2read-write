@@ -1,5 +1,7 @@
 'use strict';
-// Akshar: voice-first Hindi reading lessons. Everything runs on the device; nothing is sent anywhere.
+// Akshar: voice-first Hindi reading lessons. Everything runs on the device and works offline.
+// Only if a learner agrees, their name, progress and learning events are also copied quietly to a
+// private store, so progress is never lost and the teacher can see where lessons need to improve.
 {
 const PIC={
 banana:`<svg viewBox="0 0 120 120"><path d="M88 18c4-2 9 0 9 4l-3 6c6 30-8 66-50 74-12 2-22-2-24-8 0-3 3-4 7-4 30 0 52-24 54-62l-1-6c2-2 5-3 8-4z" fill="#ffd23f" stroke="#7a5a00" stroke-width="4" stroke-linejoin="round"/><path d="M84 34c2 32-16 58-48 64" fill="none" stroke="#e0a800" stroke-width="5" stroke-linecap="round"/><path d="M90 16l4-8" stroke="#6b4a1e" stroke-width="7" stroke-linecap="round"/></svg>`,
@@ -127,7 +129,7 @@ LESSONS.forEach(l=>l.steps.push({t:'end'}));
 
 const PRAISE=[['शाबाश!','Shaabaash!'],['घणा बढ़िया!','Ghana badhiya!'],['वाह भई, सही!','Waah bhai, sahi!'],['बिल्कुल ठीक!','Bilkul theek!']];
 
-// ---- progress: saved on this phone only (localStorage 'akshar1'); nothing is sent anywhere ----
+// ---- progress: saved on this phone (localStorage 'akshar1' for the first learner, 'akshar1:<id>' for others) ----
 // at: step to resume in each lesson, max: furthest step reached (the forward arrow may go up to it),
 // fin: lessons finished, day: learning streak, bk: 1 once a backup has been shown.
 const NL=LESSONS.length;
@@ -158,8 +160,45 @@ const clean=(s)=>{
  if(s.bk===1)m.bk=1;
  return {m,stars};
 };
-try{const c=clean(JSON.parse(localStorage.getItem('akshar1')||'null'));mem=c.m;state.stars=c.stars}catch(e){}
-const store=()=>{try{localStorage.setItem('akshar1',JSON.stringify({v:2,stars:state.stars,at:mem.at,max:mem.max,fin:mem.fin,day:mem.day,bk:mem.bk}))}catch(e){}};
+// ---- learners on this phone ----
+// Several people can share one phone: each has a profile with their own progress. Nobody signs in.
+// A profile: pid (local id), key (where its progress is saved), name, nameAt (when the name was set),
+// pic (colour), ok (1 agreed to sharing, 0 said no, null not asked yet), sid+tok (server id and secret,
+// made only after agreeing), del (server copy still to delete after saying no while offline).
+const PKEY='akshar-p';
+const rid=n=>{const b=crypto.getRandomValues(new Uint8Array(n));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const isSid=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{22}$/.test(s),isTok=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s);
+const cleanName=s=>typeof s==='string'?s.normalize('NFC').replace(/[\u0000-\u001f\u007f<>"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,30):'';
+const newProfile=(key)=>{const pid=rid(9);return {pid,key:key||'akshar1:'+pid,name:'',nameAt:0,pic:0,ok:null,sid:'',tok:''}};
+let prof={cur:'',list:[]};
+(()=>{try{const s=JSON.parse(localStorage.getItem(PKEY)||'null');
+ if(s&&Array.isArray(s.list))s.list.slice(0,12).forEach(x=>{if(!x||typeof x.pid!=='string'||!/^[A-Za-z0-9_-]{1,16}$/.test(x.pid))return;
+  const key=x.key==='akshar1'?'akshar1':'akshar1:'+x.pid;
+  prof.list.push({pid:x.pid,key,name:cleanName(x.name),nameAt:Number.isInteger(x.nameAt)?x.nameAt:0,pic:Number.isInteger(x.pic)&&x.pic>=0&&x.pic<12?x.pic:0,
+   ok:x.ok===1||x.ok===0?x.ok:null,sid:isSid(x.sid)?x.sid:'',tok:isTok(x.tok)?x.tok:'',del:x.del&&isSid(x.del.sid)&&isTok(x.del.tok)?{sid:x.del.sid,tok:x.del.tok}:null})});
+ if(s&&prof.list.some(x=>x.pid===s.cur))prof.cur=s.cur}catch(e){}
+ // First open after this update: the learner who was already using the phone keeps 'akshar1' as is, so nothing moves or is lost.
+ if(!prof.list.length)prof.list.push(newProfile('akshar1'));
+ if(!prof.cur)prof.cur=prof.list[0].pid})();
+const P=()=>prof.list.find(x=>x.pid===prof.cur)||prof.list[0];
+const saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify({v:1,cur:prof.cur,list:prof.list}))}catch(e){}};
+saveProf();
+const loadProgress=()=>{mem=fresh();state.stars=0;try{const c=clean(JSON.parse(localStorage.getItem(P().key)||'null'));mem=c.m;state.stars=c.stars}catch(e){}};
+loadProgress();
+const progObj=()=>({v:2,stars:state.stars,at:mem.at,max:mem.max,fin:mem.fin,day:mem.day,bk:mem.bk});
+let dirty=false;
+const store=()=>{try{localStorage.setItem(P().key,JSON.stringify(progObj()))}catch(e){}dirty=true};
+// Keeps the furthest progress of each lesson from both sides (used for restore links and sync), so nothing is ever lost.
+const mergeIn=o=>{let changed=false;
+ LESSONS.forEach((_,n)=>{
+  if(o.m.max[n]>mem.max[n]){mem.max[n]=o.m.max[n];mem.at[n]=o.m.at[n];changed=true}
+  if(o.m.fin[n]&&!mem.fin[n]){mem.fin[n]=true;changed=true}
+  if(mem.fin[n])mem.max[n]=LESSONS[n].steps.length-1;
+ });
+ if(o.stars>state.stars){state.stars=o.stars;changed=true}
+ const a=mem.day,b=o.m.day,d={last:Math.max(a.last,b.last),streak:a.last===b.last?Math.max(a.streak,b.streak):(a.last>b.last?a:b).streak,total:Math.max(a.total,b.total)};
+ if(d.last!==a.last||d.streak!==a.streak||d.total!==a.total){mem.day=d;changed=true}
+ return changed};
 const save=()=>{
  if(!inPractice&&state.step>=0){const n=state.lesson,last=STEPS.length-1,end=state.step>=last;
   mem.max[n]=Math.max(mem.max[n],state.step);
@@ -275,7 +314,7 @@ const confetti=(n=40)=>{
 
 // ---- rendering ----
 const drawDots=()=>{const mx=maxReached();dots.innerHTML=state.step<0?'':STEPS.slice(0,-1).map((_,n)=>`<i class="${n===state.step?'now':n<=mx?'on':''}"></i>`).join('')};
-const armIdle=()=>{clearTimeout(idle);if(!done&&current)idle=setTimeout(()=>{current.prompt&&say(current.prompt)},9000)};
+const armIdle=()=>{clearTimeout(idle);if(!done&&current)idle=setTimeout(()=>{if(state.step>=0)track('i',state.lesson,state.step);current.prompt&&say(current.prompt)},9000)};
 const maxReached=()=>inPractice?pmax:mem.max[state.lesson];
 // Timers belong to the screen that set them, so moving back or forward quickly never mixes screens up
 let view=0;const later=(fn,ms)=>{const v=view;setTimeout(()=>{if(v===view)fn()},ms)};
@@ -296,7 +335,7 @@ const countsSay=()=>{
  return out;
 };
 const HOMESAY=()=>{
- const sg=suggested(),out=[['राम राम जी!','Raam raam ji!'],...countsSay()];
+ const sg=suggested(),out=[...nameSay(),...countsSay()];
  if(sg<0)out.push(['सारे पाठ पूरे हो गए! पुराणे पाठ फेर खेलो, नये पाठ जल्दी आवैंगे।','Saare paath poore ho gaye! Puraane paath pher khelo, naye paath jaldi aavainge.']);
  else if(mem.at[sg])out.push(['जित छोड्या था, उड़ै तै आगे चालो। चमकते बटन पै हाथ लगाओ।','Jit chhodya tha, udai tai aage chaalo. Chamakte button pai haath lagaao.']);
  else if(sg>0)out.push(['नया पाठ तैयार सै, चमकते बटन पै हाथ लगाओ।','Naya paath taiyaar sai, chamakte button pai haath lagaao.']);
@@ -304,13 +343,13 @@ const HOMESAY=()=>{
  return out;
 };
 const startCheck=to=>{
- const from=to-1;state.lesson=from;inPractice=true;pmax=0;check={from,to,miss:new Set()};lead=null;
+ const from=to-1;state.lesson=from;inPractice=true;pmax=0;check={from,to,miss:new Set()};lead=null;track('cs',from);
  if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){}
  STEPS=[{t:'checkstart'},...LESSONS[from].practice(),{t:'checkend'}];
  go(0);
 };
 const openLesson=n=>{check=null;
- state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;
+ state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;track('ls',n,mem.at[n]);
  if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){} // phone's back button returns to the map
  if(mem.at[n])lead=[['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']];
  else if(mem.fin[n])lead=[['यो पाठ फेर तै। आगे के तीर तै आगे भी जा सको सो।','Yo paath pher tai. Aage ke teer tai aage bhi ja sako so.']];
@@ -326,7 +365,9 @@ const renderMap=()=>{
   return `<li class="stop ${cls} ${n%2?'r':'l'}"><button class="node" data-n="${n}" aria-label="पाठ ${n+1}${fin?' पूरा':open?'':' बंद'}"><span class="letter">${l.icon}</span>${PIC[l.pic]}${fin?`<span class="badge">${TICK}</span>`:''}</button><span class="num" aria-hidden="true">${n+1}</span>${!fin&&open&&pct>0?`<span class="bar" aria-hidden="true"><i data-w="${pct}"></i></span>`:''}</li>`;
  }).concat(Array.from({length:SOON},(_,k)=>`<li class="stop locked soon ${(NL+k)%2?'r':'l'}"><button class="node" data-soon="1" aria-label="नया पाठ जल्दी आवैगा">${SAND}</button></li>`));
  const link=(i)=>`<li class="link ${i%2?'rl':'lr'}" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M30 0C30 22 70 18 70 40"/></svg></li>`;
- stage.innerHTML=`<div class="map"><button class="stats" id="stats" aria-label="मेरी पढ़ाई">${FACE(true)}<span class="chip">${STARON}<b>${state.stars}</b></span>${st?`<span class="chip">${FLAME}<b>${st}</b></span>`:''}</button><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
+ const me=P();
+ stage.innerHTML=`<div class="map"><div class="hello"><button class="me" id="me" aria-label="${esc(me.name||'')} — कौन सीख रहा सै">${avatar(me)}</button><h1>${me.name?esc(me.name)+', ':''}आज क्या सीखा?</h1></div><button class="stats" id="stats" aria-label="मेरी पढ़ाई">${FACE(true)}<span class="chip">${STARON}<b>${state.stars}</b></span>${st?`<span class="chip">${FLAME}<b>${st}</b></span>`:''}</button><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
+ paint();$('me').onclick=()=>toScreen('who');
  stage.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'); // set from script: the CSP forbids inline style attributes
  $('stats').onclick=()=>say(countsSay().length?countsSay():[['एक एक अक्षर सीखते चालो। हर दिन थोड़ा।','Ek ek akshar seekhte chaalo. Har din thoda.']]);
  stage.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
@@ -342,11 +383,82 @@ const renderMap=()=>{
 };
 const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}">${o.pic?PIC[o.pic]:`<span class="letter${o.text.length>1?' sm':''}">${o.text}</span>`}</button>`;
 
+// ---- who is learning, agreeing to share, and the learner's name ----
+// screen: 'map' (journey map), 'who' (pick a learner on a shared phone), 'consent' (agree to sharing), 'name'
+let screen='map';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const COLORS=['#e5306f','#1257b8','#1f9d55','#ff7a1a','#7b3fd1','#0f9aa8','#c2185b','#5d7d10','#b8860b','#3949ab','#d84315','#00897b'];
+const first=s=>{try{return [...new Intl.Segmenter('hi',{granularity:'grapheme'}).segment(s)][0]?.segment||''}catch(e){return [...s][0]||''}};
+const avatar=p=>`<span class="ava" data-c="${p.pic}">${p.name?`<span>${esc(first(p.name))}</span>`:FACE(true)}</span>`;
+const paint=()=>stage.querySelectorAll('.ava[data-c],.sw[data-c]').forEach(a=>a.style.background=COLORS[+a.dataset.c]||COLORS[0]); // CSP: no inline style attributes
+const nameSay=()=>P().name?[[`राम राम ${P().name} जी!`,`Raam raam ${P().name} ji!`]]:[['राम राम जी!','Raam raam ji!']];
+const TICKBIG=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+const CROSS=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+const NEXTARROW=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const PEN=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffd23f"/><path d="M14 6l4 4"/></svg>`;
+const SHIELD=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#9fd8ff"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const PLUS=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+// Picture for the consent screen: phone → safe box on the internet → teacher
+const SHARE_PIC=`<svg class="sharepic" viewBox="0 0 240 90" aria-hidden="true" fill="none" stroke="#1d1a4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="40" height="70" rx="8" fill="#fffaf0"/><path d="M22 72h12"/><path d="M58 45h28M78 37l8 8-8 8" stroke="#1f9d55" stroke-width="4"/><path d="M100 58a16 16 0 0 1 4-31 22 22 0 0 1 40 6 13 13 0 0 1-2 25z" fill="#dff3ff"/><rect x="113" y="38" width="20" height="16" rx="3" fill="#ffd23f"/><path d="M117 38v-4a6 6 0 0 1 12 0v4"/><path d="M154 45h28M174 37l8 8-8 8" stroke="#1f9d55" stroke-width="4"/><circle cx="212" cy="28" r="12" fill="#ffd9b0"/><path d="M190 80c0-16 10-26 22-26s22 10 22 26z" fill="#1257b8"/></svg>`;
+const WHOSAY=()=>[['कौन सीख रहा सै? अपणे नाम पै हाथ लगाओ।','Kaun seekh raha sai? Apne naam pai haath lagaao.'],['नया सीखण आला हो, तो जोड़ आले बटन पै हाथ लगाओ।','Naya seekhan aala ho, to jod aale button pai haath lagaao.']];
+const CONSENTSAY=()=>[
+ ['थारी पढ़ाई कदे ना खोवै, इस खातर यो ऐप, जद नेट हो, थारा नाम अर थारी पढ़ाई इंटरनेट पै सँभाल कै राखैगा।','Thaari padhaai kade na khovai, is khaatar yo app, jad net ho, thaara naam ar thaari padhaai internet pai sambhaal kai raakhaiga.'],
+ ['थारे मास्टर जी देख सकैंगे कि थम कितना सीखे अर कित अटके, ताकि पाठ और बढ़िया बणा सकैं। फोन नंबर अर जगह कोन्या लेवैं।','Thaare master ji dekh sakainge ki tham kitna seekhe ar kit atke, taaki paath aur badhiya bana sakain. Phone number ar jagah konya levain.'],
+ ['जै थम अठारह साल तै बड़े सो अर राजी सो, तो हरे बटन पै हाथ लगाओ। ना तो लाल बटन दबाओ, ऐप फेर भी पूरा चालैगा।','Jai tham athaarah saal tai bade so ar raaji so, to hare button pai haath lagaao. Na to laal button dabaao, app pher bhi poora chaalaiga.'],
+ ...(P().ok===1?[['इब थम राजी सो। बाद मैं कदे भी बदल सको सो।','Ib tham raaji so. Baad main kade bhi badal sako so.']]:[['बाद मैं कदे भी बदल सको सो।','Baad main kade bhi badal sako so.']])];
+const NAMESAY=[['थारा नाम के सै? अपणा नाम लिखो, या किसे तै लिखवा ल्यो। फेर हरे बटन पै हाथ लगाओ।','Thaara naam ke sai? Apna naam likho, ya kise tai likhwa lyo. Pher hare button pai haath lagaao.'],['नाम ना लिखणा हो, तो आगे के तीर पै हाथ लगाओ।','Naam na likhna ho, to aage ke teer pai haath lagaao.']];
+let afterName='map';
+const startScreen=()=>prof.list.length>1?'who':P().ok===null?'consent':'map';
+const toScreen=s=>{screen=s;try{speechSynthesis.cancel()}catch(e){}if(state.step>=0){inPractice=false;check=null;lead=null;state.step=-1}render();stage.querySelector('button,input')?.focus({preventScroll:true})};
+const pickLearner=pid=>{save();prof.cur=pid;saveProf();loadProgress();dirty=false;track('sw');toScreen(P().ok===null?'consent':'map');sync(true)};
+const renderWho=()=>{
+ current={prompt:WHOSAY()};
+ const cur=P();
+ stage.innerHTML=`<div class="who"><ul class="people">${prof.list.map(p=>`<li><button class="person${p===cur?' cur':''}" data-pid="${p.pid}" aria-label="${esc(p.name||'सीखण आला')}">${avatar(p)}<b>${esc(p.name)||'&nbsp;'}</b></button></li>`).join('')}<li><button class="person add" id="addP" aria-label="नया सीखण आला जोड़ो"><span class="ava plus">${PLUS}</span><b>&nbsp;</b></button></li></ul>
+ <div class="tools"><button class="icon" id="editName" aria-label="${esc(cur.name||'')} नाम बदलो">${PEN}</button><button class="icon" id="privacy" aria-label="सहमति">${SHIELD}</button></div></div>`;
+ paint();
+ stage.querySelectorAll('.person[data-pid]').forEach(b=>b.onclick=()=>pickLearner(b.dataset.pid));
+ $('addP').onclick=()=>{if(prof.list.length>=12)return;save();const p=newProfile();p.pic=prof.list.length%COLORS.length;prof.list.push(p);prof.cur=p.pid;saveProf();loadProgress();dirty=false;toScreen('consent')};
+ $('editName').onclick=()=>{afterName='who';toScreen('name')};
+ $('privacy').onclick=()=>toScreen('consent');
+ say(current.prompt);
+};
+const renderConsent=()=>{
+ current={prompt:CONSENTSAY()};
+ const p=P();
+ stage.innerHTML=`<div class="consent">${SHARE_PIC}<button class="ear pulse" id="hear" aria-label="सुनिए">${EAR}</button>
+ <div class="yn"><button class="yes${p.ok===1?' was':''}" id="yes" aria-label="हाँ, मैं राजी सूं">${TICKBIG}</button><button class="no${p.ok===0?' was':''}" id="no" aria-label="ना">${CROSS}</button></div>
+ <p class="fine">हाँ दबाने पर नाम, पढ़ाई और ऐप की गलतियाँ सुरक्षित सर्वर पर रखी जाएँगी और शिक्षक देख सकेंगे। फोन नंबर, जगह या संपर्क नहीं लिए जाते। कभी भी बदल या मिटा सकते हैं। केवल 18+ के लिए। <a href="privacy.html" target="_blank" rel="noopener">पूरी जानकारी / Privacy</a></p></div>`;
+ $('hear').onclick=()=>{$('hear').classList.remove('pulse');say(current.prompt)};
+ const after=()=>{if(!p.name){afterName='map';toScreen('name');return true}toScreen('map');return false};
+ $('yes').onclick=()=>{const was=p.ok;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
+ $('no').onclick=()=>{if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaari padhaai bas ise phone pai rahvaigi.']])};
+ say(current.prompt);
+};
+const renderName=()=>{
+ current={prompt:NAMESAY};
+ const p=P();
+ stage.innerHTML=`<div class="namebox">${avatar(p)}<input id="nm" type="text" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" lang="hi" aria-label="नाम" value="${esc(p.name)}">
+ <div class="swatches">${COLORS.slice(0,8).map((_,i)=>`<button class="sw${i===p.pic?' on':''}" data-c="${i}" aria-label="रंग ${i+1}"></button>`).join('')}</div>
+ <div class="yn"><button class="yes" id="nmOk" aria-label="ठीक सै">${TICKBIG}</button><button class="skip" id="nmSkip" aria-label="आगे">${NEXTARROW}</button></div></div>`;
+ paint();
+ const nm=$('nm'),ava=stage.querySelector('.ava');
+ const preview=()=>{const n=cleanName(nm.value);ava.innerHTML=n?`<span>${esc(first(n))}</span>`:FACE(true)};
+ nm.oninput=preview;
+ stage.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{stage.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');ava.dataset.c=b.dataset.c;paint()});
+ const finish=keep=>{
+  if(keep){const n=cleanName(nm.value),c=+ava.dataset.c;if(n!==p.name||c!==p.pic){p.name=n;p.pic=c;p.nameAt=Date.now();saveProf();dirty=true;sync(true)}}
+  nm.blur();const to=afterName;afterName='map';toScreen(to);if(keep&&p.name)say(nameSay())};
+ $('nmOk').onclick=()=>finish(true);
+ $('nmSkip').onclick=()=>finish(false);
+ nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finish(true)}});
+ say(current.prompt);
+};
 const render=()=>{
- view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0);
+ view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0&&screen==='map');
  document.body.classList.toggle('home',state.step<0);
  back.classList.toggle('show',state.step>0&&!check);
- if(state.step<0){renderMap();armIdle();return}
+ if(state.step<0){document.body.dataset.screen=screen;if(screen==='who')renderWho();else if(screen==='consent')renderConsent();else if(screen==='name')renderName();else{renderMap();armIdle()}return}
  const S=STEPS[state.step];
  if(S.t==='intro'){
   current={prompt:S.prompt};
@@ -386,7 +498,7 @@ const render=()=>{
    if(done)return;armIdle();
    if(b.dataset.k===seq[pos]){pos++;miss=0;typed.textContent=seq.slice(0,pos).join('');stage.querySelectorAll('.key').forEach(k=>k.classList.remove('hint'));tone([[660,0,.12]],'triangle');
     if(pos===seq.length)win(typed);else say([[typed.textContent,S.hint[pos-1][1]],S.hint[pos]]);}
-   else{miss++;oops();b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['ना जी, यो कोन्या।','Na ji, yo konya.'],S.hint[pos]]);
+   else{miss++;oops();track('a',state.lesson,state.step,0,Date.now()-shownAt,mode());b.classList.remove('no2');void b.offsetWidth;b.classList.add('no2');say([['ना जी, यो कोन्या।','Na ji, yo konya.'],S.hint[pos]]);
     if(miss>=2)stage.querySelector(`.key[data-k="${seq[pos]}"]`)?.classList.add('hint');}
   });
   sayStep(S.prompt);
@@ -400,6 +512,7 @@ const render=()=>{
  else if(S.t==='checkend'){
   const pass=check.miss.size<=CHECK_MAX_MISS,{from,to}=check,last=LESSONS[from].steps.length-1;
   if(pass){mem.fin[from]=true;mem.max[from]=last;mem.at[from]=0;store()}
+  track('ce',from,pass?1:0,check.miss.size);sync(true);
   current={prompt:pass?[['घणा बढ़िया! थमनै यो पाठ पहलां तै आवै सै।','Ghana badhiya! Thamnai yo paath pahlaan tai aavai sai.'],['अगला पाठ खुल गया। चमकते बटन पै हाथ लगाओ।','Agla paath khul gaya. Chamakte button pai haath lagaao.']]
    :[['कोई बात ना। इस पाठ नै थोड़ा और खेल ल्यो, फेर आगे चालांगे।','Koi baat na. Is paath nai thoda aur khel lyo, pher aage chaalaange.'],['चमकते बटन पै हाथ लगाओ।','Chamakte button pai haath lagaao.']]};
   const goTo=pass?to:from,L=LESSONS[goTo];
@@ -411,6 +524,7 @@ const render=()=>{
  }
  else if(S.t==='end'){
   const Ls=LESSONS[state.lesson];
+  track(inPractice?'pe':'le',state.lesson);sync(true);
   current={prompt:[inPractice?['घणा बढ़िया! एक और राउंड?','Ghana badhiya! Ek aur round?']:Ls.done[0],['और खेलणा हो तो तारे आला बटन दबाओ।','Aur khelna ho to taare aala button dabaao.']]};
   stage.innerHTML=`<div class="start">${FACE(true)}<div class="stars" aria-label="तारे">${Array.from({length:Math.min(state.stars,24)},()=>STARON).join('')}</div><div class="pair"><button id="more" class="ear" aria-label="एक और राउंड"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd23f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
   $('more').onclick=()=>{STEPS=[...Ls.practice(),{t:'end'}];inPractice=true;pmax=0;go(0)};
@@ -426,6 +540,7 @@ const win=(el)=>{
  done=true;clearTimeout(idle);
  el.classList.add('yes');
  stage.querySelectorAll('.choice').forEach(c=>{if(c!==el)c.style.opacity=.3});
+ track('a',state.lesson,state.step,1,Date.now()-shownAt,mode());
  state.stars++;markToday();save();
  el.insertAdjacentHTML('beforeend',`<span class="cheer">${STARON.replace('<svg','<svg width="48" height="48"')}</span>`);
  const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
@@ -436,6 +551,7 @@ const pick=(b)=>{
  if(done)return;
  armIdle();
  if(check&&b.dataset.k!==current.ok)check.miss.add(state.step);
+ if(b.dataset.k!==current.ok)track('a',state.lesson,state.step,0,Date.now()-shownAt,mode());
  if(b.dataset.k===current.ok)win(b);
  else{
   b.classList.add('no');oops();
@@ -443,15 +559,15 @@ const pick=(b)=>{
  }
 };
 
-const go=(n)=>{state.step=n;if(inPractice)pmax=Math.max(pmax,n);if(n>0&&!inPractice)markToday();save();render();stage.querySelector('button')?.focus({preventScroll:true})};
+const go=(n)=>{state.step=n;shownAt=Date.now();if(inPractice)pmax=Math.max(pmax,n);if(n>0&&!inPractice)markToday();save();render();stage.querySelector('button')?.focus({preventScroll:true})};
 next.onclick=()=>{if(state.step<STEPS.length-1)go(state.step+1)};
 back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
-speakBtn.onclick=()=>{if(current?.prompt){say(current.prompt);armIdle()}};
-const goHome=()=>{inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
+speakBtn.onclick=()=>{if(state.step>=0)track('h',state.lesson,state.step);if(current?.prompt){say(current.prompt);armIdle()}};
+const goHome=()=>{if(state.step>=0&&state.step<STEPS.length-1)track('q',state.lesson,state.step,Date.now()-shownAt);screen='map';inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
 // Home button and the phone's own back button both lead to the journey map (progress is already saved)
 $('home').onclick=()=>{if(history.state?.akshar)history.back();else goHome()};
-window.addEventListener('popstate',()=>{if(closeBackup()||closeHelp())return;if(state.step>=0)goHome()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHelp();closeBackup()}
+window.addEventListener('popstate',()=>{if(closeHelp())return;if(state.step>=0)goHome();else if(screen!=='map'&&screen!=='consent'){screen='map';render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();
  if(e.key==='ArrowRight'&&next.classList.contains('show'))next.click();
  if(e.key==='ArrowLeft'&&back.classList.contains('show'))back.click()});
 
@@ -465,7 +581,7 @@ const INSTALL_SAY=[['इसनै फोन पै लगा ल्यो। फ
 const HELP_SAY=isIOS
  ?[['इसनै फोन पै लगाण खातर, नीचे तीर आले बटन पै हाथ लगाओ।','Isnai phone pai lagaan khaatar, neeche teer aale button pai haath lagaao.'],['फेर, होम स्क्रीन पै जोड़ो, दबाओ। फेर, ऐड, दबाओ।','Pher, home screen pai jodo, dabaao. Pher, add, dabaao.']]
  :[['इसनै फोन पै लगाण खातर, ऊपर तीन बिंदी आले बटन पै हाथ लगाओ।','Isnai phone pai lagaan khaatar, oopar teen bindi aale button pai haath lagaao.'],['फेर, होम स्क्रीन पै जोड़ो, या, इंस्टॉल, दबाओ।','Pher, home screen pai jodo, ya, install, dabaao.']];
-const showInstall=(home)=>{onHome=home;installBtn.classList.toggle('show',home&&!isStandalone());showBackup(home);if(home)applyUpdateIfSafe()};
+const showInstall=(home)=>{onHome=home;installBtn.classList.toggle('show',home&&!isStandalone());if(home)applyUpdateIfSafe()};
 const openHelp=()=>{help.classList.add('open');$('helpClose').focus();say(HELP_SAY)};
 const closeHelp=()=>{if(!help.classList.contains('open'))return false;help.classList.remove('open');try{speechSynthesis.cancel()}catch(e){}installBtn.focus({preventScroll:true});applyUpdateIfSafe();return true};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall(onHome)});
@@ -480,63 +596,109 @@ window.addEventListener('appinstalled',()=>{deferredPrompt=null;closeHelp();show
  say([['घणा बढ़िया! इब फोन पै अक्षर का बटन आ गया। यो बिना नेट के भी चालैगा।','Ghana badhiya! Ib phone pai akshar ka button aa gaya. Yo bina net ke bhi chaalaiga.']])});
 if(isStandalone())keepSafe();
 
-// ---- backup to a new phone, with no account ----
-// The whole progress fits in a short link: #r=... after the app's address. The part after # never
-// leaves the phone when the link is opened (browsers do not send it to the server), so nothing is
-// uploaded anywhere. The old phone shows it as a QR code (the new phone's camera opens it), or shares
-// it, for example to the learner's own WhatsApp. Opening the link merges it with what is already on
-// the phone, keeping the furthest progress of each, so a restore can never lose anything.
-const bkBtn=$('backupBtn'),bkSheet=$('backup');
-const packProgress=()=>['2',state.stars,mem.at.join('-'),mem.max.join('-'),mem.fin.reduce((a,f,n)=>a|(f?1<<n:0),0),mem.day.last,mem.day.streak,mem.day.total].join('.');
-const backupLink=()=>location.origin+location.pathname+'#r='+packProgress();
+// ---- old backup links (#r=...) still work ----
+// Earlier versions could share progress as a link with the numbers after '#'. Opening one merges it in,
+// keeping the furthest progress of each lesson. New versions back up by themselves (see sync below).
 const unpack=(txt)=>{
  if(!/^[0-9.\-]{1,200}$/.test(txt))return null;
  const f=txt.split('.');if(f[0]!=='2'||f.length!==8)return null;
  const nums=t=>t.split('-').map(Number),fb=Number(f[4]);
  return clean({stars:Number(f[1]),at:nums(f[2]),max:nums(f[3]),fin:LESSONS.map((_,n)=>(fb>>n&1)===1),day:{last:Number(f[5]),streak:Number(f[6]),total:Number(f[7])}});
 };
+let restored=false;
 const restoreFromLink=()=>{
  const h=location.hash;if(!h.startsWith('#r='))return;
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} // tidy the address
  const got=unpack(h.slice(3));if(!got)return;
- const o=got.m;
- LESSONS.forEach((_,n)=>{
-  if(o.max[n]>mem.max[n]){mem.max[n]=o.max[n];mem.at[n]=o.at[n]}
-  mem.fin[n]=mem.fin[n]||o.fin[n];if(mem.fin[n])mem.max[n]=LESSONS[n].steps.length-1;
- });
- state.stars=Math.max(state.stars,got.stars);
- const a=mem.day,b=o.day;
- mem.day={last:Math.max(a.last,b.last),streak:a.last===b.last?Math.max(a.streak,b.streak):(a.last>b.last?a:b).streak,total:Math.max(a.total,b.total)};
- mem.bk=1;store();keepSafe();
+ mergeIn(got);mem.bk=1;store();keepSafe();
  restored=true;
 };
-let restored=false;
-const BK_SAY=[['नया फोन ल्यो तो, उसके कैमरे तै इस चौकोर की फोटू खींचो, अर जो लिंक आवै उसनै खोलो।','Naya phone lyo to, uske camere tai is chaukor ki photu kheencho, ar jo link aavai usnai kholo.'],['थारी सारी पढ़ाई नये फोन मैं आ जावैगी।','Thaari saari padhaai naye phone main aa jaavaigi.'],['या फेर, भेजण आले बटन तै इसनै अपणे WhatsApp पै भेज ल्यो।','Ya pher, bhejan aale button tai isnai apne WhatsApp pai bhej lyo.']];
-function showBackup(home){bkBtn.classList.toggle('show',home&&state.stars>0);bkBtn.classList.toggle('nudge',home&&!mem.bk&&mem.fin.some(Boolean))}
-const openBackup=()=>{
- const link=backupLink();
- $('qr').innerHTML=self.AksharQR?.svg(link)||'';
- bkSheet.classList.add('open');$('bkClose').focus();
- mem.bk=1;store();showBackup(true);
- say(BK_SAY);
-};
-function closeBackup(){if(!bkSheet.classList.contains('open'))return false;bkSheet.classList.remove('open');try{speechSynthesis.cancel()}catch(e){}bkBtn.focus({preventScroll:true});applyUpdateIfSafe();return true}
-bkBtn.onclick=openBackup;
-$('bkSay').onclick=()=>say(BK_SAY);
-$('bkClose').onclick=closeBackup;
-bkSheet.addEventListener('click',e=>{if(e.target===bkSheet)closeBackup()});
-$('bkShare').onclick=async()=>{
- const url=backupLink();
- if(navigator.share){try{await navigator.share({title:'अक्षर – मेरी पढ़ाई',url});return}catch(e){if(e&&e.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(url);say([['लिंक कॉपी हो गया। इसनै WhatsApp पै चिपका कै भेज ल्यो।','Link copy ho gaya. Isnai WhatsApp pai chipka kai bhej lyo.']])}catch(e){}
-};
 
+// ---- learning events (only for learners who agreed) ----
+// Small numbers only, no free text: [seconds, type, ...]. Types: o app opened (standalone, voice 1 hindi/2 other/0 none, profiles),
+// ls lesson opened (lesson, step), cs skip-check started (lesson), a answer (lesson, step, right 1/0, ms on the screen, mode 0 lesson/1 practice/2 check),
+// le lesson finished, pe practice round finished, ce check finished (lesson, passed, wrong), q left a lesson early (lesson, step, ms),
+// h tapped "hear again" (lesson, step), i stuck 9 s with no tap (lesson, step), bg app put away mid-lesson (lesson, step),
+// sw switched learner, e app error (message only).
+const QMAX=400;
+const qKey=p=>'akshar-q:'+p.pid;
+const readQ=p=>{try{const q=JSON.parse(localStorage.getItem(qKey(p))||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
+const track=(k,...a)=>{const p=P();if(p.ok!==1)return;
+ const q=readQ(p);q.push([Math.floor(Date.now()/1000),k,...a.map(v=>typeof v==='number'?Math.max(0,Math.min(1e7,Math.round(v))):v)]);
+ try{localStorage.setItem(qKey(p),JSON.stringify(q.slice(-QMAX)))}catch(e){}};
+const mode=()=>check?2:inPractice?1:0;
+let shownAt=Date.now();
+let errCount=0;
+const onErr=m=>{if(errCount++<5)track('e',String(m||'error').slice(0,160))};
+window.addEventListener('error',e=>onErr(e.message));
+window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message||e.reason));
+
+// ---- quiet backup to the server (never asks the learner to do anything) ----
+// Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
+// learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
+// keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
+const APP_V='akshar-v10';
+let syncing=false,lastSync=0;
+const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
+async function sync(force,keep){
+ if(syncing||!navigator.onLine||!/^https?:$/.test(location.protocol))return;
+ const p=P();
+ // A learner who said "no" after "yes": delete the server copy first.
+ if(p.del){syncing=true;try{const r=await post('/api/forget',{id:p.del.sid,tok:p.del.tok},keep);if(r.ok||r.status===401){p.del=null;saveProf()}}catch(e){}syncing=false;return}
+ if(p.ok!==1||!p.sid)return;
+ const q=readQ(p);
+ if(!force&&!dirty&&!q.length)return;
+ if(!force&&Date.now()-lastSync<5*60e3)return;
+ syncing=true;lastSync=Date.now();const sent=Math.min(q.length,300),wasDirty=dirty;dirty=false;
+ try{
+  const r=await post('/api/sync',{id:p.sid,tok:p.tok,name:p.name,nameAt:p.nameAt,pic:p.pic,prog:progObj(),ev:q.slice(0,sent),app:APP_V},keep);
+  if(r.status===401||r.status===410){
+   // 401: this learner was moved to another phone with a restore link; 410: deleted at their request. Keep learning here, stop sending.
+   p.sid='';p.tok='';if(r.status===410)p.ok=0;saveProf();return}
+  if(!r.ok){dirty=dirty||wasDirty;return}
+  const d=await r.json();
+  if(P()!==p)return; // learner switched meanwhile; their next sync will pick it up
+  const left=readQ(p).slice(sent);try{localStorage.setItem(qKey(p),JSON.stringify(left))}catch(e){}
+  let changed=mergeIn(clean(d.prog));
+  if(typeof d.name==='string'&&Number.isInteger(d.nameAt)&&d.nameAt>p.nameAt){p.name=cleanName(d.name);p.nameAt=d.nameAt;changed=true}
+  saveProf();
+  if(changed){try{localStorage.setItem(p.key,JSON.stringify(progObj()))}catch(e){}if(state.step<0&&screen==='map')render()}
+ }catch(e){dirty=dirty||wasDirty}
+ finally{syncing=false}
+}
+window.addEventListener('online',()=>sync(true));
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){if(state.step>=0&&!done)track('bg',state.lesson,state.step);sync(true,true)}
+ else sync(false)});
+setInterval(()=>{if(document.visibilityState==='visible')sync(false)},60e3);
+// Asking the browser to keep this site's data: also done for learners who use the app in the browser tab.
+const startSharing=p=>{p.ok=1;if(!p.sid){p.sid=rid(16);p.tok=rid(32)}p.del=null;saveProf();keepSafe();dirty=true};
+const stopSharing=p=>{if(p.sid&&p.tok)p.del={sid:p.sid,tok:p.tok};p.ok=0;p.sid='';p.tok='';saveProf();try{localStorage.removeItem(qKey(p))}catch(e){}sync(true)};
+
+// ---- restore on a new phone with the teacher's one-time link (#c=CODE) ----
+let restoring=null;
+async function restoreFromCode(){
+ const h=location.hash;if(!h.startsWith('#c='))return;
+ const code=h.slice(3).toUpperCase();
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(!/^[A-Z2-9]{10}$/.test(code))return;
+ let d=null;
+ try{const r=await post('/api/restore',{code});if(r.ok)d=await r.json();else restoring='bad'}catch(e){restoring='net'}
+ if(!d||!isSid(d.id)||!isTok(d.tok)){if(!restoring)restoring='bad';return}
+ // Same learner already here: just give them the new key. Otherwise use this phone's only, still empty
+ // profile, or add the learner as a new profile, so nobody else's progress is touched.
+ let p=prof.list.find(x=>x.sid===d.id);
+ if(!p){const cur=P();if(prof.list.length===1&&!cur.sid&&state.stars===0&&!mem.fin.some(Boolean))p=cur;else{p=newProfile();prof.list.push(p)}}
+ p.sid=d.id;p.tok=d.tok;p.ok=1;p.del=null;p.name=cleanName(d.name)||p.name;p.nameAt=Number.isInteger(d.nameAt)?d.nameAt:p.nameAt;p.pic=Number.isInteger(d.pic)&&d.pic>=0&&d.pic<12?d.pic:p.pic;
+ prof.cur=p.pid;saveProf();loadProgress();mergeIn(clean(d.prog));store();keepSafe();
+ restoring='ok';
+}
 // ---- offline: service worker with a safe update ----
 // A new version downloads quietly in the background. It is switched on only while the
 // learner is on the home screen, never in the middle of a lesson (progress is saved first).
 let waitingWorker=null,updating=false;
 function applyUpdateIfSafe(){
- if(waitingWorker&&onHome&&!help.classList.contains('open')&&!bkSheet.classList.contains('open')&&!updating){updating=true;save();waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
+ if(waitingWorker&&onHome&&!help.classList.contains('open')&&screen==='map'&&!updating){updating=true;save();waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
@@ -551,8 +713,20 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  });
 }
 
+screen=startScreen();
 restoreFromLink();
 render();
-if(restored){confetti(70);current={prompt:[['थारी पुराणी पढ़ाई आ गई! चालो आगे सीखां।','Thaari puraani padhaai aa gayi! Chaalo aage seekhaan.'],...current.prompt]};armIdle()}
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#r=')){restoreFromLink();if(restored&&state.step<0)render()}});
+const welcomeBack=()=>{confetti(70);yay();current={prompt:[['थारी पुराणी पढ़ाई आ गई! चालो आगे सीखां।','Thaari puraani padhaai aa gayi! Chaalo aage seekhaan.'],...current.prompt]};say(current.prompt)};
+if(restored)welcomeBack();
+const codeRestore=async()=>{
+ await restoreFromCode();
+ if(restoring==='ok'){restoring=null;screen='map';if(state.step>=0)goHome();else render();welcomeBack()}
+ else if(restoring){const net=restoring==='net';restoring=null;say(net?[['नेट चालू करो, फेर यो लिंक दोबारा खोलो।','Net chaalu karo, pher yo link dobaara kholo.']]:[['यो लिंक पुराणा हो गया। मास्टर जी तै नया लिंक माँगो।','Yo link puraana ho gaya. Master ji tai naya link maango.']])}
+};
+codeRestore();
+window.addEventListener('hashchange',()=>{
+ if(location.hash.startsWith('#r=')){restoreFromLink();if(restored&&state.step<0)render()}
+ else if(location.hash.startsWith('#c='))codeRestore()});
+// Each open of the app, once the voices are known; then the first quiet backup.
+setTimeout(()=>{track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);sync(true)},3000);
 }

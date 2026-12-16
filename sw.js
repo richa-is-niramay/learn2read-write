@@ -1,12 +1,13 @@
 'use strict';
 // Offline support for Akshar. Bump VERSION whenever any file below changes,
 // so phones download the new version once and then work offline again.
-const VERSION = 'akshar-v9';
+const VERSION = 'akshar-v10';
 const ASSETS = [
   './',
   'index.html',
+  'privacy.html',
   'css/app.css',
-  'js/qr.js',
+  'css/doc.css',
   'js/app.js',
   'manifest.webmanifest',
   'fonts/baloo2-devanagari.woff2',
@@ -46,6 +47,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // The quiet backup and the teacher's dashboard always go to the network, never to the saved copy.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
 
   // Cache first: the app opens instantly and never needs the network.
   event.respondWith((async () => {

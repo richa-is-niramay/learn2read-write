@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher dashboard · पढ़ना लिखना सीखें</title>
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/js/qr.js" defer></script>
+<script src="/admin/admin.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Learners</h1>
+  <div class="bar" id="bar" hidden>
+    <label><input type="checkbox" id="showHidden"> Show hidden</label>
+    <button id="reload" type="button">Refresh</button>
+    <button id="logout" type="button" class="ghost">Lock</button>
+  </div>
+</header>
+<main>
+  <section id="login" class="card narrow">
+    <h2>Teacher key</h2>
+    <p>Only you can see this page. Type the dashboard key. It is kept in this browser tab only and forgotten when you close it.</p>
+    <div class="row"><input id="key" type="password" autocomplete="current-password" aria-label="Dashboard key" spellcheck="false"><button id="go" type="button">Open</button></div>
+    <p id="loginMsg" class="msg" role="alert"></p>
+  </section>
+  <section id="list" hidden></section>
+  <section id="detail" hidden></section>
+  <p id="status" class="msg" role="status"></p>
+</main>
+</body>
+</html>
