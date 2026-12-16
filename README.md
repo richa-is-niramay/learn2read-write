@@ -51,7 +51,7 @@ Mistakes only fade the wrong option and replay the prompt.
 
 ## Teacher dashboard (`/admin/`)
 
-- Open `https://learn2read-write.vercel.app/admin/` and type the dashboard key (the `ADMIN_KEY` environment variable on Vercel; change it there to lock out an old key). The key stays in that browser tab only.
+- Open `https://learn2read-write.vercel.app/admin` and type the dashboard key (the `ADMIN_KEY` environment variable on Vercel; change it there to lock out an old key). The key stays in that browser tab only.
 - Shows every learner who agreed: lessons done, minutes per day (India time), streak, which screens cause wrong answers, slow answers, “hear again” taps, 9-second stalls and early exits, recent activity, app errors, and whether the phone has a Hindi voice.
 - Manage: fix a name, make a restore link for a new phone, hide a learner from the list, or delete all their data when they ask.
 
