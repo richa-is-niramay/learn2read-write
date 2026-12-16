@@ -637,7 +637,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v10';
+const APP_V='akshar-v11';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
@@ -694,11 +694,18 @@ async function restoreFromCode(){
  restoring='ok';
 }
 // ---- offline: service worker with a safe update ----
-// A new version downloads quietly in the background. It is switched on only while the
-// learner is on the home screen, never in the middle of a lesson (progress is saved first).
+// A new version downloads quietly in the background. It is switched on at a moment the learner
+// will not notice: while they are on the home map, or as soon as the app is put away (another app,
+// screen off). Phones often keep the app open for days without ever really closing it, so waiting
+// for a restart is not enough. Progress is saved first; if a lesson was open, the new version
+// opens it again at the same screen.
 let waitingWorker=null,updating=false;
+const RESUME_KEY='akshar-resume';
+function switchNow(){updating=true;save();
+ if(state.step>=0&&!inPractice)try{sessionStorage.setItem(RESUME_KEY,JSON.stringify({pid:prof.cur,lesson:state.lesson,t:Date.now()}))}catch(e){}
+ waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
 function applyUpdateIfSafe(){
- if(waitingWorker&&onHome&&!help.classList.contains('open')&&screen==='map'&&!updating){updating=true;save();waitingWorker.postMessage({type:'SKIP_WAITING'});waitingWorker=null}
+ if(waitingWorker&&!updating&&onHome&&!help.classList.contains('open')&&screen==='map')switchNow();
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
@@ -707,17 +714,27 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
    const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;applyUpdateIfSafe()}};
    offer();
    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')offer()})});
+   // Look for a new version each time the app comes back to the front (at most every 10 minutes)
+   // and every 30 minutes while it stays open; switch to it when the app is put away.
    let lastCheck=Date.now();
-   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&Date.now()-lastCheck>36e5){lastCheck=Date.now();reg.update().catch(()=>{})}});
+   const lookForUpdate=()=>{if(navigator.onLine&&Date.now()-lastCheck>10*60e3){lastCheck=Date.now();reg.update().catch(()=>{})}};
+   document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){if(waitingWorker&&!updating)switchNow()}
+    else lookForUpdate()});
+   setInterval(()=>{if(document.visibilityState==='visible'){lastCheck=0;lookForUpdate()}},30*60e3);
   }).catch(()=>{});
  });
 }
+// After an update switched on mid-lesson, open that lesson again where the learner was.
+const resumeAfterUpdate=()=>{try{const r=JSON.parse(sessionStorage.getItem(RESUME_KEY)||'null');sessionStorage.removeItem(RESUME_KEY);
+ if(r&&r.pid===prof.cur&&Number.isInteger(r.lesson)&&r.lesson>=0&&r.lesson<NL&&Date.now()-r.t<6*3600e3&&isOpen(r.lesson)&&screen==='map')openLesson(r.lesson)}catch(e){}};
 
 screen=startScreen();
 restoreFromLink();
 render();
 const welcomeBack=()=>{confetti(70);yay();current={prompt:[['थारी पुराणी पढ़ाई आ गई! चालो आगे सीखां।','Thaari puraani padhaai aa gayi! Chaalo aage seekhaan.'],...current.prompt]};say(current.prompt)};
 if(restored)welcomeBack();
+resumeAfterUpdate();
 const codeRestore=async()=>{
  await restoreFromCode();
  if(restoring==='ok'){restoring=null;screen='map';if(state.step>=0)goHome();else render();welcomeBack()}

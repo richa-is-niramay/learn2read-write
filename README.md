@@ -73,7 +73,7 @@ Mistakes only fade the wrong option and replay the prompt.
 
 - On first visit the service worker downloads every file. After that the app opens with no network at all.
 - Voice uses the phone's own text-to-speech (Hindi). On Android it works offline once the Hindi voice is downloaded under Settings → Text-to-speech.
-- **Updates:** when a new version is published, the phone downloads it quietly in the background. It is switched on only while the learner is on the app's home screen, never in the middle of a lesson, and progress is saved first.
+- **Updates:** when a new version is published, the phone downloads it quietly in the background (it looks each time the app comes to the front, at most every 10 minutes, and every 30 minutes while open). It is switched on while the learner is on the home map, or the moment the app is put away (phones keep apps open for days, so waiting for a restart is not enough). Progress is saved first, and a lesson that was open reopens at the same screen.
 - **When you change any file, bump `VERSION` in `sw.js`** (for example `akshar-v1` → `akshar-v2`) and the same value in `APP_V` in `js/app.js`. If you add a new file, also add it to `ASSETS` in `sw.js`. `/api/` and `/admin/` are never served from the phone's saved copy.
 
 ## Privacy and security
