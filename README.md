@@ -4,6 +4,10 @@ A very simple, voice-first app that helps adults who never went to school learn 
 
 It is a Progressive Web App (PWA): open the link once, add it to the home screen, and from then on it opens from an icon and works with no internet.
 
+## Documentation
+
+Goals, architecture, lesson status, runbook, privacy record and decision log are in [`docs/`](docs/README.md). Every change keeps them current: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What is inside
 
 | File | What it does |
@@ -14,6 +18,7 @@ It is a Progressive Web App (PWA): open the link once, add it to the home screen
 | `privacy.html` | Privacy notice in Hindi and English (what is kept, why, where, how long, how to say no or delete). |
 | `api/` | Four small Vercel Functions: `sync`, `restore`, `forget`, `admin`. `_lib.js` holds the shared checks and storage code. |
 | `admin/` | The teacher dashboard at `/admin/` (needs the dashboard key). |
+| `docs/` | Project documentation (not deployed). |
 | `test/` | `npm test` for the server checks; `test/server.js` runs the whole app locally with in-memory storage. Not deployed. |
 | `css/app.css` | Styles. |
 | `sw.js` | Service worker: saves every file on the phone so the app works offline. |

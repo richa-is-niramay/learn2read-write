@@ -1,0 +1,116 @@
+# Technical architecture
+
+_Last updated: 2026-12-17 (service worker `akshar-v15`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+
+## In one picture
+
+```
+ Learner's phone (offline-first)                          Vercel (team-true-education)
+ ┌───────────────────────────────────┐                    ┌──────────────────────────────────┐
+ │ index.html + js/app.js + css      │                    │ Static files (no build step)      │
+ │  lessons, voice (phone TTS),      │   first visit /    │  served from main, security       │
+ │  journey map, typing, consent     │◄── updates ────────┤  headers from vercel.json         │
+ │                                   │                    │                                  │
+ │ sw.js: caches every file          │                    │ Vercel Functions, region bom1     │
+ │  (cache-first, versioned)         │  POST /api/sync    │  api/sync.js     progress+events  │
+ │                                   ├── only if the ────►│  api/restore.js  new-phone link   │
+ │ localStorage: progress, learners, │   learner agreed   │  api/forget.js   delete on "no"   │
+ │  unsent event queue               │                    │  api/admin.js    dashboard API    │
+ └───────────────────────────────────┘                    │        │                         │
+                                                          │        ▼                         │
+ Teacher's browser                                        │ Private Vercel Blob store         │
+ ┌───────────────────────────────────┐  X-Admin-Key       │  learn2read-progress (bom1)       │
+ │ /admin (admin/index.html, .js)    ├───────────────────►│  prod/… and preview/… kept apart  │
+ └───────────────────────────────────┘                    └──────────────────────────────────┘
+```
+
+The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no framework and no build step. Everything a learner needs runs on the phone. The server exists only so progress is never lost and so the teacher can see where lessons are hard, and it is used only for learners who agreed.
+
+## Repository layout
+
+| Path | Role |
+| --- | --- |
+| `index.html` | App shell. Strict CSP meta tag; no inline script or style. |
+| `js/app.js` | The whole app (about 1,000 lines): inline SVG pictures, lesson content and step helpers, voice, journey map, skip-ahead check, progress, learner profiles, consent, quiet sync, event tracking, install prompt, update logic. |
+| `js/qr.js` | Small QR encoder written for this app, used by the dashboard for restore links. |
+| `css/app.css`, `css/doc.css` | App styles; `doc.css` styles the privacy page. |
+| `privacy.html` | Privacy notice in Hindi and English. |
+| `sw.js` | Service worker. `VERSION` names the cache; `ASSETS` lists every file the phone keeps. |
+| `manifest.webmanifest`, `icons/` | Install name, colours and icons (including maskable). |
+| `fonts/` | Self-hosted Baloo 2 (SIL OFL 1.1). |
+| `api/` | Vercel Functions. `_lib.js` (not a route) holds validation, storage and auth helpers. |
+| `admin/` | Teacher dashboard page, script and styles. |
+| `test/` | `node --test` server checks and a local server with an in-memory Blob mock. Not deployed (`.vercelignore`). |
+| `vercel.json` | Security headers, `no-cache` for `sw.js`, `no-store`/`noindex` for `/admin` and `/api`, region `bom1`, 10 s function limit. |
+| `docs/` | These documents. Not deployed. |
+
+## Front end
+
+- **Screens:** consent → name → journey map → lesson steps → lesson end. A "who is learning" screen switches learners on a shared phone.
+- **Lessons are data.** Each lesson in the `LESSONS` array has `steps`, a map icon and picture, a spoken "done" line, and a `practice()` generator for extra rounds and the skip-ahead check. Steps are plain objects with a type `t`: `intro`, `choose`, `matra`, `build`, `type`, `end` (plus `checkstart`/`checkend` for the skip-ahead check). Helpers build them; see [lesson-authoring.md](lesson-authoring.md).
+- **Voice:** the phone's own `speechSynthesis` with a Hindi voice, falling back to romanised Hindi on an English voice. Every spoken line is a pair `[hindi, romanised]`. Taught letters and syllables are spoken alone at rate 0.5 (letters are sent as कअ / "kah" so voices do not clip them), with an 800 ms pause after a letter and 300 ms between lines; ordinary talk runs at 0.82. Sets `HI_SYL`, `ROMAN_LETTERS` and `NOT_SYL` decide what counts as a letter.
+- **Errorless learning:** a wrong choice fades and the hint replays. After 9 seconds idle the prompt replays.
+- **Journey map:** lessons unlock in order; 3 "coming soon" stops show the road ahead. Tapping the next locked stop starts a 6-question skip-ahead check (at most 1 wrong first try passes).
+
+## Data on the phone
+
+| `localStorage` key | Holds |
+| --- | --- |
+| `akshar-p` | Learner list: id, name, colour, consent flag `ok`, `ask2`, server id `sid` and secret `tok`. |
+| `akshar1` | First learner's progress (kept from before multi-learner, so old phones keep their progress). |
+| `akshar1:<pid>` | Other learners' progress. |
+| `akshar-q:<pid>` | Unsent learning events (capped). |
+
+Progress (`v:2`): `stars`, `at` (resume step per lesson), `max` (furthest step), `fin` (finished flags), `day` (`last`, `streak`, `total`). The app also calls `navigator.storage.persist()` once a learner makes progress (not on Firefox).
+
+## Offline and updates
+
+- `sw.js` caches every file in `ASSETS` on install, all or nothing, and serves cache-first. Navigation falls back to `index.html`. `/api/` and `/admin` always go to the network.
+- `sw.js` is served `no-cache`, so phones see a new version quickly. The page checks for updates whenever it comes to the front (at most every 10 minutes) and every 30 minutes while open.
+- A waiting update is switched on only on the home map or when the app is hidden; progress is saved first and an open lesson reopens at the same screen.
+- **Rule:** when any served file changes, bump `VERSION` in `sw.js` and `APP_V` in `js/app.js` to the same value, and add new files to `ASSETS`. Details in [runbook.md](runbook.md).
+
+## Server
+
+All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and share `api/_lib.js`.
+
+| Route | Who calls it | What it does |
+| --- | --- | --- |
+| `POST /api/sync` | Phone, in the background, only with consent | Creates the learner on first call (stores a hash of the phone's 256-bit secret), then merges progress (furthest wins), name (newest wins) and learning events. Returns the merged progress. Answers `410` if the learner was deleted. |
+| `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
+| `POST /api/forget` | Phone, when the learner says "no" after "yes" | Deletes the server copy and leaves a "gone" marker so an old phone cannot re-create it. |
+| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, delete, make restore link. Also deletes learners not seen for 2 years. |
+
+**Storage layout** (private Vercel Blob store `learn2read-progress`):
+
+- `<env>/learners/<id>.json` — token hash, name, colour, progress, events, app version.
+- `<env>/restore/<hash>.json` — one-time restore code, deleted on use.
+- `<env>/gone/<id>` — deletion marker.
+- `<env>` is `prod` on the live site and `preview` everywhere else.
+
+**Sync timing:** on open, after each lesson, when the app is hidden, and at most every 5 minutes while learning. Offline, events wait in the queue.
+
+**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. The server keeps 180 days and at most 4,000 per learner.
+
+## Security
+
+- CSP `default-src 'self'` everywhere (app, privacy page, dashboard): no inline script, no outside resources, `frame-ancestors 'none'`. Other headers: `nosniff`, `no-referrer`, a Permissions-Policy that turns off camera, microphone, location, payment and USB, and `Cross-Origin-Opener-Policy: same-origin`.
+- Server input: JSON only, 48 KB limit, same-origin `Origin` check, every field validated and clamped (`cleanProg`, `cleanName`, `cleanEvents`); anything unexpected is dropped.
+- Secrets: the phone's token is 32 random bytes; only its SHA-256 is stored and compared in constant time. The token hash never leaves the server. Restore codes are ~50 bits, single use, 7 days.
+- Dashboard: `ADMIN_KEY` environment variable, sent in a header (never a URL), compared in constant time, kept in that browser tab only. `/admin` and `/api` are `no-store` and `noindex`.
+- No cookies, accounts, analytics or third-party requests.
+
+## Hosting
+
+- Vercel project `learn2read-write` (team-true-education), production branch `main`, live at https://learn2read-write.vercel.app.
+- Every push to `main` deploys production. Every pull request gets a preview link behind Vercel login (production has no login).
+- Environment variables: `BLOB_READ_WRITE_TOKEN` (added when the store was connected) and `ADMIN_KEY` (sensitive). Values never go in the repository or these docs.
+- Dependencies: only `@vercel/blob` 2.9.0 (with a `zod` override) for the functions. Node 20 or newer.
+
+## Known limits and technical debt
+
+- `js/app.js` is one large file with lesson content mixed into code. As lessons pass ~16, consider moving content to `js/lessons/*.js` data files (each added to `ASSETS`).
+- Voice depends on the phone having a Hindi TTS voice; quality varies. Recorded audio is the long-term fix.
+- No automated front-end tests; lessons are checked with a Playwright walk-through (see [runbook.md](runbook.md#testing)).
+- Vercel Hobby runtime logs show only console output for about an hour.
+- iPhone restore from a link is untested.

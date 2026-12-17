@@ -1,0 +1,49 @@
+# Decision log
+
+_Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
+
+## 2026-12-17 — Project docs live in `docs/` and are updated with every change
+- **Why:** the project is built in short steps across many sessions; written goals, architecture and lesson status stop knowledge being lost.
+- **Rule:** see [CONTRIBUTING.md](../CONTRIBUTING.md). `docs/` is not deployed.
+
+## 2026-12-17 — Lessons 4 to 9 follow curriculum weeks 4 to 8, plus a review lesson
+- **Why:** the first learner finished lessons 1 to 3 quickly and had long waiting time. A review of street boards closes phase 2.
+- **Next:** curriculum week 9 (joined letters) becomes lesson 10.
+
+## 2026-12-17 — Grievance contact privacy@niramay.me
+- **Why:** DPDP Act requires a way to raise complaints.
+
+## 2026-12-17 — Ask learners who said "no" one more time
+- **Why:** the first learner most likely tapped "no" by mistake, so the dashboard was empty. One more ask respects the choice while catching mistakes. Never more than twice.
+
+## 2026-12-16 — Updates switch on at the home map or when the app is hidden
+- **Why:** phones keep apps open for days, so waiting for a restart left learners on old versions.
+- **Rejected:** switching mid-lesson (would lose the learner's place).
+
+## 2026-12-15 — Multi-learner app with quiet backup, consent and a private dashboard
+- **Decided by the owner:** silent sync (no backup chores for learners), learner name, privacy-friendly tracking, private teacher dashboard, several learners on one phone, DPDP consent spoken in Hindi, restore links made by the teacher.
+- **Storage:** private Vercel Blob in Mumbai. **Rejected:** a database or Redis add-on (more cost and setup than a few learners need).
+- **Rejected:** a fixed title naming one learner (PR #6 closed); the app greets each learner by name instead.
+
+## 2026-12-14 — Skip-ahead check
+- Tap the next locked stop → 6 questions from the current lesson; at most 1 wrong first try passes. Only the very next lesson, so no letters are skipped unseen.
+
+## 2026-12-14 — App name पढ़ना लिखना सीखें, short name अक्षर
+- **Why:** says what the app does in plain words.
+
+## 2026-12-14 — Journey map home; future lessons shown as "coming soon"
+- **Why:** shows progress without reading; locks felt like punishment.
+
+## 2026-12-13 — Letters spoken slowly with their full sound
+- Many TTS voices clip a bare क to "k", so letters are sent as कअ / "kah" at rate 0.5 with an 800 ms pause. Owner confirmed it sounds right.
+- **Open:** recorded human voice as the long-term fix.
+
+## 2026-12-13 — Installable offline web app (PWA) on Vercel
+- **Why:** works offline on low-cost Android phones, installs from a link, no app store needed yet, free hosting, Mumbai region.
+- **Rejected:** GitHub Pages (no functions for later backup), a native app for now (Play Store via Trusted Web Activity later, needs a custom domain).
+- Production is public with no login; previews need a Vercel login.
+
+## 2026-12-12 — Language, learner and curriculum shape
+- Hindi in Devanagari, learners in Haridwar, voice with a Haryanvi tone, print in standard Hindi.
+- First learner: a driver, 15 to 60 minutes a day, mostly alone. Knows Hindi letters and digits.
+- 16-week curriculum in 4 phases; English street words as a side track; typing first, paper later; fully offline; ULLAS literacy certificate as an end bonus.
