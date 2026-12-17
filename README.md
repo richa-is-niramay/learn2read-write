@@ -28,6 +28,12 @@ The whole app is about 250 KB, downloaded once.
 - Lesson 1: letters क घ ब म with pictures (केला, घर, बस, मछली), ending with reading a bus-stop sign.
 - Lesson 2: the आ matra and blending syllables into words (चाय, ताला, माला, कार), typing on a big simple keyboard, ending with reading a dhaba sign.
 - Lesson 3: money words (curriculum week 3). New letters न प द ख with pictures (नोट, पानी, दवा, खाना), then नाम, दाम, खाता, पता built from syllables, typing नाम and खाता, ending with reading the खाता counter board at a bank.
+- Lesson 4: ज ह ग व, then जमा, आज, वापस, गाना; English ATM; a U-turn sign and a bank जमा counter.
+- Lesson 5: ट ड and the ि ी signs, then बिल, टिकट, दिन, सीट; English OTP ("never share it"); a bus-stand टिकट counter.
+- Lesson 6: श फ and the ु ू signs, then दुकान, रुपया, पुल, फूल; English OPEN and CLOSED; a दुकान board.
+- Lesson 7: भ छ, the े ै signs and the bindi ं, then बैंक, पैसा, बंद, रेल; English BANK and PIN; a bank board and a बंद shutter.
+- Lesson 8: थ ध ड़ and the ो ौ signs, then सड़क, गाड़ी, चौक, थाना; English STOP and POLICE; a थाना board and a चौक road sign.
+- Lesson 9: a walk through the market. No new letters: 12 Hindi boards and 8 English boards from lessons 1 to 8, mixed.
 
 Mistakes only fade the wrong option and replay the prompt.
 
