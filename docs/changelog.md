@@ -1,0 +1,41 @@
+# Changelog
+
+_Newest first. One entry per merged PR that reaches learners, with the service worker version it shipped as. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+
+## Unreleased
+- Project documentation in `docs/` (goals, architecture, lessons, authoring guide, runbook, privacy record, decisions, this changelog) and a rule to keep it updated. No app change, no version bump.
+
+## akshar-v15 — 2026-12-17 (PR #12)
+- Lessons 7 to 9: bank and closed (भ छ, े ै ं; बैंक पैसा बंद रेल; BANK, PIN), road and police station (थ ध ड़, ो ौ; सड़क गाड़ी चौक थाना; STOP, POLICE), and a market-board review.
+
+## akshar-v14 — 2026-12-17 (PR #11)
+- Lessons 4 to 6: ज ह ग व; ि ी with ट ड; ु ू with श फ. Words जमा आज वापस गाना, बिल टिकट दिन सीट, दुकान रुपया पुल फूल. English ATM, OTP, OPEN, CLOSED.
+
+## akshar-v13 — 2026-12-17 (PR #10)
+- Grievance email privacy@niramay.me on the privacy page.
+
+## akshar-v12 — 2026-12-17 (PR #9)
+- Learners who said "no" to sharing are asked once more.
+
+## akshar-v11 — 2026-12-16 (PR #8)
+- Updates reach phones without a restart: switch on at the home map or when the app is hidden; an open lesson reopens at the same screen.
+
+## akshar-v10 — 2026-12-16 (PR #7)
+- Quiet backup with consent (DPDP), learner names, several learners per phone, learning events, teacher dashboard at `/admin`, restore links for new phones, privacy page.
+
+## akshar-v9 — 2026-12-14 (PR #5)
+- App title पढ़ना लिखना सीखें.
+
+## akshar-v8 — 2026-12-14 (PR #4)
+- Lesson 3 money words (न प द ख; नाम दाम खाता पता). Skip-ahead check. Practice round fixes.
+
+## akshar-v6 — 2026-12-14 (PR #3)
+- Journey map home, back and forward arrows, resume anywhere, streaks and spoken counts, backup link and QR, "coming soon" stops.
+
+## akshar-v4 — 2026-12-13 (PR #2)
+- Letters spoken slowly with their full sound, with real pauses.
+
+## akshar-v2 — 2026-12-13 (PR #1)
+- First installable offline app: lessons 1 and 2, Vercel hosting with security headers.
+
+Closed without merging: PR #6 (title naming one learner), replaced by per-learner greetings.

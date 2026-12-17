@@ -1,3 +1,6 @@
 test/
 node_modules/
 .github/
+docs/
+CLAUDE.md
+CONTRIBUTING.md
