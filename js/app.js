@@ -117,13 +117,154 @@ L3.push(typeStep(W3[2],['ख','ा','त','ा'],[['ख','kha'],['आ की म
 L3.push({t:'choose',head:{kind:'sign',bank:1,text:'खाता',tap:[['खा... ता... खाता','khaa... taa... khaata']]},opts:()=>pickN(W3,W3[2],2).map(wPic),ok:'passbook',
  prompt:[['बैंक की खिड़की पै के लिख्या सै? फोटू पै हाथ लगाओ।','Bank ki khidki pai ke likhya sai? Photu pai haath lagaao.']],after:[['खाता! इब थम बैंक मैं खाते आली खिड़की ढूंढ सको सो!','Khaata! Ib tham bank main khaate aali khidki dhoondh sako so!']]});
 
+// Pictures for lessons 4 to 6. Drawn here, no outside images.
+Object.assign(PIC,{
+jug:`<svg viewBox="0 0 120 120"><path d="M38 22h40l-4 10q16 10 16 34v30q0 10-10 10H40q-10 0-10-10V58q0-18 12-26z" fill="#c9d6e3" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M86 48q20 2 18 22t-16 20" fill="none" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/><path d="M34 62h52v30q0 8-8 8H42q-8 0-8-8z" fill="#6cc4f0"/><path d="M36 22q-8-2-10 4" fill="none" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+hand:`<svg viewBox="0 0 120 120"><g fill="#e0a878" stroke="#1d1a4d" stroke-width="4.5" stroke-linejoin="round"><rect x="36" y="20" width="12" height="46" rx="6"/><rect x="50" y="12" width="12" height="52" rx="6"/><rect x="64" y="16" width="12" height="50" rx="6"/><rect x="78" y="26" width="11" height="42" rx="5.5"/><path d="M34 58h56v18q0 30-28 34-26-2-30-24L20 66q-4-8 4-10 6-1 10 6z"/></g></svg>`,
+cow:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M28 86v20M44 88v18M78 88v18M92 86v20" /><path d="M22 52q0-10 12-10h50q14 0 14 14v20q0 12-14 12H36q-14 0-14-12z" fill="#fff"/><path d="M98 52q8 4 6 12" fill="none"/><path d="M8 40q-2-12 8-14l6 4M34 40q2-12-8-14" fill="#f4e3c2"/><path d="M8 44q0-8 6-10h14q6 2 6 10l-2 22q-1 8-10 8h-2q-9 0-10-8z" fill="#fff"/><ellipse cx="21" cy="68" rx="10" ry="7" fill="#ffb0c0"/></g><circle cx="16" cy="50" r="3" fill="#1d1a4d"/><circle cx="26" cy="50" r="3" fill="#1d1a4d"/><path d="M52 44q10 8 2 18-8 4-12-6zM74 66q12-4 14 10-8 8-16 0z" fill="#6b4a1e"/></svg>`,
+vote:`<svg viewBox="0 0 120 120"><path d="M46 10h34v40H46z" fill="#fff" stroke="#1d1a4d" stroke-width="4.5" stroke-linejoin="round"/><path d="M54 30l7 7 12-14" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="46" width="88" height="62" rx="6" fill="#1257b8" stroke="#1d1a4d" stroke-width="5"/><path d="M38 52h44" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="80" r="14" fill="#ff8a1d" stroke="#fff" stroke-width="4"/><path d="M60 72v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+deposit:`<svg viewBox="0 0 120 120"><rect x="14" y="58" width="92" height="50" rx="8" fill="#0f6e4a" stroke="#1d1a4d" stroke-width="5"/><path d="M40 66h40" stroke="#1d1a4d" stroke-width="7" stroke-linecap="round"/><rect x="40" y="12" width="40" height="22" rx="3" fill="#b9e3a8" stroke="#1d1a4d" stroke-width="4"/><path d="M60 38v20M50 48l10 10 10-10" fill="none" stroke="#1f9d55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 38v20M50 48l10 10 10-10" fill="none" stroke="#1d1a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="88" r="10" fill="#ffd23f" stroke="#1d1a4d" stroke-width="3.5"/></svg>`,
+calendar:`<svg viewBox="0 0 120 120"><rect x="14" y="20" width="92" height="88" rx="8" fill="#fffaf0" stroke="#1d1a4d" stroke-width="5"/><path d="M14 28q0-8 8-8h76q8 0 8 8v14H14z" fill="#e8251a" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M36 12v16M84 12v16" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/><g fill="#c9d6e3">${[0,1,2,3].flatMap(r=>[0,1,2,3].map(c=>`<rect x="${24+c*20}" y="${50+r*14}" width="12" height="8" rx="2"/>`)).join('')}</g><circle cx="70" cy="68" r="11" fill="none" stroke="#1f9d55" stroke-width="5"/></svg>`,
+uturn:`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#1257b8" stroke="#1d1a4d" stroke-width="5"/><circle cx="60" cy="60" r="43" fill="none" stroke="#fff" stroke-width="4"/><path d="M78 92V52q0-20-18-20T42 52v18" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M28 64l14 18 14-18z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`,
+music:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"><path d="M44 86V28l52-12v58" fill="none" stroke-width="7"/><path d="M44 28l52-12v14l-52 12z" fill="#1d1a4d"/><ellipse cx="32" cy="88" rx="14" ry="11" fill="#e5306f"/><ellipse cx="84" cy="76" rx="14" ry="11" fill="#e5306f"/></g></svg>`,
+atm:`<svg viewBox="0 0 120 120"><rect x="20" y="8" width="80" height="104" rx="8" fill="#c9d6e3" stroke="#1d1a4d" stroke-width="5"/><rect x="30" y="18" width="60" height="22" rx="3" fill="#1257b8" stroke="#1d1a4d" stroke-width="3"/><text x="60" y="35" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="sans-serif">ATM</text><g fill="#fffaf0" stroke="#1d1a4d" stroke-width="2.5">${[0,1,2].flatMap(r=>[0,1,2].map(c=>`<rect x="${34+c*12}" y="${48+r*10}" width="9" height="7" rx="1.5"/>`)).join('')}</g><rect x="74" y="50" width="12" height="26" rx="2" fill="#1d1a4d"/><path d="M34 86h52" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/><rect x="40" y="88" width="40" height="20" rx="2" fill="#b9e3a8" stroke="#1d1a4d" stroke-width="3.5"/></svg>`,
+tomato:`<svg viewBox="0 0 120 120"><circle cx="60" cy="68" r="42" fill="#e8251a" stroke="#1d1a4d" stroke-width="5"/><path d="M60 30l-8-12 8 6 8-6-8 12 16-4-12 10 14 6-18-2-6 14-6-14-18 2 14-6-12-10z" fill="#1f9d55" stroke="#1d1a4d" stroke-width="3" stroke-linejoin="round"/><path d="M38 58q4-12 14-14" fill="none" stroke="#ff9a8a" stroke-width="6" stroke-linecap="round"/></svg>`,
+box:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"><path d="M14 40 60 22l46 18-46 18z" fill="#e8b86a"/><path d="M14 40v48l46 20V58z" fill="#c98a3a"/><path d="M106 40v48l-46 20V58z" fill="#dba25a"/></g><path d="M37 31l46 18v14" fill="none" stroke="#fffaf0" stroke-width="6"/></svg>`,
+bill:`<svg viewBox="0 0 120 120"><path d="M26 8h68v100l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-4-3z" fill="#fffaf0" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M38 26h44M38 40h30M38 52h36M38 64h26" stroke="#8a95a3" stroke-width="5" stroke-linecap="round"/><path d="M38 82h44" stroke="#1d1a4d" stroke-width="3"/><path d="M58 88h20M58 88q14 0 14 5t-14 5l12 6M58 93h20" fill="none" stroke="#1d1a4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ticket:`<svg viewBox="0 0 120 120"><path d="M8 34h104v16a10 10 0 0 0 0 20v16H8V70a10 10 0 0 0 0-20z" fill="#ffd23f" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M82 36v48" stroke="#1d1a4d" stroke-width="3.5" stroke-dasharray="6 5"/><path d="M22 50h44M22 62h34M22 74h40" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/><circle cx="97" cy="60" r="7" fill="#e8251a" stroke="#1d1a4d" stroke-width="3"/></svg>`,
+sun:`<svg viewBox="0 0 120 120"><g stroke="#ff8a1d" stroke-width="6" stroke-linecap="round"><path d="M60 8v14M18 26l10 10M102 26 92 36M8 66h14M98 66h14"/></g><path d="M26 82a34 34 0 0 1 68 0z" fill="#ffd23f" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M8 84h104" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/><path d="M20 98h80M36 110h48" stroke="#9fd8ff" stroke-width="6" stroke-linecap="round"/></svg>`,
+seat:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M38 16q-12 0-10 12l10 52h18L50 28q-2-12-12-12z" fill="#7b3fd1"/><path d="M38 80h44q10 0 10 10v4H40z" fill="#7b3fd1"/><path d="M46 94l-8 16M84 94l8 16M30 110h70" fill="none"/><rect x="28" y="4" width="22" height="14" rx="6" fill="#9b6ae0"/></g></svg>`,
+otp:`<svg viewBox="0 0 120 120"><rect x="34" y="6" width="52" height="108" rx="10" fill="#2b2b2b" stroke="#1d1a4d" stroke-width="5"/><rect x="40" y="18" width="40" height="80" rx="3" fill="#dff3ff"/><path d="M44 34h32q4 0 4 4v18q0 4-4 4H54l-8 7v-7h-2q-4 0-4-4V38q0-4 4-4z" fill="#fff" stroke="#1d1a4d" stroke-width="3"/><g fill="#1d1a4d"><circle cx="50" cy="47" r="3.5"/><circle cx="57" cy="47" r="3.5"/><circle cx="64" cy="47" r="3.5"/><circle cx="71" cy="47" r="3.5"/></g><rect x="48" y="74" width="24" height="14" rx="3" fill="#ffd23f" stroke="#1d1a4d" stroke-width="2.5"/><path d="M54 74v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#1d1a4d" stroke-width="2.5"/></svg>`,
+lion:`<svg viewBox="0 0 120 120"><g stroke="#1d1a4d" stroke-width="4.5" stroke-linejoin="round">${Array.from({length:12},(_,n)=>{const a=n/12*Math.PI*2;return `<circle cx="${(60+36*Math.sin(a)).toFixed(1)}" cy="${(62-36*Math.cos(a)).toFixed(1)}" r="16" fill="#c0601a"/>`}).join('')}<circle cx="60" cy="62" r="34" fill="#ffb347"/><circle cx="34" cy="34" r="8" fill="#ffb347"/><circle cx="86" cy="34" r="8" fill="#ffb347"/><circle cx="60" cy="62" r="30" fill="#ffb347" stroke="none"/><path d="M52 72h16l-8 8z" fill="#1d1a4d" stroke-width="3"/><path d="M60 80v6M50 90q10 6 20 0" fill="none" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="48" cy="56" r="5" fill="#1d1a4d"/><circle cx="72" cy="56" r="5" fill="#1d1a4d"/></svg>`,
+phone:`<svg viewBox="0 0 120 120"><rect x="34" y="6" width="52" height="108" rx="10" fill="#1257b8" stroke="#1d1a4d" stroke-width="5"/><rect x="40" y="18" width="40" height="76" rx="3" fill="#dff3ff"/><g fill="#ffd23f" stroke="#1d1a4d" stroke-width="2.5">${[0,1,2].flatMap(r=>[0,1].map(c=>`<rect x="${46+c*16}" y="${26+r*20}" width="12" height="12" rx="3"/>`)).join('')}</g><circle cx="60" cy="104" r="4.5" fill="#fff"/></svg>`,
+shop:`<svg viewBox="0 0 120 120"><rect x="14" y="40" width="92" height="68" fill="#fffaf0" stroke="#1d1a4d" stroke-width="5"/><path d="M8 40l10-26h84l10 26z" fill="#fff" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><g fill="#e8251a">${[0,2,4].map(n=>`<path d="M${18+n*14} 14h14l-4 26H${14+n*14}z"/>`).join('')}<path d="M88 14h14l10 26H92z"/></g><path d="M8 40l10-26h84l10 26z" fill="none" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M14 40q8 10 15 0 8 10 15 0 8 10 15 0 8 10 15 0 8 10 15 0 8 10 17 0" fill="#e8251a" stroke="#1d1a4d" stroke-width="3"/><rect x="24" y="62" width="34" height="46" fill="#c07a3a" stroke="#1d1a4d" stroke-width="4"/><rect x="68" y="60" width="28" height="22" fill="#9fd8ff" stroke="#1d1a4d" stroke-width="4"/></svg>`,
+coin:`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="#ffd23f" stroke="#1d1a4d" stroke-width="5"/><circle cx="60" cy="60" r="38" fill="none" stroke="#e0a800" stroke-width="4"/><path d="M42 40h36M42 40q30 0 30 13t-30 13l30 22M42 53h36" fill="none" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+bridge:`<svg viewBox="0 0 120 120"><path d="M4 92q14-6 28 0t28 0 28 0 28 0" fill="none" stroke="#2aa7c9" stroke-width="6" stroke-linecap="round"/><path d="M4 104q14-6 28 0t28 0 28 0 28 0" fill="none" stroke="#2aa7c9" stroke-width="6" stroke-linecap="round"/><path d="M6 46h108v14H6z" fill="#a0a8b4" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M14 60v26h10q0-20 36-20t36 20h10V60" fill="#c9d6e3" stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"/><path d="M14 46V34M38 46V34M60 46V34M82 46V34M106 46V34M10 34h100" stroke="#1d1a4d" stroke-width="4" stroke-linecap="round"/></svg>`,
+flower:`<svg viewBox="0 0 120 120"><path d="M60 64v48" stroke="#1f9d55" stroke-width="7" stroke-linecap="round"/><path d="M60 96q-20-2-26-18 18 0 26 18z" fill="#1f9d55" stroke="#1d1a4d" stroke-width="3"/><g stroke="#1d1a4d" stroke-width="3">${Array.from({length:10},(_,n)=>{const a=n/10*Math.PI*2;return `<circle cx="${(60+24*Math.sin(a)).toFixed(1)}" cy="${(44-24*Math.cos(a)).toFixed(1)}" r="13" fill="#ff8a1d"/>`}).join('')}<circle cx="60" cy="44" r="16" fill="#ffd23f"/></g></svg>`,
+open:`<svg viewBox="0 0 120 120"><rect x="10" y="14" width="100" height="94" fill="#fffaf0" stroke="#1d1a4d" stroke-width="5"/><rect x="10" y="14" width="100" height="16" fill="#8a95a3" stroke="#1d1a4d" stroke-width="5"/><g stroke="#1d1a4d" stroke-width="3.5"><rect x="20" y="44" width="80" height="6" fill="#c07a3a"/><rect x="20" y="74" width="80" height="6" fill="#c07a3a"/><rect x="26" y="30" width="14" height="14" fill="#e8251a"/><rect x="46" y="34" width="12" height="10" fill="#ffd23f"/><rect x="66" y="28" width="12" height="16" fill="#1f9d55"/><rect x="30" y="58" width="16" height="16" fill="#1257b8"/><rect x="56" y="62" width="12" height="12" fill="#ff8a1d"/><rect x="76" y="56" width="14" height="18" fill="#e5306f"/></g><path d="M10 108h100" stroke="#1d1a4d" stroke-width="5"/></svg>`,
+closed:`<svg viewBox="0 0 120 120"><rect x="10" y="14" width="100" height="94" fill="#a0a8b4" stroke="#1d1a4d" stroke-width="5"/><g stroke="#6b7280" stroke-width="4">${Array.from({length:9},(_,n)=>`<path d="M12 ${26+n*9}h96"/>`).join('')}</g><rect x="10" y="14" width="100" height="94" fill="none" stroke="#1d1a4d" stroke-width="5"/><path d="M52 92v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#1d1a4d" stroke-width="4"/><rect x="48" y="92" width="24" height="16" rx="3" fill="#ffd23f" stroke="#1d1a4d" stroke-width="4"/></svg>`
+});
+
+// English words seen on streets and screens, taught as whole shapes in capital letters (curriculum English track).
+// Introduced with a picture, read aloud letter by letter, then found on a board.
+const enIntro=(x)=>({t:'intro',learn:'en',en:1,text:x.w,pic:x.p,cap:`<b>${x.w}</b> = ${x.hi}`,tapA:[[x.say,x.sayR]],tapB:[[x.hi,x.hiR]],
+ prompt:[['यो अंग्रेजी मैं लिख्या सै: '+x.say+'।','Yo angrezi main likhya sai: '+x.sayR+'.'],x.line]});
+const enRead=(x,set)=>({t:'choose',head:{kind:'sign',en:1,text:x.w,tap:[[x.say,x.sayR]]},opts:()=>pickN(set,x,2).map(o=>({id:o.p,pic:o.p,label:o.hi})),ok:x.p,
+ prompt:[['अंग्रेजी के बोर्ड पै के लिख्या सै? सही फोटू पै हाथ लगाओ।','Angrezi ke board pai ke likhya sai? Sahi photu pai haath lagaao.']],after:[[x.say+'! '+x.hi+'!',x.sayR+'! '+x.hiR+'!']]});
+// A vowel sign (matra) step for any sign, not only आ: m is the sign, mn its spoken name.
+const matraStep=(a,m,r,mn,ar,rr,extra=[])=>({t:'matra',a,r,m,mn,prompt:[['यो सै '+mn[0]+'।','Yo sai '+mn[1]+'.'],...extra,[a+' मैं लगाओ तो बणै '+r+'।',ar+' main lagaao to banai '+rr+'.'],[a+'... '+r+'।',ar+'... '+rr+'.']]});
+const introL=x=>({t:'intro',learn:'letter',text:x.k,pic:x.p,cap:`<b>${x.k}</b> से ${x.w}`,tapA:[[x.k,x.st]],tapB:[[x.w,x.wt]],
+ prompt:[['यो सै '+x.k+'।',`Yo sai ${x.st}.`],[x.k+' से '+x.w+'।',`${x.st} se ${x.wt}.`]]});
+const signStep=(x,set,cls,tap,prompt,after)=>({t:'choose',head:{kind:'sign',[cls]:1,text:x.w,tap:[[tap[0],tap[1]]]},opts:()=>pickN(set,x,2).map(wPic),ok:x.p,prompt:[prompt],after:[after]});
+
+// Lesson 4 (curriculum week 4, home and deposits): new letters ज ह ग व, then जमा आज वापस गाना.
+// जमा is the deposit line in a passbook, वापस is on U-turn signs. English: ATM.
+const L4L=[
+ {k:'ज',st:'ja',w:'जग',wt:'jag',p:'jug'},
+ {k:'ह',st:'ha',w:'हाथ',wt:'haath',p:'hand'},
+ {k:'ग',st:'ga',w:'गाय',wt:'gaay',p:'cow'},
+ {k:'व',st:'va',w:'वोट',wt:'vote',p:'vote'}
+];
+const SY4=[{k:'जा',st:'jaa'},{k:'गा',st:'gaa'},{k:'वा',st:'vaa'},{k:'ज',st:'ja'},{k:'ग',st:'ga'},{k:'व',st:'va'}];
+const W4=[
+ {w:'जमा',wt:'jamaa',p:'deposit',parts:[['ज','ja'],['मा','maa']]},
+ {w:'आज',wt:'aaj',p:'calendar',parts:[['आ','aa'],['ज','ja']]},
+ {w:'वापस',wt:'vaapas',p:'uturn',parts:[['वा','vaa'],['प','pa'],['स','sa']]},
+ {w:'गाना',wt:'gaana',p:'music',parts:[['गा','gaa'],['ना','naa']]}
+];
+const EN4=[{w:'ATM',say:'ए टी एम',sayR:'A T M',hi:'पैसे की मशीन',hiR:'paise ki machine',p:'atm',line:['ए टी एम तै पैसे काढ़ो।','A T M tai paise kaadho.']},
+ {w:'जमा',p:'deposit',hi:'जमा',hiR:'jamaa'},{w:'आज',p:'calendar',hi:'आज',hiR:'aaj'}];
+const L4=[];
+L4L.forEach(x=>L4.push(introL(x)));
+L4.push(l1Find(L4L[0],L4L),l1Find(L4L[2],L4L),l1Pic(L4L[1],L4L));
+L4.push({t:'matra',a:'ज',r:'जा',prompt:[['ज मैं आ की मात्रा, बणै जा।','Ja main aa ki maatra, banai jaa.'],['ज... जा।','ja... jaa.']]});
+L4.push(syFind(SY4[0],SY4),syFind(SY4[1],SY4));
+W4.forEach(x=>{
+ L4.push({t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
+ L4.push(wRead(x,W4));
+});
+L4.push(typeStep(W4[0],['ज','म','ा'],[['ज','ja'],['म','ma'],['आ की मात्रा','aa ki maatra']],['ज','म','ा','ग','व','ह']));
+L4.push(typeStep(W4[1],['आ','ज'],[['आ','aa'],['ज','ja']],['आ','ज','ग','व','ह','म']));
+L4.push(enIntro(EN4[0]),enRead(EN4[0],EN4));
+L4.push(signStep(W4[2],W4,'road',['वा... प... स... वापस','vaa... pa... sa... vaapas'],['सड़क के बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Sadak ke board pai ke likhya sai? Photu pai haath lagaao.'],['वापस! इस बोर्ड पै गाड़ी घुमा कै वापस जा सको सो।','Vaapas! Is board pai gaadi ghuma kai vaapas ja sako so.']));
+L4.push(signStep(W4[0],W4,'bank',['ज... मा... जमा','ja... maa... jamaa'],['बैंक की खिड़की पै के लिख्या सै? फोटू पै हाथ लगाओ।','Bank ki khidki pai ke likhya sai? Photu pai haath lagaao.'],['जमा! इब थम पैसे जमा करण आली खिड़की ढूंढ सको सो!','Jamaa! Ib tham paise jamaa karan aali khidki dhoondh sako so!']));
+
+// Lesson 5 (curriculum week 5, bills and tickets): the i and ee signs (ि ी), new letters ट ड,
+// then बिल टिकट दिन सीट. English: OTP.
+const L5L=[
+ {k:'ट',st:'ta',w:'टमाटर',wt:'tamaatar',p:'tomato'},
+ {k:'ड',st:'da',w:'डब्बा',wt:'dabba',p:'box'}
+];
+const SY5=[{k:'बि',st:'bi'},{k:'दि',st:'di'},{k:'टि',st:'ti'},{k:'नी',st:'nee'},{k:'सी',st:'see'},{k:'ब',st:'ba'},{k:'द',st:'da'},{k:'न',st:'na'}];
+const W5=[
+ {w:'बिल',wt:'bill',p:'bill',parts:[['बि','bi'],['ल','la']]},
+ {w:'टिकट',wt:'tikat',p:'ticket',parts:[['टि','ti'],['क','ka'],['ट','ta']]},
+ {w:'दिन',wt:'din',p:'sun',parts:[['दि','di'],['न','na']]},
+ {w:'सीट',wt:'seat',p:'seat',parts:[['सी','see'],['ट','ta']]}
+];
+const EN5=[{w:'OTP',say:'ओ टी पी',sayR:'O T P',hi:'फोन पै आया गुप्त नंबर',hiR:'phone pai aaya gupt number',p:'otp',line:['ओ टी पी किसे नै ना बताओ, बैंक आले नै भी ना।','O T P kise nai na bataao, bank aale nai bhi na.']},
+ {w:'ATM',p:'atm',hi:'ए टी एम',hiR:'A T M'},{w:'टिकट',p:'ticket',hi:'टिकट',hiR:'tikat'}];
+const L5=[];
+L5L.forEach(x=>L5.push(introL(x)));
+L5.push(l1Find(L5L[0],[...L5L,L3L[2]]),l1Find(L5L[1],[...L5L,L3L[2]]));
+L5.push(matraStep('ब','ि','बि',['छोटी इ की मात्रा','chhoti i ki maatra'],'ba','bi',[['या अक्षर तै पहलां लिखी जावै, पर बोली बाद मैं जावै।','Ya akshar tai pahlaan likhi jaavai, par boli baad main jaavai.']]));
+L5.push(syFind(SY5[0],SY5),syFind(SY5[1],SY5));
+L5.push(matraStep('न','ी','नी',['बड़ी ई की मात्रा','badi ee ki maatra'],'na','nee',[['या अक्षर के पाछै लागै सै।','Ya akshar ke paachhai laagai sai.']]));
+L5.push(syFind(SY5[3],SY5),syFind(SY5[4],SY5));
+W5.forEach(x=>{
+ L5.push({t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
+ L5.push(wRead(x,W5));
+});
+L5.push(typeStep(W5[0],['ब','ि','ल'],[['ब','ba'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['ल','la']],['ब','ि','ल','ी','द','न']));
+L5.push(typeStep(W5[3],['स','ी','ट'],[['स','sa'],['बड़ी ई की मात्रा','badi ee ki maatra'],['ट','ta']],['स','ी','ट','ि','ड','ब']));
+L5.push(enIntro(EN5[0]),enRead(EN5[0],EN5));
+L5.push(signStep(W5[1],W5,'',['टि... क... ट... टिकट','ti... ka... ta... tikat'],['बस अड्डे की खिड़की पै के लिख्या सै? फोटू पै हाथ लगाओ।','Bus adde ki khidki pai ke likhya sai? Photu pai haath lagaao.'],['टिकट! इब थम टिकट आली खिड़की ढूंढ सको सो!','Tikat! Ib tham tikat aali khidki dhoondh sako so!']));
+
+// Lesson 6 (curriculum week 6, shops): the u and oo signs (ु ू), new letters श फ,
+// then दुकान रुपया पुल फूल. English: OPEN and CLOSED on shop doors.
+const L6L=[
+ {k:'श',st:'sha',w:'शेर',wt:'sher',p:'lion'},
+ {k:'फ',st:'pha',w:'फोन',wt:'phone',p:'phone'}
+];
+const SY6=[{k:'पु',st:'pu'},{k:'दु',st:'du'},{k:'रु',st:'ru'},{k:'फू',st:'phoo'},{k:'प',st:'pa'},{k:'द',st:'da'},{k:'फ',st:'pha'}];
+const W6=[
+ {w:'दुकान',wt:'dukaan',p:'shop',parts:[['दु','du'],['का','kaa'],['न','na']]},
+ {w:'रुपया',wt:'rupaya',p:'coin',parts:[['रु','ru'],['प','pa'],['या','yaa']]},
+ {w:'पुल',wt:'pul',p:'bridge',parts:[['पु','pu'],['ल','la']]},
+ {w:'फूल',wt:'phool',p:'flower',parts:[['फू','phoo'],['ल','la']]}
+];
+const EN6=[{w:'OPEN',say:'ओपन',sayR:'open',hi:'खुला सै',hiR:'khula sai',p:'open',line:['ओपन मतलब दुकान खुली सै।','Open matlab dukaan khuli sai.']},
+ {w:'CLOSED',say:'क्लोज़्ड',sayR:'closed',hi:'बंद सै',hiR:'band sai',p:'closed',line:['क्लोज़्ड मतलब दुकान बंद सै।','Closed matlab dukaan band sai.']},
+ {w:'दुकान',p:'shop',hi:'दुकान',hiR:'dukaan'}];
+const L6=[];
+L6L.forEach(x=>L6.push(introL(x)));
+L6.push(l1Find(L6L[0],[...L6L,L3L[1]]),l1Find(L6L[1],[...L6L,L3L[1]]));
+L6.push(matraStep('प','ु','पु',['छोटे उ की मात्रा','chhote u ki maatra'],'pa','pu',[['या अक्षर के नीचे लागै सै।','Ya akshar ke neeche laagai sai.']]));
+L6.push(syFind(SY6[0],SY6),syFind(SY6[1],SY6));
+L6.push(matraStep('फ','ू','फू',['बड़े ऊ की मात्रा','bade oo ki maatra'],'pha','phoo',[['या भी अक्षर के नीचे लागै, पर उल्टी मुड़ै सै।','Ya bhi akshar ke neeche laagai, par ulti mudai sai.']]));
+L6.push(syFind(SY6[3],SY6),syFind(SY6[2],SY6));
+W6.forEach(x=>{
+ L6.push({t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]});
+ L6.push(wRead(x,W6));
+});
+L6.push(typeStep(W6[2],['प','ु','ल'],[['प','pa'],['छोटे उ की मात्रा','chhote u ki maatra'],['ल','la']],['प','ु','ल','ू','फ','र']));
+L6.push(typeStep(W6[3],['फ','ू','ल'],[['फ','pha'],['बड़े ऊ की मात्रा','bade oo ki maatra'],['ल','la']],['फ','ू','ल','ु','प','श']));
+L6.push(enIntro(EN6[0]),enIntro(EN6[1]),enRead(EN6[1],EN6),enRead(EN6[0],EN6));
+L6.push(signStep(W6[0],W6,'stall',['दु... का... न... दुकान','du... kaa... na... dukaan'],['बाजार के बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Baazaar ke board pai ke likhya sai? Photu pai haath lagaao.'],['दुकान! इब थम बाजार के बोर्ड पढ़ सको सो!','Dukaan! Ib tham baazaar ke board padh sako so!']));
+
 const LESSONS=[
  {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
   practice:()=>shuffle([...L.map(x=>l1Pic(x)),...L.map(x=>l1Find(x))]).slice(0,6)},
  {steps:L2,icon:'का',pic:'tea',done:[['घणा बढ़िया! थमनै मात्रा जोड़ कै शब्द पढ़ लिए!','Ghana badhiya! Thamnai maatra jod kai shabd padh liye!']],
   practice:()=>shuffle([...W.map(x=>wRead(x)),...SY.slice(0,3).map(x=>syFind(x))]).slice(0,6)},
  {steps:L3,icon:'दा',pic:'price',done:[['घणा बढ़िया! थमनै पैसे के शब्द पढ़ लिए: नाम, दाम, खाता, पता!','Ghana badhiya! Thamnai paise ke shabd padh liye: naam, daam, khaata, pata!']],
-  practice:()=>shuffle([...W3.map(x=>wRead(x,W3)),...SY3.slice(0,3).map(s=>syFind(s,SY3)),...L3L.map(x=>l1Pic(x,L3L))]).slice(0,6)}
+  practice:()=>shuffle([...W3.map(x=>wRead(x,W3)),...SY3.slice(0,3).map(s=>syFind(s,SY3)),...L3L.map(x=>l1Pic(x,L3L))]).slice(0,6)},
+ {steps:L4,icon:'ज',pic:'deposit',done:[['घणा बढ़िया! थमनै जमा, आज, वापस अर गाना पढ़ लिए!','Ghana badhiya! Thamnai jamaa, aaj, vaapas ar gaana padh liye!']],
+  practice:()=>shuffle([...W4.map(x=>wRead(x,W4)),...SY4.slice(0,3).map(s=>syFind(s,SY4)),...L4L.map(x=>l1Pic(x,L4L)),enRead(EN4[0],EN4)]).slice(0,6)},
+ {steps:L5,icon:'टि',pic:'ticket',done:[['घणा बढ़िया! थमनै इ अर ई की मात्रा सीख ली: बिल, टिकट, दिन, सीट!','Ghana badhiya! Thamnai i ar ee ki maatra seekh li: bill, tikat, din, seat!']],
+  practice:()=>shuffle([...W5.map(x=>wRead(x,W5)),...SY5.slice(0,5).map(s=>syFind(s,SY5)),enRead(EN5[0],EN5)]).slice(0,6)},
+ {steps:L6,icon:'फू',pic:'shop',done:[['घणा बढ़िया! थमनै उ अर ऊ की मात्रा सीख ली: दुकान, रुपया, पुल, फूल!','Ghana badhiya! Thamnai u ar oo ki maatra seekh li: dukaan, rupaya, pul, phool!']],
+  practice:()=>shuffle([...W6.map(x=>wRead(x,W6)),...SY6.slice(0,4).map(s=>syFind(s,SY6)),enRead(EN6[0],EN6),enRead(EN6[1],EN6)]).slice(0,6)}
 ];
 LESSONS.forEach(l=>l.steps.push({t:'end'}));
 
@@ -239,8 +380,9 @@ if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.(
 // A syllable with a matra (का) or a romanised one (ka) counts as a letter only next to "...", before
 // से / se / मैं / main, after बणै / banai, or in a short line, since words like का, ka are also common grammar words.
 const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
-const HI_SYL=new Set([...SY,...SY3].map(x=>x.k).concat([...W,...W3].flatMap(x=>x.parts.map(p=>p[0]))).filter(k=>!CONS.test(k)));
-const ROMAN_LETTERS=new Set([...L,...L3L,...SY,...SY3].map(x=>x.st).concat([...W,...W3].flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']));
+const ALLSY=[...SY,...SY3,...SY4,...SY5,...SY6],ALLW=[...W,...W3,...W4,...W5,...W6];
+const HI_SYL=new Set(ALLSY.map(x=>x.k).concat(ALLW.flatMap(x=>x.parts.map(p=>p[0]))).filter(k=>!CONS.test(k)&&k!=='आ')); // आ is said normally, as in 'आ की मात्रा'
+const ROMAN_LETTERS=new Set([...L,...L3L,...L4L,...L5L,...L6L,...ALLSY].map(x=>x.st).concat(ALLW.flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']).filter(r=>r!=='aa'));
 const LETTER_NEXT=new Set(['से','मैं','se','main']),LETTER_PREV=new Set(['बणै','banai']);
 const LETTER_RATE=.5,TALK_RATE=.82;
 const strip=w=>w.replace(/[।!?.,…]+/g,'');
@@ -467,19 +609,19 @@ const render=()=>{
  const S=STEPS[state.step];
  if(S.t==='intro'){
   current={prompt:S.prompt};
-  stage.innerHTML=`<div class="pair"><button class="big letter" id="tapA" aria-label="${S.text}">${S.text}</button><button class="big pic" id="tapB" aria-label="फोटू">${PIC[S.pic]}</button></div><div class="word" aria-hidden="true">${S.cap}</div>`;
+  stage.innerHTML=`<div class="pair"><button class="big letter${S.en?' wide en':''}" id="tapA" aria-label="${S.text}">${S.text}</button><button class="big pic" id="tapB" aria-label="फोटू">${PIC[S.pic]}</button></div><div class="word" aria-hidden="true">${S.cap}</div>`;
   $('tapA').onclick=()=>say(S.tapA);$('tapB').onclick=()=>say(S.tapB);
   sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},1800);
  }
- else if(S.t==='matra'){
+ else if(S.t==='matra'){const MN=['आ की मात्रा','aa ki maatra'];
   current={prompt:S.prompt};
-  stage.innerHTML=`<div class="eq"><button class="big letter" id="tapA" aria-label="${S.a}">${S.a}</button><span>+</span><button class="big letter matra" id="tapM" aria-label="आ की मात्रा"><span>ा</span></button><span>=</span><button class="big letter wide hot" id="tapR" aria-label="${S.r}">${S.r}</button></div>`;
-  $('tapA').onclick=()=>say([[S.a,S.a]]);$('tapM').onclick=()=>say([['आ की मात्रा','aa ki maatra']]);$('tapR').onclick=()=>say([[S.r,S.r]]);
+  stage.innerHTML=`<div class="eq"><button class="big letter" id="tapA" aria-label="${S.a}">${S.a}</button><span>+</span><button class="big letter matra" id="tapM" aria-label="${(S.mn||MN)[0]}"><span>${S.m?'◌'+S.m:'ा'}</span></button><span>=</span><button class="big letter wide hot" id="tapR" aria-label="${S.r}">${S.r}</button></div>`;
+  $('tapA').onclick=()=>say([[S.a,S.a]]);$('tapM').onclick=()=>say([S.mn||MN]);$('tapR').onclick=()=>say([[S.r,S.r]]);
   sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},2200);
  }
  else if(S.t==='build'){
   const x=S.x;current={prompt:S.prompt};
-  stage.innerHTML=`<div class="eq">${x.parts.map((p,n)=>`<button class="big letter part" data-n="${n}" aria-label="${p[0]}">${p[0]}</button>`).join('<span>+</span>')}</div><div class="pair"><button class="big letter wide" id="tapW" aria-label="${x.w}">${x.w}</button><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button></div>`;
+  stage.innerHTML=`<div class="eq${x.parts.length>2?' nowrap':''}">${x.parts.map((p,n)=>`<button class="big letter part" data-n="${n}" aria-label="${p[0]}">${p[0]}</button>`).join('<span>+</span>')}</div><div class="pair"><button class="big letter wide" id="tapW" aria-label="${x.w}">${x.w}</button><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button></div>`;
   stage.querySelectorAll('.part').forEach(b=>b.onclick=()=>say([x.parts[+b.dataset.n]]));
   $('tapW').onclick=$('tapP').onclick=()=>say([...x.parts,[x.w,x.wt]]);
   sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},2400);
@@ -487,7 +629,7 @@ const render=()=>{
  else if(S.t==='choose'){
   current={prompt:S.prompt,ok:S.ok,after:S.after};const h=S.head;
   const head=h.kind==='ear'?`<div class="prompt"><button class="ear" id="tapH" aria-label="सुनिए">${EAR}</button></div>`
-   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}${h.bank?' bank':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
+   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}${h.bank?' bank':''}${h.road?' road':''}${h.en?' en':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
    :`<div class="prompt"><button class="big letter${h.wide?' wide':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
   stage.innerHTML=head+`<div class="choices">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
   $('tapH').onclick=()=>say(h.tap);
@@ -496,7 +638,7 @@ const render=()=>{
  else if(S.t==='type'){
   const x=S.x,seq=S.seq;let pos=0,miss=0;
   current={prompt:S.prompt,after:[[x.w+'!',x.wt+'!']]};
-  stage.innerHTML=`<div class="pair"><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button><div class="big letter wide typed" id="typed" aria-live="polite"></div></div><div class="keys">${shuffle(S.keys.slice()).map(k=>`<button class="key letter" data-k="${k}" aria-label="${k}">${k==='ा'?'◌ा':k}</button>`).join('')}</div>`;
+  stage.innerHTML=`<div class="pair"><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button><div class="big letter wide typed" id="typed" aria-live="polite"></div></div><div class="keys">${shuffle(S.keys.slice()).map(k=>`<button class="key letter" data-k="${k}" aria-label="${k}">${/^[\u093E-\u094C]$/.test(k)?'◌'+k:k}</button>`).join('')}</div>`;
   $('tapP').onclick=()=>say(S.prompt);
   const typed=$('typed');
   stage.querySelectorAll('.key').forEach(b=>b.onclick=()=>{
@@ -642,7 +784,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v12';
+const APP_V='akshar-v14';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){

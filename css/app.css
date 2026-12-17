@@ -174,3 +174,7 @@ body.home main{place-items:start center}
 .sw{width:48px;height:48px;border-radius:50%;box-shadow:0 4px 0 var(--line)}
 .sw.on{outline:5px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.ear.pulse{animation:none}}
+/* Lessons 4-6: English words (longer, Latin capitals) */
+.sign.en{font-size:min(14vw,10vh,84px);letter-spacing:.04em;padding:.15em .6em .05em}
+.pair .letter.en{font-size:min(8.5vw,8vh,60px);letter-spacing:.02em;min-width:0;width:min(40vw,34vh,260px)!important;aspect-ratio:1;padding:0}
+.eq.nowrap{gap:min(2vw,10px)}.eq.nowrap .big{width:min(22vw,17vh,120px)}.eq.nowrap>span{font-size:min(7vw,40px)}

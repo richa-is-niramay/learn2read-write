@@ -1,7 +1,7 @@
 'use strict';
 // Offline support for Akshar. Bump VERSION whenever any file below changes,
 // so phones download the new version once and then work offline again.
-const VERSION = 'akshar-v12';
+const VERSION = 'akshar-v14';
 const ASSETS = [
   './',
   'index.html',
