@@ -164,7 +164,9 @@ const clean=(s)=>{
 // Several people can share one phone: each has a profile with their own progress. Nobody signs in.
 // A profile: pid (local id), key (where its progress is saved), name, nameAt (when the name was set),
 // pic (colour), ok (1 agreed to sharing, 0 said no, null not asked yet), sid+tok (server id and secret,
-// made only after agreeing), del (server copy still to delete after saying no while offline).
+// made only after agreeing), del (server copy still to delete after saying no while offline),
+// ask2 (1 once the learner has answered the sharing question in this version or later; a learner who said
+// no before that is asked once more, then never again unless they open it themselves).
 const PKEY='akshar-p';
 const rid=n=>{const b=crypto.getRandomValues(new Uint8Array(n));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const isSid=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{22}$/.test(s),isTok=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s);
@@ -175,7 +177,7 @@ let prof={cur:'',list:[]};
  if(s&&Array.isArray(s.list))s.list.slice(0,12).forEach(x=>{if(!x||typeof x.pid!=='string'||!/^[A-Za-z0-9_-]{1,16}$/.test(x.pid))return;
   const key=x.key==='akshar1'?'akshar1':'akshar1:'+x.pid;
   prof.list.push({pid:x.pid,key,name:cleanName(x.name),nameAt:Number.isInteger(x.nameAt)?x.nameAt:0,pic:Number.isInteger(x.pic)&&x.pic>=0&&x.pic<12?x.pic:0,
-   ok:x.ok===1||x.ok===0?x.ok:null,sid:isSid(x.sid)?x.sid:'',tok:isTok(x.tok)?x.tok:'',del:x.del&&isSid(x.del.sid)&&isTok(x.del.tok)?{sid:x.del.sid,tok:x.del.tok}:null})});
+   ok:x.ok===1||x.ok===0?x.ok:null,ask2:x.ask2===1?1:0,sid:isSid(x.sid)?x.sid:'',tok:isTok(x.tok)?x.tok:'',del:x.del&&isSid(x.del.sid)&&isTok(x.del.tok)?{sid:x.del.sid,tok:x.del.tok}:null})});
  if(s&&prof.list.some(x=>x.pid===s.cur))prof.cur=s.cur}catch(e){}
  // First open after this update: the learner who was already using the phone keeps 'akshar1' as is, so nothing moves or is lost.
  if(!prof.list.length)prof.list.push(newProfile('akshar1'));
@@ -408,9 +410,10 @@ const CONSENTSAY=()=>[
  ...(P().ok===1?[['इब थम राजी सो। बाद मैं कदे भी बदल सको सो।','Ib tham raaji so. Baad main kade bhi badal sako so.']]:[['बाद मैं कदे भी बदल सको सो।','Baad main kade bhi badal sako so.']])];
 const NAMESAY=[['थारा नाम के सै? अपणा नाम लिखो, या किसे तै लिखवा ल्यो। फेर हरे बटन पै हाथ लगाओ।','Thaara naam ke sai? Apna naam likho, ya kise tai likhwa lyo. Pher hare button pai haath lagaao.'],['नाम ना लिखणा हो, तो आगे के तीर पै हाथ लगाओ।','Naam na likhna ho, to aage ke teer pai haath lagaao.']];
 let afterName='map';
-const startScreen=()=>prof.list.length>1?'who':P().ok===null?'consent':'map';
+const needsAsk=p=>p.ok===null||(p.ok===0&&!p.ask2);
+const startScreen=()=>prof.list.length>1?'who':needsAsk(P())?'consent':'map';
 const toScreen=s=>{screen=s;try{speechSynthesis.cancel()}catch(e){}if(state.step>=0){inPractice=false;check=null;lead=null;state.step=-1}render();stage.querySelector('button,input')?.focus({preventScroll:true})};
-const pickLearner=pid=>{save();prof.cur=pid;saveProf();loadProgress();dirty=false;track('sw');toScreen(P().ok===null?'consent':'map');sync(true)};
+const pickLearner=pid=>{save();prof.cur=pid;saveProf();loadProgress();dirty=false;track('sw');toScreen(needsAsk(P())?'consent':'map');sync(true)};
 const renderWho=()=>{
  current={prompt:WHOSAY()};
  const cur=P();
@@ -426,13 +429,15 @@ const renderWho=()=>{
 const renderConsent=()=>{
  current={prompt:CONSENTSAY()};
  const p=P();
+ // Shown once more to someone who said no earlier: mark it now, so it never comes back by itself.
+ if(p.ok===0&&!p.ask2){p.ask2=1;saveProf()}
  stage.innerHTML=`<div class="consent">${SHARE_PIC}<button class="ear pulse" id="hear" aria-label="सुनिए">${EAR}</button>
  <div class="yn"><button class="yes${p.ok===1?' was':''}" id="yes" aria-label="हाँ, मैं राजी सूं">${TICKBIG}</button><button class="no${p.ok===0?' was':''}" id="no" aria-label="ना">${CROSS}</button></div>
  <p class="fine">हाँ दबाने पर नाम, पढ़ाई और ऐप की गलतियाँ सुरक्षित सर्वर पर रखी जाएँगी और शिक्षक देख सकेंगे। फोन नंबर, जगह या संपर्क नहीं लिए जाते। कभी भी बदल या मिटा सकते हैं। केवल 18+ के लिए। <a href="privacy.html" target="_blank" rel="noopener">पूरी जानकारी / Privacy</a></p></div>`;
  $('hear').onclick=()=>{$('hear').classList.remove('pulse');say(current.prompt)};
  const after=()=>{if(!p.name){afterName='map';toScreen('name');return true}toScreen('map');return false};
- $('yes').onclick=()=>{const was=p.ok;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
- $('no').onclick=()=>{if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaari padhaai bas ise phone pai rahvaigi.']])};
+ $('yes').onclick=()=>{const was=p.ok;p.ask2=1;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
+ $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaari padhaai bas ise phone pai rahvaigi.']])};
  say(current.prompt);
 };
 const renderName=()=>{
@@ -637,7 +642,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v11';
+const APP_V='akshar-v12';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
