@@ -45,3 +45,12 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 [hidden]{display:none!important}
 td.nw{white-space:nowrap}
 .card{overflow-x:auto}
+/* nameless totals */
+#totals{margin-bottom:16px}
+#totals h2{margin:0 0 4px}#totals h3{font-size:14px;margin:12px 0 6px}
+#totals .sub,.sub{color:var(--ink2);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 20px}
+#totals table{width:100%;border-collapse:collapse;font-size:14px}
+#totals th,#totals td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+#totals th{color:var(--ink2);font-weight:600;font-size:12px}
+#totals .n{text-align:right;font-variant-numeric:tabular-nums}

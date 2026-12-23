@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-17 (service worker `akshar-v15`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-23 (service worker `akshar-v16`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -60,6 +60,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 | `akshar1` | First learner's progress (kept from before multi-learner, so old phones keep their progress). |
 | `akshar1:<pid>` | Other learners' progress. |
 | `akshar-q:<pid>` | Unsent learning events (capped). |
+| `akshar-s` | Nameless totals not yet sent, and whether this phone was counted once (no id). |
 
 Progress (`v:2`): `stars`, `at` (resume step per lesson), `max` (furthest step), `fin` (finished flags), `day` (`last`, `streak`, `total`). The app also calls `navigator.storage.persist()` once a learner makes progress (not on Firefox).
 
@@ -79,7 +80,8 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 | `POST /api/sync` | Phone, in the background, only with consent | Creates the learner on first call (stores a hash of the phone's 256-bit secret), then merges progress (furthest wins), name (newest wins) and learning events. Returns the merged progress. Answers `410` if the learner was deleted. |
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
 | `POST /api/forget` | Phone, when the learner says "no" after "yes" | Deletes the server copy and leaves a "gone" marker so an old phone cannot re-create it. |
-| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, delete, make restore link. Also deletes learners not seen for 2 years. |
+| `POST /api/stats` | Phone, in the background, unless the learner on screen said "no" | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
+| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, delete, make restore link, `op=stats` totals (hidden until 5 phones). Also deletes learners not seen for 2 years. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):
 

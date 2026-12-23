@@ -4,7 +4,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
-const routes = { '/api/sync': '../api/sync.js', '/api/restore': '../api/restore.js', '/api/forget': '../api/forget.js', '/api/admin': '../api/admin.js' };
+const routes = { '/api/sync': '../api/sync.js', '/api/restore': '../api/restore.js', '/api/forget': '../api/forget.js', '/api/admin': '../api/admin.js', '/api/stats': '../api/stats.js' };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.png': 'image/png' };
 http.createServer((req, res) => handle(req, res).catch(() => { try { res.writeHead(500).end(); } catch {} })).listen(process.env.PORT || 8787, () => console.log('ready'));
 async function handle(req, res) {

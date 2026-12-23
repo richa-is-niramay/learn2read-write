@@ -36,7 +36,7 @@ const status = t => { $('status').textContent = t || ''; };
 
 function lock(msg) {
   key = ''; sessionStorage.removeItem('akshar-admin');
-  $('login').hidden = false; $('list').hidden = true; $('detail').hidden = true; $('bar').hidden = true;
+  $('login').hidden = false; $('list').hidden = true; $('totals').hidden = true; $('detail').hidden = true; $('bar').hidden = true;
   $('loginMsg').textContent = msg || ''; $('key').value = ''; $('key').focus();
 }
 async function unlock() {
@@ -117,12 +117,40 @@ async function load() {
   const d = await api('?op=list');
   learners = d.learners.sort((a, b) => (b.updated || 0) - (a.updated || 0));
   renderList(); status(learners.length ? '' : 'No learners have shared their progress yet.');
+  loadTotals();
+}
+
+// ---- nameless totals from all phones (no names, no ids) ----
+async function loadTotals() {
+  const box = $('totals');
+  let t;
+  try { t = await api('?op=stats'); } catch { box.hidden = true; return; }
+  box.hidden = false;
+  if (!t.ready) {
+    box.innerHTML = `<h2 id="totalsH">All phones (nameless)</h2><p class="sub">${t.phones} of ${t.min} phones so far. Totals show once ${t.min} phones have reported, so they can't point to one person.</p>`;
+    return;
+  }
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const lessons = Object.keys(t.fin).map(Number).sort((a, b) => a - b);
+  const chk = {}; for (const [k, v] of Object.entries(t.chk)) { const [l, p] = k.split(':'); (chk[l] = chk[l] || [0, 0])[+p] += v; }
+  box.innerHTML = `<h2 id="totalsH">All phones (nameless)</h2>
+    <p class="sub">${t.phones} phones since ${fmtTime(Math.floor(t.since / 1000))}. Counts only, no names.</p>
+    <div class="cols">
+      <div><h3>Lessons finished</h3><table><thead><tr><th>Lesson</th><th class="n">Times</th></tr></thead><tbody>
+        ${lessons.map(l => `<tr><td>Lesson ${l + 1}</td><td class="n">${t.fin[l]}</td></tr>`).join('') || '<tr><td colspan="2">None yet</td></tr>'}</tbody></table></div>
+      <div><h3>Where lessons were left</h3><table><thead><tr><th>Place</th><th class="n">Times</th></tr></thead><tbody>
+        ${top(t.stop, 8).map(([k, v]) => { const [l, s] = k.split(':').map(Number); return `<tr><td>${where(l, s)}</td><td class="n">${v}</td></tr>`; }).join('') || '<tr><td colspan="2">None yet</td></tr>'}</tbody></table></div>
+      <div><h3>Skip-ahead checks</h3><table><thead><tr><th>Into</th><th class="n">Passed</th><th class="n">Not yet</th></tr></thead><tbody>
+        ${Object.entries(chk).map(([l, [no, yes]]) => `<tr><td>Lesson ${+l + 2}</td><td class="n">${yes}</td><td class="n">${no}</td></tr>`).join('') || '<tr><td colspan="3">None yet</td></tr>'}</tbody></table></div>
+      <div><h3>App errors</h3><table><thead><tr><th>Error</th><th class="n">Times</th></tr></thead><tbody>
+        ${top(t.err, 8).map(([k, v]) => { const i = k.indexOf('|'), l = +k.slice(0, i); return `<tr><td>${esc(k.slice(i + 1))}${l >= 0 ? ` <span class="sub">· lesson ${l + 1}</span>` : ''}</td><td class="n">${v}</td></tr>`; }).join('') || '<tr><td colspan="2">None</td></tr>'}</tbody></table></div>
+    </div>`;
 }
 function avatar(l) { return `<span class="ava" data-c="${l.pic | 0}">${esc(first(l.name || '?'))}</span>`; }
 const paint = root => root.querySelectorAll('.ava[data-c]').forEach(a => { a.style.background = COLORS[+a.dataset.c] || COLORS[0]; });
 function renderList() {
   const show = $('showHidden').checked, box = $('list');
-  $('detail').hidden = true; box.hidden = false;
+  $('detail').hidden = true; box.hidden = false; $('totals').hidden = !$('totals').innerHTML;
   box.innerHTML = learners.filter(l => show || !l.hidden).map(l => {
     const s = summary(l), top = struggles(l.ev || []).find(x => x.wrong + x.idle > 0);
     return `<button class="learner${l.hidden ? ' hid' : ''}" data-id="${esc(l.id)}">
@@ -144,7 +172,7 @@ async function openLearner(id) {
   status('');
   const s = summary(l), days = lastDays(30), max = Math.max(60, ...days.map(k => s.mins.get(k) || 0));
   const st = struggles(l.ev || []), errs = (l.ev || []).filter(e => e[1] === 'e').slice(-10).reverse();
-  const box = $('detail'); $('list').hidden = true; box.hidden = false;
+  const box = $('detail'); $('list').hidden = true; $('totals').hidden = true; box.hidden = false;
   box.innerHTML = `<button class="ghost back" id="back" type="button">← All learners</button>
   <div class="card"><div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div>
    <div class="sub">Joined ${fmtTime(Math.floor((l.created || 0) / 1000))} · last seen ${ago(l.updated || l.created)} · app ${esc(l.app || '?')} · ${esc(s.voice || 'voice unknown')}${s.installed === null ? '' : s.installed ? ' · installed' : ' · in browser'}</div></div></div>

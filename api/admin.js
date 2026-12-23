@@ -1,10 +1,11 @@
 // /api/admin — the teacher's dashboard. Every call needs the ADMIN_KEY (set on Vercel) in the X-Admin-Key header.
 //   GET  ?op=list               all learners, with the last 30 days of learning events
 //   GET  ?op=learner&id=...     one learner with all kept events
+//   GET  ?op=stats              nameless totals from all phones (hidden until STATS_MIN_PHONES phones)
 //   POST {op:'rename', id, name} | {op:'hide', id, hidden} | {op:'delete', id} | {op:'restore', id}
 import {
   json, readJson, isAdmin, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner,
-  updateLearner, deleteLearner, newCode, saveRestoreCode, INACTIVE_DELETE_DAYS
+  updateLearner, deleteLearner, newCode, saveRestoreCode, INACTIVE_DELETE_DAYS, readStats, STATS_MIN_PHONES
 } from './_lib.js';
 
 const view = (rec, sinceS) => {
@@ -35,6 +36,12 @@ export async function GET(request) {
     if (!isId(id)) return json(400, { error: 'bad id' });
     const r = await readLearner(id);
     return r ? json(200, { learner: view(r.data) }) : json(404, { error: 'not found' });
+  }
+  if (op === 'stats') {
+    const t = await readStats();
+    // With only a few phones, totals could point to one person, so they stay hidden until enough phones report.
+    if (t.phones < STATS_MIN_PHONES) return json(200, { ready: false, phones: t.phones, min: STATS_MIN_PHONES });
+    return json(200, { ready: true, min: STATS_MIN_PHONES, ...t });
   }
   return json(400, { error: 'unknown op' });
 }

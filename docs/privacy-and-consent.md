@@ -1,6 +1,6 @@
 # Privacy and consent record (DPDP Act)
 
-_Last updated: 2026-12-17. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
+_Last updated: 2026-12-23. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
 
 This file records what personal data the app processes, why, and how consent works, so every later change can be checked against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the DPDP Rules. The learner-facing notice is `privacy.html` (Hindi and English); the two must say the same thing.
 
@@ -11,12 +11,24 @@ This file records what personal data the app processes, why, and how consent wor
 | Data fiduciary | The project owner (the teacher who gives learners the app). |
 | Grievance contact | privacy@niramay.me (shown on `privacy.html`). |
 | Data principals | Adult learners, 18 and over. The app says so on the consent screen and the privacy page. |
-| Legal basis | Consent, asked before any data leaves the phone. |
+| Legal basis | Consent, asked before any personal data leaves the phone. Nameless totals (below) are designed not to be personal data and are not sent from a phone whose learner said "no". |
 | Where stored | Private Vercel Blob store `learn2read-progress`, Mumbai (bom1), India. |
 | Processor | Vercel (hosting, functions, storage). |
 | Who can see it | Only the holder of the dashboard key. Never sold or shared. |
 
 ## What is processed
+
+**Nameless totals, unless the learner on screen tapped "no"** (since `akshar-v16`, owner's decision 2026-12-23):
+
+| Data | Purpose | Kept |
+| --- | --- | --- |
+| Counts: lesson finished (lesson number), lesson left part-way (lesson, screen), skip-ahead check (lesson, passed or not), app error (message ≤100 chars with links removed, lesson), and one "phone" count per phone | Plan new lessons and fix problems | Running totals only, in `<env>/stats/totals.json` |
+
+- No id, name, time, app version or device detail is sent, and the server keeps nothing per request, so a total cannot be traced to one phone. The phone keeps an unsent list and an "already counted" flag in `localStorage` key `akshar-s`.
+- The dashboard shows the totals only once at least 5 phones have reported (`STATS_MIN_PHONES`), because with one or two learners the totals would in practice describe a known person and so could be personal data.
+- No backfill: only events after the phone updates to `akshar-v16` are counted.
+- Phones where the learner on screen answered "no" send nothing (`STATS_FROM_NO = false` in `js/app.js`), because the "no" answer tells them their learning stays on the phone.
+- Not shown to learners on screen, at the owner's request; described on `privacy.html`. **Have a lawyer confirm that these totals fall outside the DPDP Act, and the 5-phone threshold.**
 
 **Only if the learner taps "yes":**
 
