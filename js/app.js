@@ -687,7 +687,7 @@ const renderConsent=()=>{
  $('hear').onclick=()=>{$('hear').classList.remove('pulse');say(current.prompt)};
  const after=()=>{if(!p.name){afterName='map';toScreen('name');return true}toScreen('map');return false};
  $('yes').onclick=()=>{const was=p.ok;p.ask2=1;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
- $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaari padhaai bas ise phone pai rahvaigi.']])};
+ $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारा नाम अर थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaara naam ar thaari padhaai bas ise phone pai rahvaigi.']])};
  say(current.prompt);
 };
 const renderName=()=>{
@@ -767,7 +767,7 @@ const render=()=>{
  else if(S.t==='checkend'){
   const pass=check.miss.size<=CHECK_MAX_MISS,{from,to}=check,last=LESSONS[from].steps.length-1;
   if(pass){mem.fin[from]=true;mem.max[from]=last;mem.at[from]=0;store()}
-  track('ce',from,pass?1:0,check.miss.size);sync(true);
+  track('ce',from,pass?1:0,check.miss.size);stat('k',from,pass?1:0);sync(true);sendStats();
   current={prompt:pass?[['घणा बढ़िया! थमनै यो पाठ पहलां तै आवै सै।','Ghana badhiya! Thamnai yo paath pahlaan tai aavai sai.'],['अगला पाठ खुल गया। चमकते बटन पै हाथ लगाओ।','Agla paath khul gaya. Chamakte button pai haath lagaao.']]
    :[['कोई बात ना। इस पाठ नै थोड़ा और खेल ल्यो, फेर आगे चालांगे।','Koi baat na. Is paath nai thoda aur khel lyo, pher aage chaalaange.'],['चमकते बटन पै हाथ लगाओ।','Chamakte button pai haath lagaao.']]};
   const goTo=pass?to:from,L=LESSONS[goTo];
@@ -779,7 +779,7 @@ const render=()=>{
  }
  else if(S.t==='end'){
   const Ls=LESSONS[state.lesson];
-  track(inPractice?'pe':'le',state.lesson);sync(true);
+  track(inPractice?'pe':'le',state.lesson);if(!inPractice)stat('f',state.lesson);sync(true);sendStats();
   current={prompt:[inPractice?['घणा बढ़िया! एक और राउंड?','Ghana badhiya! Ek aur round?']:Ls.done[0],['और खेलणा हो तो तारे आला बटन दबाओ।','Aur khelna ho to taare aala button dabaao.']]};
   stage.innerHTML=`<div class="start">${FACE(true)}<div class="stars" aria-label="तारे">${Array.from({length:Math.min(state.stars,24)},()=>STARON).join('')}</div><div class="pair"><button id="more" class="ear" aria-label="एक और राउंड"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd23f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
   $('more').onclick=()=>{STEPS=[...Ls.practice(),{t:'end'}];inPractice=true;pmax=0;go(0)};
@@ -884,7 +884,26 @@ const track=(k,...a)=>{const p=P();if(p.ok!==1)return;
 const mode=()=>check?2:inPractice?1:0;
 let shownAt=Date.now();
 let errCount=0;
-const onErr=m=>{if(errCount++<5)track('e',String(m||'error').slice(0,160))};
+// ---- nameless totals (api/stats.js): no id, name, time or device details; the server only adds them up ----
+// f lesson finished (lesson), b put away mid-lesson (lesson, screen), k skip-ahead check (lesson, passed), e app error (message, lesson).
+// Sent from every phone, also where the learner said "no" to sharing (owner's decision 2026-12-23). A phone is counted
+// once (p), with no id, so the dashboard can hold totals back until enough phones report. Nothing from before this version is sent.
+const SKEY='akshar-s',STATS_FROM_NO=true;
+const statOk=()=>STATS_FROM_NO||P().ok!==0;
+const readS=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&Array.isArray(s.q))return s}catch(e){}return {p:0,q:[]}};
+const stat=(k,...a)=>{if(!statOk())return;const s=readS();s.q.push([k,...a]);s.q=s.q.slice(-100);try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
+let statBusy=false;
+async function sendStats(keep){
+ if(statBusy||!navigator.onLine||!/^https?:$/.test(location.protocol)||!statOk())return;
+ const s=readS();if(!s.q.length)return;
+ const items=s.q.slice(0,50);if(!s.p)items.unshift(['p']);
+ statBusy=true;
+ try{const r=await post('/api/stats',{s:items},keep);
+  if(r.ok){const n=readS();n.p=1;n.q=n.q.slice(s.p?items.length:items.length-1);try{localStorage.setItem(SKEY,JSON.stringify(n))}catch(e){}}
+ }catch(e){}
+ finally{statBusy=false}
+}
+const onErr=m=>{if(errCount++<5){const t=String(m||'error').slice(0,160);track('e',t);stat('e',t.slice(0,100),state.step>=0?state.lesson:-1)}};
 window.addEventListener('error',e=>onErr(e.message));
 window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message||e.reason));
 
@@ -892,7 +911,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v15';
+const APP_V='akshar-v16';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
@@ -921,9 +940,9 @@ async function sync(force,keep){
  }catch(e){dirty=dirty||wasDirty}
  finally{syncing=false}
 }
-window.addEventListener('online',()=>sync(true));
+window.addEventListener('online',()=>{sync(true);sendStats()});
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){if(state.step>=0&&!done)track('bg',state.lesson,state.step);sync(true,true)}
+ if(document.visibilityState==='hidden'){if(state.step>=0&&!done){track('bg',state.lesson,state.step);stat('b',state.lesson,state.step)}sync(true,true);sendStats(true)}
  else sync(false)});
 setInterval(()=>{if(document.visibilityState==='visible')sync(false)},60e3);
 // Asking the browser to keep this site's data: also done for learners who use the app in the browser tab.
@@ -1000,5 +1019,5 @@ window.addEventListener('hashchange',()=>{
  if(location.hash.startsWith('#r=')){restoreFromLink();if(restored&&state.step<0)render()}
  else if(location.hash.startsWith('#c='))codeRestore()});
 // Each open of the app, once the voices are known; then the first quiet backup.
-setTimeout(()=>{track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);sync(true)},3000);
+setTimeout(()=>{track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);sync(true);sendStats()},3000);
 }

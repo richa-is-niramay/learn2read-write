@@ -31,3 +31,12 @@ test('restore codes are single use', async () => {
   assert.equal(await L.takeRestoreCode(code), 'AAAAAAAAAAAAAAAAAAAAAA');
   assert.equal(await L.takeRestoreCode(code), null);
 });
+test('nameless totals: only known small items, one phone per call, no ids', async () => {
+  const items = L.cleanStats([['p'], ['p'], ['f', 3], ['f', 99], ['b', 2, 7], ['k', 4, 1], ['k', 4, 2], ['e', 'boom\nhttps://x.y/z?a=1', 5], ['e', 'x', 'id'], ['zz', 1], 'junk']);
+  assert.deepEqual(items, [['p'], ['f', 3], ['b', 2, 7], ['k', 4, 1], ['e', 'boom <url>', 5]]);
+  const t = L.addStats(L.emptyStats(), items);
+  assert.equal(t.phones, 1); assert.deepEqual(t.fin, { 3: 1 }); assert.deepEqual(t.stop, { '2:7': 1 }); assert.deepEqual(t.err, { '5|boom <url>': 1 });
+  assert.ok(await L.updateStats(items)); assert.ok(await L.updateStats([['f', 3]]));
+  const s = await L.readStats();
+  assert.equal(s.phones, 1); assert.equal(s.fin[3], 2);
+});

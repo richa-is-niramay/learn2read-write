@@ -6,6 +6,7 @@
 //   <env>/learners/<id>.json   one learner: token hash, name, progress, recent learning events
 //   <env>/restore/<hash>.json  one-time restore code made by the teacher, deleted on use, expires in 7 days
 //   <env>/gone/<id>            marker that a learner asked to be deleted, so an old phone cannot re-create them
+//   <env>/stats/totals.json    nameless totals from all phones (no id, no name, nothing per request); see api/stats.js
 // <env> is "prod" on the live site and "preview" elsewhere, so tests never mix with real learners.
 import { get, put, del, list, BlobPreconditionFailedError } from '@vercel/blob';
 import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
@@ -14,6 +15,7 @@ export const ENV = process.env.VERCEL_ENV === 'production' ? 'prod' : 'preview';
 const LEARNER = id => `${ENV}/learners/${id}.json`;
 const RESTORE = h => `${ENV}/restore/${h}.json`;
 const GONE = id => `${ENV}/gone/${id}`;
+const STATS = `${ENV}/stats/totals.json`;
 
 export const MAX_BODY = 48 * 1024;      // a sync with 300 events is about 10 KB
 export const MAX_EVENTS_IN = 300;       // per request
@@ -183,3 +185,48 @@ export function isAdmin(request) {
 
 // What the phone gets back: never the token hash or the event log.
 export const publicView = rec => ({ name: rec.name, nameAt: rec.nameAt, pic: rec.pic, prog: rec.prog });
+
+// ---- nameless totals (api/stats.js) ----
+// A phone sends small items with no id, name or time; each call only adds to these totals, so nothing can be
+// traced back to one phone. Items: ['p'] a phone counted once, ['f', lesson] lesson finished,
+// ['b', lesson, screen] app put away mid-lesson, ['k', lesson, passed 0|1] skip-ahead check, ['e', message, lesson] app error.
+export const STATS_MIN_PHONES = 5;       // totals stay hidden on the dashboard until this many phones have reported
+const STATS_MAX_ITEMS = 50, STATS_MAX_ERR_KEYS = 100;
+const cleanMsg = m => String(m).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/https?:\/\/\S+/g, '<url>').slice(0, 100);
+export function cleanStats(list) {
+  const out = []; let phone = false;
+  if (!Array.isArray(list)) return out;
+  for (const e of list.slice(0, STATS_MAX_ITEMS)) {
+    if (!Array.isArray(e)) continue;
+    const [k, a, b] = e;
+    if (k === 'p' && !phone) { phone = true; out.push(['p']); }
+    else if (k === 'f' && int(a, 0, MAXL - 1)) out.push(['f', a]);
+    else if (k === 'b' && int(a, 0, MAXL - 1) && int(b, 0, 500)) out.push(['b', a, b]);
+    else if (k === 'k' && int(a, 0, MAXL - 1) && (b === 0 || b === 1)) out.push(['k', a, b]);
+    else if (k === 'e' && typeof a === 'string' && a && (b === -1 || int(b, 0, MAXL - 1))) out.push(['e', cleanMsg(a), b]);
+  }
+  return out;
+}
+export const emptyStats = () => ({ v: 1, phones: 0, fin: {}, stop: {}, chk: {}, err: {}, since: Date.now(), updated: 0 });
+export function addStats(t, items) {
+  const inc = (o, key) => { o[key] = (o[key] || 0) + 1; };
+  for (const [k, a, b] of items) {
+    if (k === 'p') t.phones++;
+    else if (k === 'f') inc(t.fin, a);
+    else if (k === 'b') inc(t.stop, `${a}:${b}`);
+    else if (k === 'k') inc(t.chk, `${a}:${b}`);
+    else if (k === 'e') { const key = `${b}|${a}`; if (t.err[key] || Object.keys(t.err).length < STATS_MAX_ERR_KEYS) inc(t.err, key); else inc(t.err, `${b}|other`); }
+  }
+  t.updated = Date.now();
+  return t;
+}
+export const readStats = async () => (await readBlob(STATS))?.data || emptyStats();
+export async function updateStats(items) {
+  for (let tries = 0; tries < 4; tries++) {
+    const cur = await readBlob(STATS);
+    const next = addStats(cur ? cur.data : emptyStats(), items);
+    try { await writeBlob(STATS, next, cur ? { ifMatch: cur.etag } : { allowOverwrite: false }); return true; }
+    catch (e) { if (!(e instanceof BlobPreconditionFailedError) && !/precondition|already exists/i.test(String(e?.message))) throw e; }
+  }
+  return false;
+}
