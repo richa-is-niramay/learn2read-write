@@ -4,7 +4,7 @@ _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new deci
 
 ## 2026-12-23 — Nameless totals for lesson planning, hidden until 5 phones
 - **Why:** the owner needs to know which lessons are finished and where learners have trouble, including from learners who did not agree to sharing, without asking learners anything new.
-- **Decision:** phones send counts with no id, name or time; the server keeps only totals; the dashboard shows them once 5 phones have reported; no backfill; nothing new on learner screens; `privacy.html` describes it. Phones whose learner said "no" send nothing.
+- **Decision:** phones send counts with no id, name or time; the server keeps only totals; the dashboard shows them once 5 phones have reported; no backfill; nothing new on learner screens; `privacy.html` describes it. Sent from every phone, including where the learner said "no" (owner chose this knowing the earlier spoken "no" reply said learning stays on the phone); that reply now says name and learning stay on the phone.
 - **Rejected:** removing the consent check; an invite link or a second ask for a learner who said no (owner wants no new interaction); showing totals from the first phone (would in practice be one known person's data); a per-phone random id (would make the data personal).
 - **Open:** lawyer review of the DPDP reading.
 

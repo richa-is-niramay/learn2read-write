@@ -11,14 +11,14 @@ This file records what personal data the app processes, why, and how consent wor
 | Data fiduciary | The project owner (the teacher who gives learners the app). |
 | Grievance contact | privacy@niramay.me (shown on `privacy.html`). |
 | Data principals | Adult learners, 18 and over. The app says so on the consent screen and the privacy page. |
-| Legal basis | Consent, asked before any personal data leaves the phone. Nameless totals (below) are designed not to be personal data and are not sent from a phone whose learner said "no". |
+| Legal basis | Consent, asked before any personal data leaves the phone. Nameless totals (below) are designed not to be personal data and are sent from every phone, including where the learner said "no". |
 | Where stored | Private Vercel Blob store `learn2read-progress`, Mumbai (bom1), India. |
 | Processor | Vercel (hosting, functions, storage). |
 | Who can see it | Only the holder of the dashboard key. Never sold or shared. |
 
 ## What is processed
 
-**Nameless totals, unless the learner on screen tapped "no"** (since `akshar-v16`, owner's decision 2026-12-23):
+**Nameless totals, from every phone** (since `akshar-v16`, owner's decision 2026-12-23):
 
 | Data | Purpose | Kept |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ This file records what personal data the app processes, why, and how consent wor
 - No id, name, time, app version or device detail is sent, and the server keeps nothing per request, so a total cannot be traced to one phone. The phone keeps an unsent list and an "already counted" flag in `localStorage` key `akshar-s`.
 - The dashboard shows the totals only once at least 5 phones have reported (`STATS_MIN_PHONES`), because with one or two learners the totals would in practice describe a known person and so could be personal data.
 - No backfill: only events after the phone updates to `akshar-v16` are counted.
-- Phones where the learner on screen answered "no" send nothing (`STATS_FROM_NO = false` in `js/app.js`), because the "no" answer tells them their learning stays on the phone.
+- Also sent from phones where the learner answered "no" (`STATS_FROM_NO = true` in `js/app.js`), at the owner's decision on 2026-12-23, after being told that the earlier spoken "no" reply said their learning stays on the phone. The spoken "no" reply now says their name and learning stay on the phone, and `privacy.html` says the nameless counts are sent either way. Learners who said "no" before this version heard the older wording.
 - Not shown to learners on screen, at the owner's request; described on `privacy.html`. **Have a lawyer confirm that these totals fall outside the DPDP Act, and the 5-phone threshold.**
 
 **Only if the learner taps "yes":**

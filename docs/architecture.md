@@ -80,7 +80,7 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 | `POST /api/sync` | Phone, in the background, only with consent | Creates the learner on first call (stores a hash of the phone's 256-bit secret), then merges progress (furthest wins), name (newest wins) and learning events. Returns the merged progress. Answers `410` if the learner was deleted. |
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
 | `POST /api/forget` | Phone, when the learner says "no" after "yes" | Deletes the server copy and leaves a "gone" marker so an old phone cannot re-create it. |
-| `POST /api/stats` | Phone, in the background, unless the learner on screen said "no" | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
+| `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
 | `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, delete, make restore link, `op=stats` totals (hidden until 5 phones). Also deletes learners not seen for 2 years. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):

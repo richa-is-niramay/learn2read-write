@@ -687,7 +687,7 @@ const renderConsent=()=>{
  $('hear').onclick=()=>{$('hear').classList.remove('pulse');say(current.prompt)};
  const after=()=>{if(!p.name){afterName='map';toScreen('name');return true}toScreen('map');return false};
  $('yes').onclick=()=>{const was=p.ok;p.ask2=1;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
- $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaari padhaai bas ise phone pai rahvaigi.']])};
+ $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारा नाम अर थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaara naam ar thaari padhaai bas ise phone pai rahvaigi.']])};
  say(current.prompt);
 };
 const renderName=()=>{
@@ -886,9 +886,9 @@ let shownAt=Date.now();
 let errCount=0;
 // ---- nameless totals (api/stats.js): no id, name, time or device details; the server only adds them up ----
 // f lesson finished (lesson), b put away mid-lesson (lesson, screen), k skip-ahead check (lesson, passed), e app error (message, lesson).
-// Not sent while the learner on screen answered "no" to sharing. A phone is counted once (p), with no id, so the
-// dashboard can hold totals back until enough phones report. Nothing from before this version is sent.
-const SKEY='akshar-s',STATS_FROM_NO=false;
+// Sent from every phone, also where the learner said "no" to sharing (owner's decision 2026-12-23). A phone is counted
+// once (p), with no id, so the dashboard can hold totals back until enough phones report. Nothing from before this version is sent.
+const SKEY='akshar-s',STATS_FROM_NO=true;
 const statOk=()=>STATS_FROM_NO||P().ok!==0;
 const readS=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&Array.isArray(s.q))return s}catch(e){}return {p:0,q:[]}};
 const stat=(k,...a)=>{if(!statOk())return;const s=readS();s.q.push([k,...a]);s.q=s.q.slice(-100);try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
