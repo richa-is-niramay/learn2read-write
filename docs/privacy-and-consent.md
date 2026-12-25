@@ -1,6 +1,6 @@
 # Privacy and consent record (DPDP Act)
 
-_Last updated: 2026-12-23. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
+_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
 
 This file records what personal data the app processes, why, and how consent works, so every later change can be checked against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the DPDP Rules. The learner-facing notice is `privacy.html` (Hindi and English); the two must say the same thing.
 
@@ -36,7 +36,7 @@ This file records what personal data the app processes, why, and how consent wor
 | --- | --- | --- |
 | Name or nickname they type (optional), colour | Greet them, tell learners apart on the dashboard | While used; deleted after 2 years without use |
 | Progress: stars, lessons finished, position, learning days | Never lose progress; restore on a new phone | Same |
-| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, app errors (≤160 chars), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | 6 months (180 days) at most, 4,000 events at most |
+| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | 6 months (180 days) at most, 4,000 events at most |
 | Random learner id, hash of the phone's secret key | Make sure only that phone (or a restore link) can change the record | While used |
 
 **Never collected:** phone number, location, contacts, photos, voice or recordings, advertising ids, cookies, third-party analytics. The hosting provider may keep IP addresses in short-lived technical logs; the app does not link them to learning data.

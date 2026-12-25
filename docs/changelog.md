@@ -3,6 +3,7 @@
 _Newest first. One entry per merged PR that reaches learners, with the service worker version it shipped as. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Unreleased
+- **akshar-v17 (PR pending):** uploads repair themselves (size-capped batches, refused batch dropped, fresh record after a refused key), upload gaps reported to the dashboard, phones counted on first open.
 - **akshar-v16 (PR pending):** nameless totals (lessons finished, where lessons are left, skip-ahead checks, app errors) from every phone, including where the learner said "no" (spoken "no" reply now says name and learning stay on the phone); dashboard panel shown once 5 phones report; privacy page updated. No new screens for learners.
 - Project documentation in `docs/` (goals, architecture, lessons, authoring guide, runbook, privacy record, decisions, this changelog) and a rule to keep it updated. No app change, no version bump.
 

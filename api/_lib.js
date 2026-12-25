@@ -104,7 +104,7 @@ export const cleanName = s => typeof s === 'string'
 
 // Learning events, kept small: [unixSeconds, type, ...small numbers] or, for errors, [t, 'e', text].
 // No free text except app error messages (cut to 160 characters).
-const EV_NUM_ARGS = { o: 3, ls: 2, cs: 1, a: 5, le: 1, pe: 1, ce: 3, q: 3, h: 2, i: 2, bg: 2, sw: 0, n: 0 };
+const EV_NUM_ARGS = { o: 3, ls: 2, cs: 1, a: 5, le: 1, pe: 1, ce: 3, q: 3, h: 2, i: 2, bg: 2, sw: 0, n: 0, sf: 3 };
 export function cleanEvents(list, nowS) {
   if (!Array.isArray(list)) return [];
   const out = [];
