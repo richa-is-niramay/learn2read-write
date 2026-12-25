@@ -2,6 +2,14 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-25 — Read-and-reveal cards, reading wall, learning days that never reset
+- **Why:** learners were not coming back. Learning to read pays off in months while short videos pay off in seconds, so reading itself needs a reward within a minute of opening. Chosen by the owner from a ranked list.
+- **Decision:** cards show 2 to 6 words from taught letters, then a picture after a swipe or tap. About 4 of every 10 help people avoid being cheated (bills, prices, OTP, PIN). The map shows words readable and total learning days instead of stars and a streak; stars and the streak are still stored and shown to the teacher.
+- **Sets stop after 10:** the first learner drives, so nothing plays on without end.
+- **Rejected:** public rankings, guilt or lost streaks, prizes, reminders (need internet and permission; later if at all).
+- **The wall is worked out from lesson progress**, not stored, so it cannot be lost.
+- **Open:** native-speaker review of card wording; pause while the vehicle moves is still not built.
+
 ## 2026-12-23 — Nameless totals for lesson planning, hidden until 5 phones
 - **Why:** the owner needs to know which lessons are finished and where learners have trouble, including from learners who did not agree to sharing, without asking learners anything new.
 - **Decision:** phones send counts with no id, name or time; the server keeps only totals; the dashboard shows them once 5 phones have reported; no backfill; nothing new on learner screens; `privacy.html` describes it. Sent from every phone, including where the learner said "no" (owner chose this knowing the earlier spoken "no" reply said learning stays on the phone); that reply now says name and learning stay on the phone.

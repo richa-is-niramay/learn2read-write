@@ -2,7 +2,10 @@
 import './register.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 const L = await import('../api/_lib.js');
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('merge keeps the furthest progress of each side', () => {
   const a = L.cleanProg({ stars: 5, at: [3, 0], max: [9, 0], fin: [false, false], day: { last: 20261214, streak: 2, total: 3 } });
@@ -39,4 +42,42 @@ test('nameless totals: only known small items, one phone per call, no ids', asyn
   assert.ok(await L.updateStats(items)); assert.ok(await L.updateStats([['f', 3]]));
   const s = await L.readStats();
   assert.equal(s.phones, 1); assert.equal(s.fin[3], 2);
+});
+test('cards read: kept, merged to the higher count, and never dropped by an older app', () => {
+  const old = L.cleanProg({ stars: 9, at: [0], max: [5], fin: [true], day: { last: 20261217, streak: 1, total: 4 } }); // saved before cards existed
+  assert.deepEqual(old.rd, []);
+  const a = L.cleanProg({ rd: [1, 0, 3] }), b = L.cleanProg({ rd: [0, 2, 1, 5] });
+  assert.deepEqual(L.mergeProg(a, b).rd, [1, 2, 3, 5]);
+  const m = L.mergeProg(b, old); // a phone still on the old version uploads
+  assert.deepEqual(m.rd, [0, 2, 1, 5]); assert.equal(m.stars, 9); assert.equal(m.day.total, 4); assert.deepEqual(m.fin, [true]);
+  assert.deepEqual(L.cleanProg({ rd: [-1, 'x', 2.5, 7] }).rd, [0, 0, 0, 7]);
+  assert.equal(L.cleanProg({ rd: Array(9999).fill(1) }).rd.length, 500);
+});
+test('card events and nameless card sets are accepted', () => {
+  const now = 1797300000;
+  assert.deepEqual(L.cleanEvents([[now, 'cr', 3, 1, 4000], [now, 'cf', 10], [now, 'cr', 3]], now), [[now, 'cr', 3, 1, 4000], [now, 'cf', 10]]);
+  const t = L.emptyStats(); delete t.cards; // totals from before cards
+  assert.equal(L.addStats(t, L.cleanStats([['c'], ['c', 'name']])).cards, 2);
+});
+test('every card uses only letters taught by its lesson, known pictures, and matching roman words', () => {
+  const box = { self: {} }; vm.runInNewContext(read('js/cards.js'), box);
+  const app = read('js/app.js'), pics = new Set([...app.matchAll(/^([a-z]+):`<svg/gm)].map(m => m[1]));
+  const taught = { 1: 'कघबमस', 2: 'ाचतलरय', 3: 'नपदख', 4: 'जहगवआ', 5: 'टडिी', 6: 'ुूशफ', 7: 'भछेैं', 8: 'थधोौ' };
+  const whole = { केला: 1, मछली: 1, OTP: 5, PIN: 7 }; // met as whole words
+  assert.ok(box.self.AKSHAR_CARDS.length <= 500);
+  for (const [n, text, ro, pic, hi, hiRo] of box.self.AKSHAR_CARDS) {
+    let ok = ''; for (let i = 1; i <= n; i++) ok += taught[i] || '';
+    for (const w of text.replace(/,/g, '').split(' ')) {
+      if (whole[w] <= n) continue;
+      const left = n >= 8 ? w.normalize('NFD').replaceAll('ड\u093c', '') : w;
+      for (const ch of left) assert.ok(ok.includes(ch), `card "${text}": ${ch} is not taught by lesson ${n}`);
+    }
+    assert.equal(text.split(' ').length, ro.split(' ').length, text);
+    assert.ok(hi && hiRo && /^[\x20-\x7e]+$/.test(ro + hiRo), text);
+    for (const [k] of pic) assert.ok(pics.has(k), `${text}: picture ${k}`);
+  }
+});
+test('app version, service worker version and offline file list agree', () => {
+  const v = /VERSION = '([^']+)'/.exec(read('sw.js'))[1];
+  assert.ok(read('js/app.js').includes(`APP_V='${v}'`)); assert.ok(read('sw.js').includes("'js/cards.js'"));
 });

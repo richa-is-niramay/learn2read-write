@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-25 (service worker `akshar-v17`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-25 (service worker `akshar-v18`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -32,6 +32,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 | --- | --- |
 | `index.html` | App shell. Strict CSP meta tag; no inline script or style. |
 | `js/app.js` | The whole app (about 1,000 lines): inline SVG pictures, lesson content and step helpers, voice, journey map, skip-ahead check, progress, learner profiles, consent, quiet sync, event tracking, install prompt, update logic. |
+| `js/cards.js` | Read-and-reveal cards (data only, loaded before `app.js`). Records point to cards by position: only add at the end. |
 | `js/qr.js` | Small QR encoder written for this app, used by the dashboard for restore links. |
 | `css/app.css`, `css/doc.css` | App styles; `doc.css` styles the privacy page. |
 | `privacy.html` | Privacy notice in Hindi and English. |
@@ -48,6 +49,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 
 - **Screens:** consent → name → journey map → lesson steps → lesson end. A "who is learning" screen switches learners on a shared phone.
 - **Lessons are data.** Each lesson in the `LESSONS` array has `steps`, a map icon and picture, a spoken "done" line, and a `practice()` generator for extra rounds and the skip-ahead check. Steps are plain objects with a type `t`: `intro`, `choose`, `matra`, `build`, `type`, `end` (plus `checkstart`/`checkend` for the skip-ahead check). Helpers build them; see [lesson-authoring.md](lesson-authoring.md).
+- **Cards and wall:** two side screens opened from the map (`screen` = `cards` or `wall`, `state.step` = -1). A set holds up to 10 least-read cards from finished lessons, about 4 of them useful ones; the button appears once 5 cards are open. The wall lists words from lesson progress (`readable()`), so nothing extra is stored.
 - **Voice:** the phone's own `speechSynthesis` with a Hindi voice, falling back to romanised Hindi on an English voice. Every spoken line is a pair `[hindi, romanised]`. Taught letters and syllables are spoken alone at rate 0.5 (letters are sent as कअ / "kah" so voices do not clip them), with an 800 ms pause after a letter and 300 ms between lines; ordinary talk runs at 0.82. Sets `HI_SYL`, `ROMAN_LETTERS` and `NOT_SYL` decide what counts as a letter.
 - **Errorless learning:** a wrong choice fades and the hint replays. After 9 seconds idle the prompt replays.
 - **Journey map:** lessons unlock in order; 3 "coming soon" stops show the road ahead. Tapping the next locked stop starts a 6-question skip-ahead check (at most 1 wrong first try passes).
@@ -62,7 +64,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 | `akshar-q:<pid>` | Unsent learning events (capped). |
 | `akshar-s` | Nameless totals not yet sent, and whether this phone was counted once (no id). |
 
-Progress (`v:2`): `stars`, `at` (resume step per lesson), `max` (furthest step), `fin` (finished flags), `day` (`last`, `streak`, `total`). The app also calls `navigator.storage.persist()` once a learner makes progress (not on Firefox).
+Progress (`v:2`): `stars`, `at` (resume step per lesson), `max` (furthest step), `fin` (finished flags), `day` (`last`, `streak`, `total`), `rd` (times each card was read; merged by keeping the higher count). The app also calls `navigator.storage.persist()` once a learner makes progress (not on Firefox).
 
 ## Offline and updates
 
@@ -80,7 +82,7 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 | `POST /api/sync` | Phone, in the background, only with consent | Creates the learner on first call (stores a hash of the phone's 256-bit secret), then merges progress (furthest wins), name (newest wins) and learning events. Returns the merged progress. Answers `410` if the learner was deleted. |
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
 | `POST /api/forget` | Phone, when the learner says "no" after "yes" | Deletes the server copy and leaves a "gone" marker so an old phone cannot re-create it. |
-| `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
+| `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `c` card set finished, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
 | `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, delete, make restore link, `op=stats` totals (hidden until 5 phones). Also deletes learners not seen for 2 years. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):
@@ -90,9 +92,9 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 - `<env>/gone/<id>` — deletion marker.
 - `<env>` is `prod` on the live site and `preview` everywhere else.
 
-**Sync timing:** on open, after each lesson, when the app is hidden, and at most every 5 minutes while learning. Offline, events wait in the queue.
+**Sync timing:** on open, after each lesson, when the app is hidden, and at most every 5 minutes while learning. Offline, up to 2,000 events wait in the queue and are sent in batches, one after another, once there is internet.
 
-**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. The server keeps 180 days and at most 4,000 per learner.
+**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `cr` card read (card, words tapped for help, ms), `cf` card set finished, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. The server keeps 180 days and at most 4,000 per learner.
 
 ## Security
 

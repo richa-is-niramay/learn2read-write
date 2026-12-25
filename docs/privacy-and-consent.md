@@ -22,7 +22,7 @@ This file records what personal data the app processes, why, and how consent wor
 
 | Data | Purpose | Kept |
 | --- | --- | --- |
-| Counts: lesson finished (lesson number), lesson left part-way (lesson, screen), skip-ahead check (lesson, passed or not), app error (message ≤100 chars with links removed, lesson), and one "phone" count per phone | Plan new lessons and fix problems | Running totals only, in `<env>/stats/totals.json` |
+| Counts: lesson finished (lesson number), lesson left part-way (lesson, screen), skip-ahead check (lesson, passed or not), set of reading cards finished (since `akshar-v18`), app error (message ≤100 chars with links removed, lesson), and one "phone" count per phone | Plan new lessons and fix problems | Running totals only, in `<env>/stats/totals.json` |
 
 - No id, name, time, app version or device detail is sent, and the server keeps nothing per request, so a total cannot be traced to one phone. The phone keeps an unsent list and an "already counted" flag in `localStorage` key `akshar-s`.
 - The dashboard shows the totals only once at least 5 phones have reported (`STATS_MIN_PHONES`), because with one or two learners the totals would in practice describe a known person and so could be personal data.
@@ -35,13 +35,13 @@ This file records what personal data the app processes, why, and how consent wor
 | Data | Purpose | Kept |
 | --- | --- | --- |
 | Name or nickname they type (optional), colour | Greet them, tell learners apart on the dashboard | While used; deleted after 2 years without use |
-| Progress: stars, lessons finished, position, learning days | Never lose progress; restore on a new phone | Same |
-| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | 6 months (180 days) at most, 4,000 events at most |
+| Progress: stars, lessons finished, position, learning days, times each reading card was read (since `akshar-v18`) | Never lose progress; restore on a new phone | Same |
+| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, reading card read (card, words tapped for help, time), app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | 6 months (180 days) at most, 4,000 events at most |
 | Random learner id, hash of the phone's secret key | Make sure only that phone (or a restore link) can change the record | While used |
 
 **Never collected:** phone number, location, contacts, photos, voice or recordings, advertising ids, cookies, third-party analytics. The hosting provider may keep IP addresses in short-lived technical logs; the app does not link them to learning data.
 
-**If the learner taps "no":** nothing is sent. Progress stays on the phone only and the app works fully.
+**If the learner taps "no":** nothing is sent except the nameless totals above. Progress stays on the phone only and the app works fully.
 
 ## How consent works
 
@@ -76,4 +76,5 @@ Planned features and their privacy notes:
 | --- | --- |
 | 2026-12-15 | Consent screen, sync, learner names and dashboard built (PR #7, live 2026-12-16). |
 | 2026-12-17 | Second ask for learners who said no (PR #9). |
+| 2026-12-25 | Reading-card progress added to progress and learning events (consented learners), and card sets to the nameless totals (every phone), at the owner's request that progress keeps being reported for all users. Same purpose, recipient and retention, so consent is not asked again; `privacy.html` updated. |
 | 2026-12-17 | Grievance contact privacy@niramay.me added (PR #10). |

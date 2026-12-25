@@ -378,7 +378,9 @@ const PRAISE=[['शाबाश!','Shaabaash!'],['घणा बढ़िया!'
 
 // ---- progress: saved on this phone (localStorage 'akshar1' for the first learner, 'akshar1:<id>' for others) ----
 // at: step to resume in each lesson, max: furthest step reached (the forward arrow may go up to it),
-// fin: lessons finished, day: learning streak, bk: 1 once a backup has been shown.
+// fin: lessons finished, day: learning days (total never goes down), bk: 1 once a backup has been shown,
+// rd: how many times each read-and-reveal card was read, by its place in js/cards.js.
+const CARDS=self.AKSHAR_CARDS||[];
 const NL=LESSONS.length;
 const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}; // local date as 20261213
 const dayNo=n=>Math.round(Date.UTC(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100)/864e5);
@@ -388,7 +390,7 @@ let state={lesson:0,step:-1,stars:0},STEPS=L1,inPractice=false,pmax=0;
 // the next; otherwise they go back to it, no scolding. So nobody skips letters they do not know yet.
 let check=null; // {from,to,miss:Set of steps answered wrong first}
 const CHECK_MAX_MISS=1;
-const fresh=()=>({at:Array(NL).fill(0),max:Array(NL).fill(0),fin:Array(NL).fill(false),day:{last:0,streak:0,total:0},bk:0});
+const fresh=()=>({at:Array(NL).fill(0),max:Array(NL).fill(0),fin:Array(NL).fill(false),day:{last:0,streak:0,total:0},bk:0,rd:Array(CARDS.length).fill(0)});
 let mem=fresh();
 const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 // Reads saved or restored progress defensively: anything odd is ignored, never trusted.
@@ -405,6 +407,7 @@ const clean=(s)=>{
  const d=s.day;
  if(d&&int(d.last,20200101,29991231)&&int(d.streak,0,1e5)&&int(d.total,0,1e5))m.day={last:d.last,streak:d.streak,total:d.total};
  if(s.bk===1)m.bk=1;
+ if(Array.isArray(s.rd))m.rd=m.rd.map((_,n)=>int(s.rd[n],0,1000)?s.rd[n]:0);
  return {m,stars};
 };
 // ---- learners on this phone ----
@@ -434,7 +437,7 @@ const saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify({v:1,cur:prof.c
 saveProf();
 const loadProgress=()=>{mem=fresh();state.stars=0;try{const c=clean(JSON.parse(localStorage.getItem(P().key)||'null'));mem=c.m;state.stars=c.stars}catch(e){}};
 loadProgress();
-const progObj=()=>({v:2,stars:state.stars,at:mem.at,max:mem.max,fin:mem.fin,day:mem.day,bk:mem.bk});
+const progObj=()=>({v:2,stars:state.stars,at:mem.at,max:mem.max,fin:mem.fin,day:mem.day,bk:mem.bk,rd:mem.rd});
 let dirty=false;
 const store=()=>{try{localStorage.setItem(P().key,JSON.stringify(progObj()))}catch(e){}dirty=true};
 // Keeps the furthest progress of each lesson from both sides (used for restore links and sync), so nothing is ever lost.
@@ -444,6 +447,7 @@ const mergeIn=o=>{let changed=false;
   if(o.m.fin[n]&&!mem.fin[n]){mem.fin[n]=true;changed=true}
   if(mem.fin[n])mem.max[n]=LESSONS[n].steps.length-1;
  });
+ mem.rd.forEach((v,n)=>{if(o.m.rd[n]>v){mem.rd[n]=o.m.rd[n];changed=true}});
  if(o.stars>state.stars){state.stars=o.stars;changed=true}
  const a=mem.day,b=o.m.day,d={last:Math.max(a.last,b.last),streak:a.last===b.last?Math.max(a.streak,b.streak):(a.last>b.last?a:b).streak,total:Math.max(a.total,b.total)};
  if(d.last!==a.last||d.streak!==a.streak||d.total!==a.total){mem.day=d;changed=true}
@@ -454,10 +458,11 @@ const save=()=>{
   mem.at[n]=end?0:state.step;if(end)mem.fin[n]=true}
  store();
 };
-// A learning day counts once something is learned that day. Missing days just starts the count again, no scolding.
+// A learning day counts once something is learned that day. The learner sees the total, which a missed day never
+// resets; the run of days in a row is still kept for the teacher's dashboard.
 const markToday=()=>{const t=today(),d=mem.day;if(d.last===t)return;
  d.streak=d.last&&dayNo(t)-dayNo(d.last)===1?d.streak+1:1;d.total++;d.last=t;keepSafe()};
-const streakNow=()=>{const d=mem.day;return d.last&&dayNo(today())-dayNo(d.last)<=1?d.streak:0};
+const daysAway=()=>mem.day.last?dayNo(today())-dayNo(mem.day.last):0;
 const isOpen=n=>n===0||mem.fin[n-1]||mem.max[n]>0;
 const learned=kind=>LESSONS.reduce((a,l,n)=>a+l.steps.filter((st,i)=>st.learn===kind&&(mem.fin[n]||i<mem.max[n])).length,0);
 // Ask the browser to keep this site's data even when the phone runs low on space.
@@ -518,13 +523,13 @@ const LETTER_PAUSE_MS=800; // after a letter, e.g. "ka" ... "se kela"
 const LINE_PAUSE_MS=300;   // between ordinary sentences
 let sayRun=0;
 const say=(parts)=>{
- // parts: array of [hindi, roman]
+ // parts: array of [hindi, roman]; a third value 1 means ordinary talk, with no slow letters (sentences on cards)
  if(!('speechSynthesis' in window))return;
  const run=++sayRun; // a newer say() stops this one, including its pending pauses
  speechSynthesis.cancel();
  speakBtn.classList.add('say');
  const queue=[];
- parts.forEach(([hi,ro])=>queue.push(...chunks(hiVoice?hi:ro,!!hiVoice)));
+ parts.forEach(([hi,ro,plain])=>queue.push(...(plain?[[hiVoice?hi:ro,TALK_RATE]]:chunks(hiVoice?hi:ro,!!hiVoice))));
  const finish=()=>{if(run===sayRun)speakBtn.classList.remove('say')};
  const step=n=>{
   if(run!==sayRun)return;
@@ -576,22 +581,23 @@ let lead=null;const sayStep=p=>{const l=lead;lead=null;say(l?[...l,...p]:p)};
 const TICK=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1f9d55" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const SAND=`<svg viewBox="0 0 48 48" class="lock" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h24M12 43h24M15 5c0 10 18 12 18 19S15 33 15 43M33 5c0 10-18 12-18 19s18 9 18 19"/><path d="M19 38c2-3 8-3 10 0z" fill="currentColor"/></svg>`;
 const LOCK=`<svg viewBox="0 0 48 48" class="lock"><path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="21" width="30" height="22" rx="6" fill="currentColor"/><circle cx="24" cy="31" r="3.5" fill="var(--card)"/></svg>`;
-const FLAME=`<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ff7a1a" stroke="#1d1a4d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 13c1.5 1.5 2.5 2.5 2.5 4a2.5 2.5 0 0 1-5 0c0-1.5 1-2.5 2.5-4z" fill="#ffd23f"/></svg>`;
 const SOON=3; // locked stops shown after the real lessons, so the learner sees the road ahead
 const suggested=()=>{for(let n=0;n<NL;n++)if(isOpen(n)&&!mem.fin[n])return n;return -1};
 const countsSay=()=>{
- const a=learned('letter'),w=learned('word'),st=streakNow(),out=[];
+ const a=learned('letter'),w=learned('word'),days=mem.day.total,out=[];
  if(a||w)out.push([`थमनै ${a?a+' अक्षर':''}${a&&w?' अर ':''}${w?w+' शब्द':''} सीख लिए सैं।`,`Thamnai ${a?a+' akshar':''}${a&&w?' ar ':''}${w?w+' shabd':''} seekh liye sain.`]);
- if(st>=2)out.push([`आज लगातार ${st} दिन हो गए। घणा बढ़िया!`,`Aaj lagaataar ${st} din ho gaye. Ghana badhiya!`]);
- else if(mem.day.total>=2)out.push([`थम ${mem.day.total} दिन तै सीख रहे सो।`,`Tham ${mem.day.total} din tai seekh rahe so.`]);
+ if(days>=2)out.push([`थम ${days} दिन सीख लिए।`,`Tham ${days} din seekh liye.`]);
  return out;
 };
 const HOMESAY=()=>{
- const sg=suggested(),out=[...nameSay(),...countsSay()];
- if(sg<0)out.push(['सारे पाठ पूरे हो गए! पुराणे पाठ फेर खेलो, नये पाठ जल्दी आवैंगे।','Saare paath poore ho gaye! Puraane paath pher khelo, naye paath jaldi aavainge.']);
+ const sg=suggested(),away=daysAway(),out=[...nameSay()];
+ if(away>=2)out.push(['घणे दिन पाछै मिले, जी राजी हो गया! थारा सीख्या होया सब सँभाल कै राख्या सै।','Ghane din paachhai mile, ji raaji ho gaya! Thaara seekhya hoya sab sambhaal kai raakhya sai.',1]);
+ out.push(...countsSay());
+ if(sg<0)out.push(['सारे पाठ पूरे हो गए! नये पाठ जल्दी आवैंगे।','Saare paath poore ho gaye! Naye paath jaldi aavainge.']);
  else if(mem.at[sg])out.push(['जित छोड्या था, उड़ै तै आगे चालो। चमकते बटन पै हाथ लगाओ।','Jit chhodya tha, udai tai aage chaalo. Chamakte button pai haath lagaao.']);
  else if(sg>0)out.push(['नया पाठ तैयार सै, चमकते बटन पै हाथ लगाओ।','Naya paath taiyaar sai, chamakte button pai haath lagaao.']);
  else out.push(['शुरू करण खातर चमकते बटन पै हाथ लगाओ।','Shuru karan khaatar chamakte button pai haath lagaao.']);
+ if(openCards().length>=DECK_MIN)out.push(['हँसण का मन हो, तो ऊपर पत्तां पै हाथ लगाओ।','Hansan ka man ho, to oopar pattaan pai haath lagaao.']);
  return out;
 };
 const startCheck=to=>{
@@ -608,7 +614,7 @@ const openLesson=n=>{check=null;
  go(mem.at[n]);
 };
 const renderMap=()=>{
- const sg=suggested(),st=streakNow();
+ const sg=suggested(),days=mem.day.total,words=readable().length,cards=openCards().length>=DECK_MIN;
  current={prompt:HOMESAY()};
  const stops=LESSONS.map((l,n)=>{
   const last=l.steps.length-1,fin=mem.fin[n],open=isOpen(n),now=n===sg;
@@ -618,9 +624,11 @@ const renderMap=()=>{
  }).concat(Array.from({length:SOON},(_,k)=>`<li class="stop locked soon ${(NL+k)%2?'r':'l'}"><button class="node" data-soon="1" aria-label="नया पाठ जल्दी आवैगा">${SAND}</button></li>`));
  const link=(i)=>`<li class="link ${i%2?'rl':'lr'}" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M30 0C30 22 70 18 70 40"/></svg></li>`;
  const me=P();
- stage.innerHTML=`<div class="map"><div class="hello"><button class="me" id="me" aria-label="${esc(me.name||'')} — कौन सीख रहा सै">${avatar(me)}</button><h1>${me.name?esc(me.name)+', ':''}आज क्या सीखा?</h1></div><button class="stats" id="stats" aria-label="मेरी पढ़ाई">${FACE(true)}<span class="chip">${STARON}<b>${state.stars}</b></span>${st?`<span class="chip">${FLAME}<b>${st}</b></span>`:''}</button><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
+ stage.innerHTML=`<div class="map"><div class="hello"><button class="me" id="me" aria-label="${esc(me.name||'')} — कौन सीख रहा सै">${avatar(me)}</button><h1>${me.name?esc(me.name)+', ':''}आज क्या सीखा?</h1></div><div class="quick">${cards?`<button class="qk cardsb" id="cards" aria-label="पढ़ो और देखो">${CARDPIC}</button>`:''}${words?`<button class="qk" id="wall" aria-label="${words} शब्द पढ़ सकते हैं">${BOARDPIC}<b>${words}</b></button>`:''}<button class="qk" id="stats" aria-label="${days} दिन सीखा">${CALPIC}<b>${days}</b></button></div><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
  paint();$('me').onclick=()=>toScreen('who');
  stage.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'); // set from script: the CSP forbids inline style attributes
+ if(cards)$('cards').onclick=startCards;
+ if(words)$('wall').onclick=()=>openSide('wall');
  $('stats').onclick=()=>say(countsSay().length?countsSay():[['एक एक अक्षर सीखते चालो। हर दिन थोड़ा।','Ek ek akshar seekhte chaalo. Har din thoda.']]);
  stage.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
   const n=b.dataset.soon?-1:+b.dataset.n;
@@ -709,11 +717,98 @@ const renderName=()=>{
  nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finish(true)}});
  say(current.prompt);
 };
+
+// ---- read-and-reveal cards and the "I can read this" wall ----
+// Cards borrow the swipe of short videos, but the picture comes only after reading. A set is 10 cards and then
+// stops by itself: learners may be waiting in a vehicle, so nothing here plays on without end.
+const SIDE=new Set(['cards','wall']);
+const DECK=10,DECK_MIN=5;
+const CARDPIC=`<svg viewBox="0 0 64 48" aria-hidden="true"><g stroke="#1d1a4d" stroke-width="3" stroke-linejoin="round"><rect x="8" y="8" width="26" height="34" rx="5" fill="#ffd23f" transform="rotate(-12 21 25)"/><rect x="28" y="6" width="28" height="36" rx="5" fill="#fffaf0" transform="rotate(8 42 24)"/></g><g transform="rotate(8 42 24)" fill="none" stroke="#1d1a4d" stroke-width="3" stroke-linecap="round"><path d="M35 19v2M49 19v2"/><path d="M34 27q8 10 16 0z" fill="#e5306f" stroke-linejoin="round"/></g></svg>`;
+const BOARDPIC=`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 30v15" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/><rect x="4" y="6" width="40" height="25" rx="4" fill="#1257b8" stroke="#1d1a4d" stroke-width="3"/><path d="M13 18l7 7L35 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CALPIC=PIC.calendar;
+const scene=pics=>`<svg viewBox="0 0 120 120" aria-hidden="true">${pics.map(([k,x,y,z])=>PIC[k].replace('<svg ',`<svg x="${x}" y="${y}" width="${z}" height="${z}" `)).join('')}</svg>`;
+const openCards=()=>CARDS.map((_,n)=>n).filter(n=>mem.fin[CARDS[n][0]-1]);
+// Least-read cards first, about 4 useful ones in each set, then mixed.
+const pickDeck=()=>{
+ const all=shuffle(openCards()).sort((a,b)=>mem.rd[a]-mem.rd[b]),use=all.filter(n=>CARDS[n][6]).slice(0,4);
+ return shuffle([...use,...all.filter(n=>!use.includes(n)).sort((a,b)=>mem.rd[a]-mem.rd[b]||(CARDS[a][6]||0)-(CARDS[b][6]||0)).slice(0,DECK-use.length)]);
+};
+let deck=null; // {ids, i: card now, shown: picture is out, help: words tapped, t: when it appeared}
+const openSide=s=>{
+ if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){} // phone's back button returns to the map
+ toScreen(s);area.scrollTop=0;
+};
+const startCards=()=>{deck={ids:pickDeck(),i:0,shown:false,help:0,t:Date.now(),first:true};openSide('cards')};
+const deckDots=()=>{dots.innerHTML=deck.ids.map((_,n)=>`<i class="${n===deck.i?'now':n<deck.i?'on':''}"></i>`).join('')};
+const cardIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(screen==='cards'&&state.step<0&&deck&&!deck.shown)say([['अटको तो शब्द पै हाथ लगाओ, मैं बोल दूँगा।','Atko to shabd pai haath lagaao, main bol doonga.']])},9000)};
+const renderCards=()=>{
+ clearTimeout(idle);
+ if(!deck||!deck.ids.length){screen='map';render();return}
+ deckDots();
+ if(deck.i>=deck.ids.length){renderDeckEnd();return}
+ const c=CARDS[deck.ids[deck.i]],hi=c[1].split(' '),ro=c[2].split(' ');
+ current={prompt:[['पढ़ो, यो के लिख्या सै? फेर ऊपर सरकाओ अर फोटू देखो।','Padho, yo ke likhya sai? Pher oopar sarkaao ar photu dekho.']]};
+ stage.innerHTML=`<div class="rcard" id="rcard"><div class="rtext${hi.length>3?' long':''}">${hi.map((w,n)=>`<button class="rw" data-n="${n}">${w}</button>`).join(' ')}</div><button class="rpic" id="rpic" aria-label="फोटू देखो"><svg class="cover" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V10M11 22l13-13 13 13"/></svg></button></div>`;
+ stage.querySelectorAll('.rw').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!deck.shown){deck.help++;cardIdle()}say([[hi[n],ro[n],1]])});
+ $('rpic').onclick=()=>{if(!deck.shown)turnCard()};
+ deck.shown=false;deck.help=0;deck.t=Date.now();
+ next.classList.add('show');
+ if(deck.first){deck.first=false;say(current.prompt)}
+ cardIdle();
+};
+// First turn: show the picture and count the card as read. Second turn: next card.
+const turnCard=()=>{
+ if(!deck||deck.i>=deck.ids.length)return;
+ if(deck.shown){try{speechSynthesis.cancel()}catch(e){}deck.i++;render();return}
+ const id=deck.ids[deck.i],c=CARDS[id];
+ deck.shown=true;clearTimeout(idle);
+ mem.rd[id]=Math.min(1000,mem.rd[id]+1);markToday();store();
+ track('cr',id,deck.help,Date.now()-deck.t);
+ const pic=$('rpic');pic.classList.add('out');pic.innerHTML=scene(c[3]);pic.setAttribute('aria-label','फोटू');
+ yay();current={prompt:[[c[1],c[2],1],[c[4],c[5],1]]};say(current.prompt);
+};
+const renderDeckEnd=()=>{
+ const n=deck.ids.length,sg=suggested();
+ track('cf',n);stat('c');sync(true);sendStats();
+ current={prompt:[[`शाबाश! थमनै ${n} पत्ते पढ़ लिए।`,`Shaabaash! Thamnai ${n} patte padh liye.`],sg>=0?['इब नया पाठ सीखो, फेर नये पत्ते खुलैंगे।','Ib naya paath seekho, pher naye patte khulainge.']:['इब थोड़ा आराम करो। फेर मिलांगे!','Ib thoda aaraam karo. Pher milaange!']]};
+ stage.innerHTML=`<div class="start">${FACE(true)}<div class="pair">${sg>=0?`<button id="goL" class="node now" aria-label="पाठ ${sg+1}"><span class="letter">${LESSONS[sg].icon}</span>${PIC[LESSONS[sg].pic]}</button>`:''}<button id="more" class="icon" aria-label="और पत्ते">${CARDPIC}</button></div></div>`;
+ if(sg>=0)$('goL').onclick=()=>{screen='map';openLesson(sg)};
+ $('more').onclick=startCards;
+ confetti(70);yay();say(current.prompt);
+};
+// Swipe up (or left) turns the card, like short videos. Buttons do the same for anyone who does not swipe.
+let sx=0,sy=0,swiping=false,swipedAt=0;
+const area=stage.parentElement;
+area.addEventListener('pointerdown',e=>{swiping=state.step<0&&screen==='cards'&&e.isPrimary;sx=e.clientX;sy=e.clientY});
+window.addEventListener('pointerup',e=>{if(!swiping)return;swiping=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+ if((dy<-45&&-dy>Math.abs(dx))||(dx<-45&&-dx>Math.abs(dy))){swipedAt=Date.now();turnCard()}});
+window.addEventListener('pointercancel',()=>{swiping=false});
+area.addEventListener('click',e=>{if(Date.now()-swipedAt<350&&screen==='cards'){e.stopPropagation();e.preventDefault()}},true); // a swipe that ends on a button is not a tap
+
+// Everything the learner can read now, worked out from the lessons done, so it can never be lost or fall behind.
+const readable=()=>{
+ const out=[],seen=new Set();
+ const add=(w,r,p,en)=>{if(!seen.has(w)){seen.add(w);out.push({w,r,p,en})}};
+ LESSONS.forEach((l,n)=>{
+  if(n===0&&mem.fin[0])add('बस','bus','bus');
+  l.steps.forEach((st,i)=>{if(!mem.fin[n]&&i>=mem.max[n])return;
+   if(st.learn==='word')add(st.x.w,st.x.wt,st.x.p);else if(st.learn==='en')add(st.text,st.tapA[0][1],st.pic,st.tapA[0][0])})});
+ return out;
+};
+const renderWall=()=>{
+ clearTimeout(idle);
+ const ws=readable().reverse(),blanks=suggested()<0?0:4;
+ current={prompt:[[`ये ${ws.length} शब्द थम पढ़ सको सो।`,`Ye ${ws.length} shabd tham padh sako so.`],['जद गाड़ी खड़ी हो, आसपास के बोर्डां पै इननै ढूँढो।','Jad gaadi khadi ho, aaspaas ke bordaan pai innai dhoondho.',1]]};
+ stage.innerHTML=`<div class="wall">${ws.map((x,n)=>`<button class="tile" data-n="${n}"><span${x.en?' class="en"':''}>${x.w}</span>${PIC[x.p]}</button>`).join('')}${'<div class="tile blank" aria-hidden="true"></div>'.repeat(blanks)}</div>`;
+ stage.querySelectorAll('.tile[data-n]').forEach(b=>b.onclick=()=>{const x=ws[+b.dataset.n];say([[x.en||x.w,x.r,1]])});
+ say(current.prompt);
+};
 const render=()=>{
  view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0&&screen==='map');
- document.body.classList.toggle('home',state.step<0);
+ document.body.classList.toggle('home',state.step<0&&!SIDE.has(screen));
  back.classList.toggle('show',state.step>0&&!check);
- if(state.step<0){document.body.dataset.screen=screen;if(screen==='who')renderWho();else if(screen==='consent')renderConsent();else if(screen==='name')renderName();else{renderMap();armIdle()}return}
+ document.body.dataset.screen=state.step<0?screen:'lesson';
+ if(state.step<0){if(screen==='who')renderWho();else if(screen==='consent')renderConsent();else if(screen==='name')renderName();else if(screen==='cards')renderCards();else if(screen==='wall')renderWall();else{renderMap();armIdle()}return}
  const S=STEPS[state.step];
  if(S.t==='intro'){
   current={prompt:S.prompt};
@@ -815,13 +910,13 @@ const pick=(b)=>{
 };
 
 const go=(n)=>{state.step=n;shownAt=Date.now();if(inPractice)pmax=Math.max(pmax,n);if(n>0&&!inPractice)markToday();save();render();stage.querySelector('button')?.focus({preventScroll:true})};
-next.onclick=()=>{if(state.step<STEPS.length-1)go(state.step+1)};
+next.onclick=()=>{if(state.step<0&&screen==='cards'){turnCard();return}if(state.step<STEPS.length-1)go(state.step+1)};
 back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
 speakBtn.onclick=()=>{if(state.step>=0)track('h',state.lesson,state.step);if(current?.prompt){say(current.prompt);armIdle()}};
 const goHome=()=>{if(state.step>=0&&state.step<STEPS.length-1)track('q',state.lesson,state.step,Date.now()-shownAt);screen='map';inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
 // Home button and the phone's own back button both lead to the journey map (progress is already saved)
 $('home').onclick=()=>{if(history.state?.akshar)history.back();else goHome()};
-window.addEventListener('popstate',()=>{if(closeHelp())return;if(state.step>=0)goHome();else if(screen!=='map'&&screen!=='consent'){screen='map';render()}});
+window.addEventListener('popstate',()=>{if(closeHelp())return;if(state.step>=0||SIDE.has(screen))goHome();else if(screen!=='map'&&screen!=='consent'){screen='map';render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();
  if(e.key==='ArrowRight'&&next.classList.contains('show'))next.click();
  if(e.key==='ArrowLeft'&&back.classList.contains('show'))back.click()});
@@ -874,8 +969,8 @@ const restoreFromLink=()=>{
 // ls lesson opened (lesson, step), cs skip-check started (lesson), a answer (lesson, step, right 1/0, ms on the screen, mode 0 lesson/1 practice/2 check),
 // le lesson finished, pe practice round finished, ce check finished (lesson, passed, wrong), q left a lesson early (lesson, step, ms),
 // h tapped "hear again" (lesson, step), i stuck 9 s with no tap (lesson, step), bg app put away mid-lesson (lesson, step),
-// sw switched learner, e app error (message only).
-const QMAX=400;
+// cr card read (card, words tapped for help, ms), cf set of cards finished (cards), sw switched learner, e app error (message only).
+const QMAX=2000; // weeks of offline learning; sent in batches once there is internet
 const qKey=p=>'akshar-q:'+p.pid;
 const readQ=p=>{try{const q=JSON.parse(localStorage.getItem(qKey(p))||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
 const track=(k,...a)=>{const p=P();if(p.ok!==1)return;
@@ -885,7 +980,7 @@ const mode=()=>check?2:inPractice?1:0;
 let shownAt=Date.now();
 let errCount=0;
 // ---- nameless totals (api/stats.js): no id, name, time or device details; the server only adds them up ----
-// f lesson finished (lesson), b put away mid-lesson (lesson, screen), k skip-ahead check (lesson, passed), e app error (message, lesson).
+// c set of cards finished, f lesson finished (lesson), b put away mid-lesson (lesson, screen), k skip-ahead check (lesson, passed), e app error (message, lesson).
 // Sent from every phone, also where the learner said "no" to sharing (owner's decision 2026-12-23). A phone is counted
 // once (p), with no id, so the dashboard can hold totals back until enough phones report. Nothing from before this version is sent.
 const SKEY='akshar-s',STATS_FROM_NO=true;
@@ -911,7 +1006,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v17';
+const APP_V='akshar-v18';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
@@ -938,8 +1033,10 @@ async function sync(force,keep){
    dirty=true;return}
   if(p.sf){track('sf',Math.floor((Date.now()-p.sf.t)/864e5),p.sf.n,p.sf.st);p.sf=null;saveProf()}
   const d=await r.json();
-  if(P()!==p)return; // learner switched meanwhile; their next sync will pick it up
+  // These events are safely stored now, so clear them even if another learner was picked meanwhile (or they would be sent twice).
   const left=readQ(p).slice(sent);try{localStorage.setItem(qKey(p),JSON.stringify(left))}catch(e){}
+  if(sent&&left.length>=20)setTimeout(()=>sync(true),1500); // a long offline stretch: send the rest too
+  if(P()!==p)return; // learner switched meanwhile; their next sync will pick up the merged progress
   let changed=mergeIn(clean(d.prog));
   if(typeof d.name==='string'&&Number.isInteger(d.nameAt)&&d.nameAt>p.nameAt){p.name=cleanName(d.name);p.nameAt=d.nameAt;changed=true}
   saveProf();

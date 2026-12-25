@@ -1,6 +1,6 @@
 # Business requirements and goals
 
-_Last updated: 2026-12-17. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Why this app exists
 
@@ -37,6 +37,7 @@ These are the daily needs the curriculum is built around, in order:
 - **No reading needed to use the app.** Every instruction is spoken. Text appears as instruction only after its words are taught.
 - **Respect for adults.** No childish themes; examples come from work, money, family and travel. Mistakes never scold: a wrong choice fades and the prompt plays again.
 - **Short and forgiving.** One lesson is about 15 to 20 minutes and can be dropped at any screen and resumed at the same screen. A missed day costs nothing.
+- **A reward for reading within a minute.** Short cards that reveal a picture after reading, a wall of words the learner can read, and learning days that never reset. No endless feed, rankings or guilt.
 - **Works offline.** After the first visit the app opens and teaches with no internet. Low-cost Android phones and slow networks are the target.
 - **Useful order.** Letters come in the order that unlocks the most daily-life words soonest, not alphabet order. Each word is sounded out, then read whole, then found on a real-looking board.
 - **Shared phones.** Several learners can use one phone, each with their own progress. No passwords.
@@ -69,6 +70,7 @@ These are the daily needs the curriculum is built around, in order:
 ## How we know it works
 
 - The first learner finishes lessons on their own, without help, in their waiting time.
+- Learners come back: days learned per week holds or grows.
 - Dashboard signals improve over time: fewer wrong first tries, fewer "hear again" taps and 9-second stalls on the same screen, fewer early exits.
 - Real-life tasks succeed outside the app: reading a passbook line, a shop board, a bus board, a medicine strip, their own address.
 - Phase milestones in the curriculum: money words by week 4, street boards by week 8, getting around by week 12, a one-page story by week 16.

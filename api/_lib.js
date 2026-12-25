@@ -73,14 +73,16 @@ export const isCode = s => typeof s === 'string' && /^[A-Z2-9]{10}$/.test(s);
 // ---- learner data checks: everything from a phone is checked, never trusted ----
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const MAXL = 64; // lessons
+const MAXC = 500; // read-and-reveal cards (js/cards.js)
 export function cleanProg(s) {
-  const p = { stars: 0, at: [], max: [], fin: [], day: { last: 0, streak: 0, total: 0 } };
+  const p = { stars: 0, at: [], max: [], fin: [], day: { last: 0, streak: 0, total: 0 }, rd: [] };
   if (!s || typeof s !== 'object') return p;
   if (int(s.stars, 0, 1e6)) p.stars = s.stars;
   const arr = (a, ok) => Array.isArray(a) ? a.slice(0, MAXL).map(ok) : [];
   p.at = arr(s.at, v => int(v, 0, 10000) ? v : 0);
   p.max = arr(s.max, v => int(v, 0, 10000) ? v : 0);
   p.fin = arr(s.fin, v => v === true);
+  if (Array.isArray(s.rd)) p.rd = s.rd.slice(0, MAXC).map(v => int(v, 0, 1000) ? v : 0); // times each card was read
   const d = s.day;
   if (d && int(d.last, 20200101, 29991231) && int(d.streak, 0, 1e5) && int(d.total, 0, 1e5)) p.day = { last: d.last, streak: d.streak, total: d.total };
   return p;
@@ -93,6 +95,7 @@ export function mergeProg(a, b) {
     if (bm > am) { out.max[i] = bm; out.at[i] = b.at[i] || 0; } else { out.max[i] = am; out.at[i] = a.at[i] || 0; }
     out.fin[i] = a.fin[i] === true || b.fin[i] === true;
   }
+  for (let i = 0; i < Math.max(a.rd.length, b.rd.length); i++) out.rd[i] = Math.max(a.rd[i] || 0, b.rd[i] || 0);
   out.stars = Math.max(a.stars, b.stars);
   const x = a.day, y = b.day;
   out.day = { last: Math.max(x.last, y.last), streak: x.last === y.last ? Math.max(x.streak, y.streak) : (x.last > y.last ? x : y).streak, total: Math.max(x.total, y.total) };
@@ -104,7 +107,7 @@ export const cleanName = s => typeof s === 'string'
 
 // Learning events, kept small: [unixSeconds, type, ...small numbers] or, for errors, [t, 'e', text].
 // No free text except app error messages (cut to 160 characters).
-const EV_NUM_ARGS = { o: 3, ls: 2, cs: 1, a: 5, le: 1, pe: 1, ce: 3, q: 3, h: 2, i: 2, bg: 2, sw: 0, n: 0, sf: 3 };
+const EV_NUM_ARGS = { o: 3, ls: 2, cs: 1, a: 5, le: 1, pe: 1, ce: 3, q: 3, h: 2, i: 2, bg: 2, sw: 0, n: 0, sf: 3, cr: 3, cf: 1 };
 export function cleanEvents(list, nowS) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -189,7 +192,8 @@ export const publicView = rec => ({ name: rec.name, nameAt: rec.nameAt, pic: rec
 // ---- nameless totals (api/stats.js) ----
 // A phone sends small items with no id, name or time; each call only adds to these totals, so nothing can be
 // traced back to one phone. Items: ['p'] a phone counted once, ['f', lesson] lesson finished,
-// ['b', lesson, screen] app put away mid-lesson, ['k', lesson, passed 0|1] skip-ahead check, ['e', message, lesson] app error.
+// ['b', lesson, screen] app put away mid-lesson, ['k', lesson, passed 0|1] skip-ahead check, ['e', message, lesson] app error,
+// ['c'] a set of read-and-reveal cards finished.
 export const STATS_MIN_PHONES = 5;       // totals stay hidden on the dashboard until this many phones have reported
 const STATS_MAX_ITEMS = 50, STATS_MAX_ERR_KEYS = 100;
 const cleanMsg = m => String(m).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/https?:\/\/\S+/g, '<url>').slice(0, 100);
@@ -200,6 +204,7 @@ export function cleanStats(list) {
     if (!Array.isArray(e)) continue;
     const [k, a, b] = e;
     if (k === 'p' && !phone) { phone = true; out.push(['p']); }
+    else if (k === 'c') out.push(['c']);
     else if (k === 'f' && int(a, 0, MAXL - 1)) out.push(['f', a]);
     else if (k === 'b' && int(a, 0, MAXL - 1) && int(b, 0, 500)) out.push(['b', a, b]);
     else if (k === 'k' && int(a, 0, MAXL - 1) && (b === 0 || b === 1)) out.push(['k', a, b]);
@@ -207,11 +212,12 @@ export function cleanStats(list) {
   }
   return out;
 }
-export const emptyStats = () => ({ v: 1, phones: 0, fin: {}, stop: {}, chk: {}, err: {}, since: Date.now(), updated: 0 });
+export const emptyStats = () => ({ v: 1, phones: 0, fin: {}, stop: {}, chk: {}, err: {}, cards: 0, since: Date.now(), updated: 0 });
 export function addStats(t, items) {
   const inc = (o, key) => { o[key] = (o[key] || 0) + 1; };
   for (const [k, a, b] of items) {
     if (k === 'p') t.phones++;
+    else if (k === 'c') t.cards = (t.cards || 0) + 1; // totals saved before cards existed have no such field
     else if (k === 'f') inc(t.fin, a);
     else if (k === 'b') inc(t.stop, `${a}:${b}`);
     else if (k === 'k') inc(t.chk, `${a}:${b}`);
