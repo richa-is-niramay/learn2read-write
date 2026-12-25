@@ -68,6 +68,7 @@ function summary(l) {
   const quits = ev.filter(e => e[1] === 'q').length, errors = ev.filter(e => e[1] === 'e').length;
   return {
     fin: (p.fin || []).filter(Boolean).length, stars: p.stars || 0,
+    cards: (p.rd || []).filter(Boolean).length, cardReads: (p.rd || []).reduce((a, n) => a + n, 0),
     streak: p.day?.streak || 0, days: p.day?.total || 0,
     min7: Math.round(d7.reduce((a, k) => a + (mins.get(k) || 0), 0) / 60),
     activeDays30: [...mins.keys()].length,
@@ -104,6 +105,8 @@ function describe(e) {
     case 'h': return `Tapped "hear again" · ${where(a, b)}`;
     case 'i': return `No tap for 9 s · ${where(a, b)}`;
     case 'bg': return `Put the app away mid-lesson · ${where(a, b)}`;
+    case 'cr': return `Read card ${a + 1}${b ? ` · ${b} word${b > 1 ? 's' : ''} tapped for help` : ' · no help'} · ${(c / 1000).toFixed(1)} s`;
+    case 'cf': return `Finished a set of ${a} cards`;
     case 'sw': return 'Switched to this learner';
     case 'n': return 'Restored on a new phone';
     case 'sf': return `Phone could not send for ${a < 1 ? 'under a day' : a + ' day' + (a > 1 ? 's' : '')} (${b} tries, last answer ${c || 'no connection'})`;
@@ -135,7 +138,7 @@ async function loadTotals() {
   const lessons = Object.keys(t.fin).map(Number).sort((a, b) => a - b);
   const chk = {}; for (const [k, v] of Object.entries(t.chk)) { const [l, p] = k.split(':'); (chk[l] = chk[l] || [0, 0])[+p] += v; }
   box.innerHTML = `<h2 id="totalsH">All phones (nameless)</h2>
-    <p class="sub">${t.phones} phones since ${fmtTime(Math.floor(t.since / 1000))}. Counts only, no names.</p>
+    <p class="sub">${t.phones} phones since ${fmtTime(Math.floor(t.since / 1000))}. Counts only, no names. Card sets finished: ${t.cards || 0}.</p>
     <div class="cols">
       <div><h3>Lessons finished</h3><table><thead><tr><th>Lesson</th><th class="n">Times</th></tr></thead><tbody>
         ${lessons.map(l => `<tr><td>Lesson ${l + 1}</td><td class="n">${t.fin[l]}</td></tr>`).join('') || '<tr><td colspan="2">None yet</td></tr>'}</tbody></table></div>
@@ -156,7 +159,7 @@ function renderList() {
     const s = summary(l), top = struggles(l.ev || []).find(x => x.wrong + x.idle > 0);
     return `<button class="learner${l.hidden ? ' hid' : ''}" data-id="${esc(l.id)}">
       <div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div><div class="sub">Last seen ${ago(l.updated || l.created)}${l.hidden ? ' · hidden' : ''}</div></div></div>
-      <div class="kpis"><div class="kpi"><b>${s.fin}</b><span>lessons done</span></div><div class="kpi"><b>${s.min7}</b><span>min this week</span></div><div class="kpi"><b>${s.streak}</b><span>day streak</span></div></div>
+      <div class="kpis"><div class="kpi"><b>${s.fin}</b><span>lessons done</span></div><div class="kpi"><b>${s.min7}</b><span>min this week</span></div><div class="kpi"><b>${s.days}</b><span>days learned</span></div></div>
       ${top ? `<div class="flag">Hardest: ${where(top.l, top.s)} (${top.wrong} wrong, ${top.idle} stuck)</div>` : ''}
       ${s.voice === VOICE[0] || s.voice === VOICE[2] ? `<div class="flag bad">Phone has ${s.voice}: lessons may not speak Hindi</div>` : ''}
       ${s.errors ? `<div class="flag bad">${s.errors} app error${s.errors > 1 ? 's' : ''} in 30 days</div>` : ''}
@@ -186,6 +189,7 @@ async function openLearner(id) {
     ${st.map(x => `<tr><td class="nw">L${x.l + 1} · screen ${x.s + 1}</td><td class="n">${x.wrong}</td><td class="n">${x.right}</td><td class="n">${x.med ? (x.med / 1000).toFixed(1) + ' s' : '–'}</td><td class="n">${x.hear}</td><td class="n">${x.idle}</td><td class="n">${x.quit}</td></tr>`).join('')}</table>` : '<p class="msg">Nothing hard so far.</p>'}</div>
    <div class="card"><h2>Progress</h2><table>
     <tr><td>Lessons finished</td><td class="n">${s.fin}</td></tr><tr><td>Stars</td><td class="n">${s.stars}</td></tr>
+    <tr><td>Different cards read</td><td class="n">${s.cards}</td></tr><tr><td>Card reads in total</td><td class="n">${s.cardReads}</td></tr>
     <tr><td>Learning days in total</td><td class="n">${s.days}</td></tr><tr><td>Current streak</td><td class="n">${s.streak}</td></tr>
     <tr><td>Wrong first answers</td><td class="n">${s.wrongRate === null ? '–' : s.wrongRate + '%'}</td></tr><tr><td>Lessons left early</td><td class="n">${s.quits}</td></tr>
     ${(l.prog?.max || []).map((m, i) => `<tr><td>Lesson ${i + 1}</td><td class="n">${l.prog.fin[i] ? 'done' : m ? 'at screen ' + (m + 1) : 'not started'}</td></tr>`).join('')}</table></div>

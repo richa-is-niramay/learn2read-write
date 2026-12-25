@@ -14,6 +14,7 @@ Goals, architecture, lesson status, runbook, privacy record and decision log are
 | --- | --- |
 | `index.html` | The page. Strict Content-Security-Policy: only files from this site can load. |
 | `js/app.js` | Lessons, voice, journey map, progress, learners on a shared phone, consent, quiet backup, learning events, install button, offline update logic. |
+| `js/cards.js` | Read-and-reveal cards: short lines to read, then a picture. |
 | `js/qr.js` | Small QR code maker written for this app (no outside library), used for restore links on the teacher dashboard. |
 | `privacy.html` | Privacy notice in Hindi and English (what is kept, why, where, how long, how to say no or delete). |
 | `api/` | Four small Vercel Functions: `sync`, `restore`, `forget`, `admin`. `_lib.js` holds the shared checks and storage code. |
@@ -49,7 +50,7 @@ Mistakes only fade the wrong option and replay the prompt.
 - **Home is a journey map:** a winding road of lesson stops. A finished stop has a green tick, today's stop glows, later stops are locked (a lesson opens when the one before it is finished). A started lesson shows a small progress bar. Tapping a finished stop replays it.
 - **Inside a lesson:** a back arrow (bottom left) goes to the previous screen; the forward arrow goes ahead once a screen is done, or straight away on any screen already seen. Replaying a finished lesson lets the learner page through all of it. The phone's own back button returns to the map.
 - **Resume:** every step is saved on the phone as it happens. Opening a lesson again continues exactly where the learner stopped, and the voice says so.
-- **Counts and streak:** the top of the map shows stars and the number of learning days in a row. Tapping it (and the home greeting) says aloud, for example, "थमनै 4 अक्षर अर 4 शब्द सीख लिए सैं" and "आज लगातार 3 दिन हो गए". A missed day simply starts the count again; there is no scolding.
+- **Cards, wall and days:** three buttons stay at the top of the map. *Cards* opens a set of 10 short lines to read; a swipe or tap reveals the picture. *Wall* shows every word the learner can read now. *Days* shows learning days in total, which never go back to zero, and says the counts aloud. Coming back after a gap gets a warm welcome.
 - **Keeping data safe:** once the learner makes progress the app asks the browser to keep its data even when the phone is low on space (`navigator.storage.persist()`; skipped on Firefox, which would show a permission box).
 - **Never lose progress, no chores for the learner:** if the learner agrees (see below), the app quietly copies their name, progress and learning events to a private store whenever there is internet: on opening, every few minutes while learning, after each lesson and when the app is put away. Offline it simply waits. The learner never signs in and never sees a backup step. What comes back is merged in, keeping the furthest progress of each lesson.
 - **New phone:** on the teacher dashboard, open the learner and tap *Make restore link*. It gives a one-time link and QR code (valid 7 days). Opening it on the new phone brings the learner's progress back; the old phone's key stops working. Old `#r=` backup links from earlier versions still work when opened.

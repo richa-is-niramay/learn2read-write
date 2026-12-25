@@ -1,6 +1,6 @@
 # Runbook: run, test, deploy, fix
 
-_Last updated: 2026-12-17. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Phones run the copy saved by `sw.js`, not the live site. They only fetch new fil
 - A new file the app needs offline must be added to `ASSETS` in `sw.js`, or offline use breaks.
 - Changes only to `docs/`, `README.md`, `test/`, `api/` or `admin/` do not need a bump (`/api` and `/admin` are never cached on phones).
 - Updates switch on at the home map or when the app is hidden; nobody has to reinstall.
-- Current version: `akshar-v15` (2026-12-17). Record each bump in [changelog.md](changelog.md).
+- Current version: `akshar-v18` (2026-12-25). Record each bump in [changelog.md](changelog.md).
 
 ## Environment variables (Vercel project settings)
 

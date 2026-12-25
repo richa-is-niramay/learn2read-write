@@ -1,6 +1,6 @@
 # Lesson authoring guide
 
-_Last updated: 2026-12-17. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 How to add the next lesson to `js/app.js` without breaking voice, progress or offline use. Read [lessons.md](lessons.md) first for what comes next.
 
@@ -50,6 +50,14 @@ Step helpers (all return plain step objects):
 | `signStep(x,set,cls,tap,prompt,after)` | Read a board. `cls`: `stall`, `bank`, `road`, `en`. |
 
 Then add the lesson to `LESSONS` with `steps`, `icon` (short text for the map stop), `pic`, a spoken `done` line and a `practice()` that returns 6 shuffled steps.
+
+## Reading cards (`js/cards.js`)
+
+- One line per card: `[lesson, text, roman, picture, line after the picture, roman, useful]`. The comment at the top of the file explains each part.
+- **Only add cards at the end.** Learners' records point to a card by its position.
+- Use only letters taught by that lesson, 2 to 6 words, and the same number of words in the roman line. `npm test` checks all of this.
+- Keep the humour adult and kind. Mark cards about money, bills, banks or the road as useful (`1`). Never remind learners of shame.
+- Add about 5 cards with each new lesson, and add its letters to `taught` in `test/lib.test.js`.
 
 ## Checklist for a new lesson
 
