@@ -106,6 +106,7 @@ function describe(e) {
     case 'bg': return `Put the app away mid-lesson · ${where(a, b)}`;
     case 'sw': return 'Switched to this learner';
     case 'n': return 'Restored on a new phone';
+    case 'sf': return `Phone could not send for ${a < 1 ? 'under a day' : a + ' day' + (a > 1 ? 's' : '')} (${b} tries, last answer ${c || 'no connection'})`;
     case 'e': return `App error: ${a}`;
     default: return k;
   }

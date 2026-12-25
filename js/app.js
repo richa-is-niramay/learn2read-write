@@ -424,7 +424,7 @@ let prof={cur:'',list:[]};
  if(s&&Array.isArray(s.list))s.list.slice(0,12).forEach(x=>{if(!x||typeof x.pid!=='string'||!/^[A-Za-z0-9_-]{1,16}$/.test(x.pid))return;
   const key=x.key==='akshar1'?'akshar1':'akshar1:'+x.pid;
   prof.list.push({pid:x.pid,key,name:cleanName(x.name),nameAt:Number.isInteger(x.nameAt)?x.nameAt:0,pic:Number.isInteger(x.pic)&&x.pic>=0&&x.pic<12?x.pic:0,
-   ok:x.ok===1||x.ok===0?x.ok:null,ask2:x.ask2===1?1:0,sid:isSid(x.sid)?x.sid:'',tok:isTok(x.tok)?x.tok:'',del:x.del&&isSid(x.del.sid)&&isTok(x.del.tok)?{sid:x.del.sid,tok:x.del.tok}:null})});
+   ok:x.ok===1||x.ok===0?x.ok:null,ask2:x.ask2===1?1:0,sf:x.sf&&Number.isInteger(x.sf.t)&&Number.isInteger(x.sf.n)&&Number.isInteger(x.sf.st)?{t:x.sf.t,n:x.sf.n,st:x.sf.st}:null,sid:isSid(x.sid)?x.sid:'',tok:isTok(x.tok)?x.tok:'',del:x.del&&isSid(x.del.sid)&&isTok(x.del.tok)?{sid:x.del.sid,tok:x.del.tok}:null})});
  if(s&&prof.list.some(x=>x.pid===s.cur))prof.cur=s.cur}catch(e){}
  // First open after this update: the learner who was already using the phone keeps 'akshar1' as is, so nothing moves or is lost.
  if(!prof.list.length)prof.list.push(newProfile('akshar1'));
@@ -895,7 +895,7 @@ const stat=(k,...a)=>{if(!statOk())return;const s=readS();s.q.push([k,...a]);s.q
 let statBusy=false;
 async function sendStats(keep){
  if(statBusy||!navigator.onLine||!/^https?:$/.test(location.protocol)||!statOk())return;
- const s=readS();if(!s.q.length)return;
+ const s=readS();if(!s.q.length&&s.p)return;
  const items=s.q.slice(0,50);if(!s.p)items.unshift(['p']);
  statBusy=true;
  try{const r=await post('/api/stats',{s:items},keep);
@@ -911,7 +911,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v16';
+const APP_V='akshar-v17';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
@@ -923,13 +923,20 @@ async function sync(force,keep){
  const q=readQ(p);
  if(!force&&!dirty&&!q.length)return;
  if(!force&&Date.now()-lastSync<5*60e3)return;
- syncing=true;lastSync=Date.now();const sent=Math.min(q.length,300),wasDirty=dirty;dirty=false;
+ syncing=true;lastSync=Date.now();const sent=batchSize(q),wasDirty=dirty;dirty=false;
  try{
   const r=await post('/api/sync',{id:p.sid,tok:p.tok,name:p.name,nameAt:p.nameAt,pic:p.pic,prog:progObj(),ev:q.slice(0,sent),app:APP_V},keep);
-  if(r.status===401||r.status===410){
-   // 401: this learner was moved to another phone with a restore link; 410: deleted at their request. Keep learning here, stop sending.
-   p.sid='';p.tok='';if(r.status===410)p.ok=0;saveProf();return}
-  if(!r.ok){dirty=dirty||wasDirty;return}
+  if(r.status===410){p.sid='';p.tok='';p.ok=0;saveProf();return} // deleted at their request: keep learning here, stop sending
+  if(r.status===401){
+   // The server no longer accepts this phone's key (for example after a restore link was used elsewhere). The learner
+   // still said yes, so start a fresh record instead of going silent while the screen shows sharing is on.
+   failed(p,401);p.sid=rid(16);p.tok=rid(32);saveProf();dirty=true;setTimeout(()=>sync(true),2000);return}
+  if(!r.ok){
+   failed(p,r.status);
+   // A batch the server refuses (400) would be refused forever and block all later sending: drop those events, keep the progress.
+   if(r.status===400&&sent){const left=readQ(p).slice(sent);try{localStorage.setItem(qKey(p),JSON.stringify(left))}catch(e){}}
+   dirty=true;return}
+  if(p.sf){track('sf',Math.floor((Date.now()-p.sf.t)/864e5),p.sf.n,p.sf.st);p.sf=null;saveProf()}
   const d=await r.json();
   if(P()!==p)return; // learner switched meanwhile; their next sync will pick it up
   const left=readQ(p).slice(sent);try{localStorage.setItem(qKey(p),JSON.stringify(left))}catch(e){}
@@ -937,9 +944,13 @@ async function sync(force,keep){
   if(typeof d.name==='string'&&Number.isInteger(d.nameAt)&&d.nameAt>p.nameAt){p.name=cleanName(d.name);p.nameAt=d.nameAt;changed=true}
   saveProf();
   if(changed){try{localStorage.setItem(p.key,JSON.stringify(progObj()))}catch(e){}if(state.step<0&&screen==='map')render()}
- }catch(e){dirty=dirty||wasDirty}
+ }catch(e){failed(p,0);dirty=dirty||wasDirty}
  finally{syncing=false}
 }
+// Events per upload: at most 300 and about 24 KB, well inside the server's 48 KB limit.
+const batchSize=q=>{let n=0,b=0;while(n<q.length&&n<300){b+=JSON.stringify(q[n]).length+1;if(b>24e3)break;n++}return n};
+// Failed uploads are remembered on the phone and reported once an upload works again (event sf), so the dashboard shows gaps.
+const failed=(p,st)=>{p.sf=p.sf||{t:Date.now(),n:0,st:0};p.sf.n++;p.sf.st=st;saveProf()};
 window.addEventListener('online',()=>{sync(true);sendStats()});
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'){if(state.step>=0&&!done){track('bg',state.lesson,state.step);stat('b',state.lesson,state.step)}sync(true,true);sendStats(true)}

@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-23 (service worker `akshar-v16`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-25 (service worker `akshar-v17`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -116,3 +116,12 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 - No automated front-end tests; lessons are checked with a Playwright walk-through (see [runbook.md](runbook.md#testing)).
 - Vercel Hobby runtime logs show only console output for about an hour.
 - iPhone restore from a link is untested.
+
+## Upload self-repair (since `akshar-v17`)
+
+- Uploads carry at most 300 events and about 24 KB, so a queue of long error events can never exceed the server's 48 KB limit.
+- If the server refuses a batch (`400`), that batch's events are dropped and progress is sent on the next try, so one bad batch cannot block all later uploads.
+- If the server refuses the phone's key (`401`), a learner who said yes gets a fresh record within seconds instead of going silent while the screen shows sharing is on. (Before, the phone cleared its key and stopped sending for good.)
+- Failed uploads are counted on the phone and reported once an upload works again, as learning event `sf` (days, tries, last answer; 0 = no connection). The dashboard timeline shows it.
+- A phone sends its one nameless "phone" count on first open, not only after its first lesson or error.
+
