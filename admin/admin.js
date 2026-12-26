@@ -197,10 +197,57 @@ async function keep(id) {
   await api('', { op: 'keep', id }); status('Kept.'); await load();
 }
 
+// ---- words from lessons ----
+// admin/words.json (made by tools/words.mjs) names the letter or word each lesson screen teaches. A word counts from
+// answers on its own lesson screens only: practice rounds and skip-ahead checks pick screens at random, so their
+// answers can't be tied to a word.
+let wordMap = null;
+const loadWords = async () => wordMap ||= await fetch('/admin/words.json', { cache: 'no-cache', credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null);
+function wordsOf(l, map) {
+  const by = new Map(); // word -> {w, kind, lessons:Set, right, wrong, last, seen}
+  const p = l.prog || {}, ev = l.ev || [];
+  const skipped = new Set(ev.filter(e => e[1] === 'ce' && e[3] === 1).map(e => e[2]));
+  map.lessons.forEach((steps, li) => steps.forEach(([s, w, kind]) => {
+    const o = by.get(w) || { w, kind, lessons: new Set(), right: 0, wrong: 0, last: null, seen: false, skip: false };
+    o.lessons.add(li);
+    if (p.fin?.[li] || (p.max?.[li] || 0) > 0 && p.max[li] >= s) o.seen = true;
+    if (p.fin?.[li] && skipped.has(li) && !(p.max?.[li] > 0)) o.skip = true;
+    by.set(w, o);
+  }));
+  const at = new Map(); map.lessons.forEach((steps, li) => steps.forEach(([s, w]) => at.set(li + ':' + s, w)));
+  for (const e of ev) {
+    if (e[1] !== 'a' || e[6] !== 0) continue; // lesson screens only
+    const o = by.get(at.get(e[2] + ':' + e[3])); if (!o) continue;
+    if (e[4] === 1) o.right++; else o.wrong++;
+    o.last = e[4];
+  }
+  const out = { learnt: [], shaky: [], seen: [], skip: [], letters: [] };
+  for (const o of by.values()) {
+    const answered = o.right + o.wrong > 0;
+    const bucket = answered ? (o.last === 1 && o.wrong * 2 <= o.right ? 'learnt' : 'shaky') : o.skip ? 'skip' : o.seen ? 'seen' : null;
+    if (!bucket) continue;
+    (o.kind === 'letter' ? out.letters : out[bucket]).push({ ...o, bucket });
+  }
+  return out;
+}
+const chip = o => `<span class="chip ${o.bucket}"${o.kind === 'en' ? ' lang="en"' : ' lang="hi"'} title="Lesson ${[...o.lessons].map(x => x + 1).join(', ')}: ${o.right} right, ${o.wrong} wrong">${esc(o.w)}${o.right + o.wrong ? ` <small>${o.right}✓ ${o.wrong}✗</small>` : ''}</span>`;
+function wordsCard(l, map) {
+  if (!map) return '<div class="card"><h2>Words from lessons</h2><p class="msg">The word list could not be loaded.</p></div>';
+  const g = wordsOf(l, map), n = g.learnt.length + g.shaky.length + g.seen.length + g.skip.length;
+  const group = (title, list, note) => list.length ? `<h3>${title} (${list.length})</h3>${note ? `<p class="sub">${note}</p>` : ''}<div class="chips">${list.map(chip).join('')}</div>` : '';
+  return `<div class="card"><h2>Words from lessons</h2>${n ? '' : '<p class="msg">No lesson words reached yet.</p>'}
+    ${group('Read right', g.learnt, 'Last answer right, and at most one wrong for every two right.')}
+    ${group('Needs practice', g.shaky, 'Last answer wrong, or many wrong answers.')}
+    ${group('Seen, no answers recorded', g.seen, 'Screen reached, but no answers were uploaded for it (for example before uploads worked).')}
+    ${group('Skipped ahead', g.skip, 'Lesson passed with the skip-ahead check, so these screens were not done.')}
+    ${g.letters.length ? `<details><summary>Letters and sounds (${g.letters.length})</summary><div class="chips">${g.letters.map(chip).join('')}</div></details>` : ''}
+    <p class="sub">Counts come from lesson screens only. Practice rounds and skip-ahead checks don't name a word, so they are not counted.</p></div>`;
+}
+
 // ---- one learner ----
 async function openLearner(id) {
   status('Loading…');
-  const { learner: l } = await api('?op=learner&id=' + encodeURIComponent(id));
+  const [{ learner: l }, map] = await Promise.all([api('?op=learner&id=' + encodeURIComponent(id)), loadWords()]);
   status('');
   const s = summary(l), days = lastDays(30), max = Math.max(60, ...days.map(k => s.mins.get(k) || 0));
   const st = struggles(l.ev || []), errs = (l.ev || []).filter(e => e[1] === 'e').slice(-10).reverse();
@@ -221,6 +268,7 @@ async function openLearner(id) {
     <tr><td>Learning days in total</td><td class="n">${s.days}</td></tr><tr><td>Current streak</td><td class="n">${s.streak}</td></tr>
     <tr><td>Wrong first answers</td><td class="n">${s.wrongRate === null ? '–' : s.wrongRate + '%'}</td></tr><tr><td>Lessons left early</td><td class="n">${s.quits}</td></tr>
     ${(l.prog?.max || []).map((m, i) => `<tr><td>Lesson ${i + 1}</td><td class="n">${l.prog.fin[i] ? 'done' : m ? 'at screen ' + (m + 1) : 'not started'}</td></tr>`).join('')}</table></div>
+   ${wordsCard(l, map)}
    <div class="card"><h2>Recent activity</h2><div class="tl"><table>${(l.ev || []).slice(-80).reverse().map(e => `<tr><td class="sub">${fmtTime(e[0])}</td><td>${esc(describe(e))}</td></tr>`).join('') || '<tr><td>No activity yet</td></tr>'}</table></div>
     ${errs.length ? `<h3>App errors</h3><table>${errs.map(e => `<tr><td class="sub">${fmtTime(e[0])}</td><td>${esc(e[2])}</td></tr>`).join('')}</table>` : ''}</div>
    <div class="card"><h2>Manage</h2>

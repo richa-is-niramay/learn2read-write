@@ -1191,7 +1191,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v21';
+const APP_V='akshar-v22';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){

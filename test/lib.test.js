@@ -153,3 +153,7 @@ test('an old request is never deleted by itself (owner\'s choice); an idle learn
   assert.equal(list.d.learners.find(l => l.id === id2).delReq.by, 'idle');
   assert.ok((await L.readLearner(id2)).data);
 });
+test('admin/words.json matches the lessons in js/app.js (run: node tools/words.mjs)', async () => {
+  const { lessonWords } = await import('../tools/words.mjs');
+  assert.deepEqual(JSON.parse(read('admin/words.json')).lessons, JSON.parse(JSON.stringify(lessonWords(read('js/app.js')))));
+});
