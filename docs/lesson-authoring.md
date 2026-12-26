@@ -68,7 +68,7 @@ Then add the lesson to `LESSONS` with `steps`, `icon` (short text for the map st
 
 1. Draw any new pictures as inline SVG in `PIC` (no outside images; keep them small).
 2. Add the arrays and steps. Add new `SY*`/`W*` arrays to `ALLSY`/`ALLW`, and the new letter array to `ROMAN_LETTERS`, so the voice slows down for them.
-3. Add the lesson to `LESSONS`. The map, progress, skip-ahead check and dashboard pick it up automatically.
+3. Add the lesson to `LESSONS`. The map, progress and skip-ahead check pick it up automatically. Run `node tools/words.mjs` so the dashboard's "Words from lessons" knows the new screens (`npm test` fails until `admin/words.json` is current). Do this after any change to lesson steps, because the list is matched by screen number.
 4. Bump `VERSION` in `sw.js` and `APP_V` in `js/app.js` to the same new value.
 5. Test (see [runbook.md](runbook.md#testing)): walk every screen on a phone-sized viewport, check spoken lines, check that earlier lessons still sound right.
 6. Update the docs: [lessons.md](lessons.md), [changelog.md](changelog.md), the README lesson list, and [architecture.md](architecture.md) if a new step type or helper was added.

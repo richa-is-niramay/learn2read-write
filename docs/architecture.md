@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-26 (service worker `akshar-v21`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-26 (service worker `akshar-v22`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -40,7 +40,8 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 | `manifest.webmanifest`, `icons/` | Install name, colours and icons (including maskable). |
 | `fonts/` | Self-hosted Baloo 2 (SIL OFL 1.1). |
 | `api/` | Vercel Functions. `_lib.js` (not a route) holds validation, storage and auth helpers. |
-| `admin/` | Teacher dashboard page, script and styles. |
+| `admin/` | Teacher dashboard page, script and styles. `admin/words.json` names the letter or word each lesson screen teaches. It is made by `tools/words.mjs` from `js/app.js`, and `npm test` checks that it is current. |
+| `tools/` | `words.mjs`, which regenerates `admin/words.json` after lesson changes. |
 | `test/` | `node --test` server checks and a local server with an in-memory Blob mock. Not deployed (`.vercelignore`). |
 | `vercel.json` | Security headers, `no-cache` for `sw.js`, `no-store`/`noindex` for `/admin` and `/api`, region `bom1`, 10 s function limit. |
 | `docs/` | These documents. Not deployed. |
