@@ -1,6 +1,6 @@
 # Lessons: published and remaining
 
-_Last updated: 2026-12-26. Live: lessons 1 to 9; lessons 10 to 14 in review (service worker `akshar-v20`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-26. Live: lessons 1 to 9; lessons 10 to 14 in review (service worker `akshar-v21`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 The plan comes from the 16-week curriculum draft (4 phases: money, street, getting around, reading for real; then graded readers in months 5 to 12). Because the first learner already knows Hindi letters and digits, the app skipped the curriculum's digits week and started straight with letters and words, so app lesson numbers run close to, but not exactly on, curriculum weeks.
 
@@ -19,13 +19,13 @@ Each lesson is about 20 to 25 screens (15 to 20 minutes): new letters with pictu
 | 7 | Week 7 bank, open or closed | े ै, ं, भ छ | बैंक, पैसा, बंद, रेल | BANK, PIN | Bank board, बंद shutter | PR #12, 2026-12-17 |
 | 8 | Week 8 road | ो ौ, थ ध ड़ | सड़क, गाड़ी, चौक, थाना | STOP, POLICE | थाना board, चौक road sign | PR #12, 2026-12-17 |
 | 9 | Review of phase 2 | none | 12 Hindi boards from lessons 1 to 8 | 8 English boards | Market walk | PR #12, 2026-12-17 |
-| 10 | Week 9 signboards (part 1) | Half letter ् (स्ट स्प स्त स्क), ठ ढ, अ | स्टेशन, अस्पताल, रास्ता, स्कूल; typing रास्ता, स्कूल | HOSPITAL, TOILET | Railway station (yellow), hospital | akshar-v20 |
-| 11 | Week 9 signboards (part 2) | र in joins: ्र (प्र ट्र), र् on top (र्म) | प्रवेश, निकास, ट्रेन, धर्मशाला, शौचालय; typing ट्रेन, निकास | ENTRY, EXIT | Entry, exit, toilet | akshar-v20 |
-| 12 | Week 10 addresses and routes | झ ष, nukta ़ (ज़), vowel letter ए in एं | गली, मकान, बाएं, दाएं, बाज़ार; typing गली, मकान; house/lane numbers; bus boards हरिद्वार ऋषिकेश देहरादून by ear | ONE WAY, NO PARKING | Left-turn road sign | akshar-v20 |
-| 13 | Week 11 medicine labels | त्र, श्री | गोली, सुबह, शाम, रात, मात्रा, ठंडा; typing गोली, रात; "how many a day" | EXP, MRP | Medicine strip "शाम" | akshar-v20 |
-| 14 | Review of phase 3 (part) | none | 14 boards from lessons 10 to 13, a bus board, an address, a dose | 6 English boards | Travel day | akshar-v20 |
+| 10 | Week 9 signboards (part 1) | Half letter ् (स्ट स्प स्त स्क), ठ ढ, अ | स्टेशन, अस्पताल, रास्ता, स्कूल; typing रास्ता, स्कूल | HOSPITAL, TOILET | Railway station (yellow), hospital | akshar-v21 |
+| 11 | Week 9 signboards (part 2) | र in joins: ्र (प्र ट्र), र् on top (र्म) | प्रवेश, निकास, ट्रेन, धर्मशाला, शौचालय; typing ट्रेन, निकास | ENTRY, EXIT | Entry, exit, toilet | akshar-v21 |
+| 12 | Week 10 addresses and routes | झ ष, nukta ़ (ज़), vowel letter ए in एं | गली, मकान, बाएं, दाएं, बाज़ार; typing गली, मकान; house/lane numbers; bus boards हरिद्वार ऋषिकेश देहरादून by ear | ONE WAY, NO PARKING | Left-turn road sign | akshar-v21 |
+| 13 | Week 11 medicine labels | त्र, श्री | गोली, सुबह, शाम, रात, मात्रा, ठंडा; typing गोली, रात; "how many a day" | EXP, MRP | Medicine strip "शाम" | akshar-v21 |
+| 14 | Review of phase 3 (part) | none | 14 boards from lessons 10 to 13, a bus board, an address, a dose | 6 English boards | Travel day | akshar-v21 |
 
-Every lesson also has endless 6-question practice rounds (from akshar-v20, 2 of the 6 come from earlier finished lessons) and a skip-ahead check. Reading cards (`js/cards.js`, 81 so far) unlock lesson by lesson.
+Every lesson also has endless 6-question practice rounds (from akshar-v21, 2 of the 6 come from earlier finished lessons) and a skip-ahead check. Reading cards (`js/cards.js`, 81 so far) unlock lesson by lesson.
 
 ### Letters taught so far
 

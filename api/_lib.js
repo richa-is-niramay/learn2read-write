@@ -8,7 +8,7 @@
 //   <env>/gone/<id>            marker that a learner asked to be deleted, so an old phone cannot re-create them
 //   <env>/stats/totals.json    nameless totals from all phones (no id, no name, nothing per request); see api/stats.js
 // <env> is "prod" on the live site and "preview" elsewhere, so tests never mix with real learners.
-import { get, put, del, list, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, del, list, BlobPreconditionFailedError, BlobNotFoundError } from '@vercel/blob';
 import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 
 export const ENV = process.env.VERCEL_ENV === 'production' ? 'prod' : 'preview';
@@ -16,12 +16,25 @@ const LEARNER = id => `${ENV}/learners/${id}.json`;
 const RESTORE = h => `${ENV}/restore/${h}.json`;
 const GONE = id => `${ENV}/gone/${id}`;
 const STATS = `${ENV}/stats/totals.json`;
+const HIST = (id, name) => `${ENV}/history/${id}/${name}.json`;
+const TRASH = id => `${ENV}/trash/${id}.json`;
 
 export const MAX_BODY = 48 * 1024;      // a sync with 300 events is about 10 KB
 export const MAX_EVENTS_IN = 300;       // per request
-export const MAX_EVENTS_KEPT = 4000;    // per learner, oldest dropped first (months of daily use)
-export const EVENT_MAX_AGE_S = 120 * 86400;
-export const INACTIVE_DELETE_DAYS = 730; // learners not seen for 2 years are removed (see privacy.html)
+// Learning history is never trimmed. The record keeps the newest events; older ones move, 1,000 at a time, to
+// history files beside it, so uploads and the dashboard list stay small and fast.
+export const RECENT_EVENTS = 4000;
+export const ARCHIVE_CHUNK = 1000;
+export const EVENT_MIN_S = Date.UTC(2026, 10, 1) / 1000; // nothing can be older than the app (sanity check only)
+// Nothing is deleted without the owner's approval. Deletion requests (learner said "no" after "yes", teacher's
+// Delete button, 2 years without use) wait on the dashboard. The owner chose (2026-12-26) that requests never expire
+// (DELETE_WAIT_DAYS = null); the dashboard marks a request overdue after ANSWER_DAYS, the time DPDP Rules 2025 give
+// to act on an erasure request. Set DELETE_WAIT_DAYS to a number of days to approve unanswered requests by themselves.
+// Approved deletions sit in a trash for TRASH_DAYS, restorable from the dashboard, and are then removed for good.
+export const DELETE_WAIT_DAYS = null;
+export const ANSWER_DAYS = 90;
+export const TRASH_DAYS = 30;
+export const INACTIVE_REQUEST_DAYS = 730;
 
 // ---- HTTP ----
 const SEC_HEADERS = {
@@ -114,7 +127,7 @@ export function cleanEvents(list, nowS) {
   for (const e of list.slice(0, MAX_EVENTS_IN)) {
     if (!Array.isArray(e) || e.length < 2) continue;
     const [t, k] = e;
-    if (!int(t, nowS - EVENT_MAX_AGE_S, nowS + 86400)) continue;
+    if (!int(t, EVENT_MIN_S, nowS + 86400)) continue;
     if (k === 'e') { if (typeof e[2] === 'string') out.push([t, 'e', e[2].replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 160)]); continue; }
     const nArgs = EV_NUM_ARGS[k];
     if (nArgs === undefined) continue;
@@ -126,11 +139,24 @@ export function cleanEvents(list, nowS) {
 }
 
 // ---- storage ----
+// Asks for the stored bytes as they are (no compression): a compressed answer carries a weak ETag (W/"..."), which never
+// matches on a conditional write, so every update to a record big enough to be compressed failed with 409 "busy".
 async function readBlob(pathname) {
-  const r = await get(pathname, { access: 'private', useCache: false });
+  const r = await get(pathname, { access: 'private', useCache: false, headers: { 'accept-encoding': 'identity' } });
   if (!r || r.statusCode !== 200) return null;
   const text = await new Response(r.stream).text();
-  try { return { data: JSON.parse(text), etag: r.blob.etag }; } catch { return null; }
+  try { return { data: JSON.parse(text), etag: (r.blob.etag || '').replace(/^W\//, '') }; } catch { return null; }
+}
+// For read-change-write: takes the ETag from the Blob API (head), not from the download, then reads the content. If the
+// blob changes in between, the content is newer than the ETag, so the conditional write fails and is retried: nothing a
+// concurrent save added can be overwritten.
+async function readForWrite(pathname) {
+  let etag = null;
+  try { etag = (await head(pathname)).etag || null; }
+  catch (e) { if (!(e instanceof BlobNotFoundError) && !/not.?found|does not exist/i.test(String(e?.message))) throw e; }
+  const r = await readBlob(pathname);
+  if (!r) return null;
+  return { data: r.data, etag: etag || r.etag };
 }
 const writeBlob = (pathname, data, opts = {}) => put(pathname, JSON.stringify(data), {
   access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ...opts
@@ -139,19 +165,95 @@ const writeBlob = (pathname, data, opts = {}) => put(pathname, JSON.stringify(da
 export const readLearner = id => readBlob(LEARNER(id));
 export const writeLearner = (rec, etag) => writeBlob(LEARNER(rec.id), rec, etag ? { ifMatch: etag } : { allowOverwrite: false });
 export const isGone = async id => !!(await readBlob(GONE(id)));
-export async function deleteLearner(id) {
+
+// ---- history files: older events of one learner ----
+// Moves the oldest events past RECENT_EVENTS into a history file. The file name comes from its content, so a retried
+// save writes the same file again instead of a second copy.
+export async function archiveOld(rec) {
+  while ((rec.ev || []).length > RECENT_EVENTS + ARCHIVE_CHUNK) {
+    const chunk = rec.ev.slice(0, ARCHIVE_CHUNK);
+    const name = `${chunk[0][0]}-${sha256(JSON.stringify(chunk)).slice(0, 12)}`;
+    await writeBlob(HIST(rec.id, name), chunk);
+    rec.hist = [...new Set([...(rec.hist || []), name])];
+    rec.ev = rec.ev.slice(ARCHIVE_CHUNK);
+  }
+  return rec;
+}
+export async function readHistory(rec) {
+  const out = [];
+  for (const name of rec.hist || []) { const r = await readBlob(HIST(rec.id, name)); if (Array.isArray(r?.data)) out.push(...r.data); }
+  return out;
+}
+
+// ---- deletion: request, approve (to trash), restore, purge ----
+export async function requestDelete(id, by) {
+  return updateLearner(id, async rec => {
+    if (!rec) return { response: json(404, { error: 'not found' }) };
+    if (by === 'learner') rec.stopped = Date.now();          // sharing stopped: the phone sends nothing more
+    if (!rec.delReq) rec.delReq = { at: Date.now(), by };   // the first request keeps its date
+    return { rec };
+  });
+}
+export async function cancelDelete(id) {
+  return updateLearner(id, async rec => {
+    if (!rec) return { response: json(404, { error: 'not found' }) };
+    delete rec.delReq;
+    return { rec };
+  });
+}
+// Moves everything about the learner to the trash, and marks the id so an old phone can't bring the record back.
+export async function approveDelete(id, how) {
+  const cur = await readLearner(id);
+  if (!cur) return false;
+  const hist = await readHistory(cur.data);
+  await writeBlob(TRASH(id), { rec: { ...cur.data, hist: undefined }, histEv: hist, trashedAt: Date.now(), how });
   await put(GONE(id), '{}', { access: 'private', contentType: 'application/json', allowOverwrite: true, addRandomSuffix: false });
-  try { await del(LEARNER(id)); } catch {}
+  try { await del([LEARNER(id), ...(cur.data.hist || []).map(n => HIST(id, n))]); } catch {}
+  return true;
+}
+export async function restoreFromTrash(id) {
+  const t = await readBlob(TRASH(id));
+  if (!t) return false;
+  const rec = { ...t.data.rec };
+  delete rec.delReq; delete rec.hist;
+  rec.ev = [...(t.data.histEv || []), ...(rec.ev || [])];
+  await archiveOld(rec);
+  await writeLearner(rec, null);
+  try { await del([GONE(id), TRASH(id)]); } catch {}
+  return true;
+}
+export async function listTrash() {
+  const out = []; let cursor;
+  do {
+    const r = await list({ prefix: `${ENV}/trash/`, cursor, limit: 1000 });
+    out.push(...r.blobs.map(b => b.pathname));
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  const items = [];
+  for (const p of out) {
+    const r = await readBlob(p);
+    if (!r) continue;
+    const id = idFromPath(p);
+    // Removed for good once the trash time is over.
+    if (r.data.trashedAt < Date.now() - TRASH_DAYS * 86400e3) { try { await del(p); } catch {} continue; }
+    items.push({ id, name: r.data.rec?.name || '', trashedAt: r.data.trashedAt, how: r.data.how, by: r.data.rec?.delReq?.by || '' });
+  }
+  return items;
 }
 // Read-modify-write with optimistic locking: if two writes race, the loser reads again and retries.
 export async function updateLearner(id, fn) {
+  let lastWeak = null;
   for (let tries = 0; tries < 3; tries++) {
-    const cur = await readLearner(id);
+    const cur = await readForWrite(LEARNER(id));
+    if (cur) lastWeak = /^W\//.test(cur.etag || '');
     const next = await fn(cur ? cur.data : null);
     if (!next || next.response) return next;
     try { await writeLearner(next.rec, cur?.etag); return next; }
     catch (e) { if (!(e instanceof BlobPreconditionFailedError) && !/precondition|already exists/i.test(String(e?.message))) throw e; }
   }
+  // Never save without the check: that could overwrite events another upload just added. The phone keeps its queue
+  // and tries again later.
+  console.log(JSON.stringify({ route: 'update', status: 409, weakEtag: lastWeak })); // outcome only, no ids
   return { response: json(409, { error: 'busy' }) };
 }
 export async function listLearnerPaths() {
@@ -229,7 +331,7 @@ export function addStats(t, items) {
 export const readStats = async () => (await readBlob(STATS))?.data || emptyStats();
 export async function updateStats(items) {
   for (let tries = 0; tries < 4; tries++) {
-    const cur = await readBlob(STATS);
+    const cur = await readForWrite(STATS);
     const next = addStats(cur ? cur.data : emptyStats(), items);
     try { await writeBlob(STATS, next, cur ? { ifMatch: cur.etag } : { allowOverwrite: false }); return true; }
     catch (e) { if (!(e instanceof BlobPreconditionFailedError) && !/precondition|already exists/i.test(String(e?.message))) throw e; }
