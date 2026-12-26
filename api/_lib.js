@@ -126,11 +126,13 @@ export function cleanEvents(list, nowS) {
 }
 
 // ---- storage ----
+// Asks for the stored bytes as they are (no compression): a compressed answer carries a weak ETag (W/"..."), which never
+// matches on a conditional write, so every update to a record big enough to be compressed failed with 409 "busy".
 async function readBlob(pathname) {
-  const r = await get(pathname, { access: 'private', useCache: false });
+  const r = await get(pathname, { access: 'private', useCache: false, headers: { 'accept-encoding': 'identity' } });
   if (!r || r.statusCode !== 200) return null;
   const text = await new Response(r.stream).text();
-  try { return { data: JSON.parse(text), etag: r.blob.etag }; } catch { return null; }
+  try { return { data: JSON.parse(text), etag: (r.blob.etag || '').replace(/^W\//, '') }; } catch { return null; }
 }
 const writeBlob = (pathname, data, opts = {}) => put(pathname, JSON.stringify(data), {
   access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ...opts
@@ -145,14 +147,25 @@ export async function deleteLearner(id) {
 }
 // Read-modify-write with optimistic locking: if two writes race, the loser reads again and retries.
 export async function updateLearner(id, fn) {
+  let lastWeak = null;
   for (let tries = 0; tries < 3; tries++) {
     const cur = await readLearner(id);
+    if (cur) lastWeak = /^W\//.test(cur.etag || '');
     const next = await fn(cur ? cur.data : null);
     if (!next || next.response) return next;
     try { await writeLearner(next.rec, cur?.etag); return next; }
     catch (e) { if (!(e instanceof BlobPreconditionFailedError) && !/precondition|already exists/i.test(String(e?.message))) throw e; }
   }
-  return { response: json(409, { error: 'busy' }) };
+  // Three conditional writes in a row failed. Two phones writing the same learner at the same moment is very rare, and
+  // progress merges keep the furthest point anyway, so save once more without the condition rather than refuse the
+  // phone forever (a stored ETag that never matches made every later upload fail with 409).
+  console.log(JSON.stringify({ route: 'update', status: 'unconditional', weakEtag: lastWeak })); // outcome only, no ids
+  const cur = await readLearner(id);
+  const next = await fn(cur ? cur.data : null);
+  if (!next || next.response) return next;
+  if (!cur) return { response: json(409, { error: 'busy' }) };
+  await writeBlob(LEARNER(next.rec.id), next.rec);
+  return next;
 }
 export async function listLearnerPaths() {
   const out = []; let cursor;

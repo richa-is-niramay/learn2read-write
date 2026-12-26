@@ -2,6 +2,12 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-26 — Save learner records even when the conditional write keeps failing
+- **Why:** production logs showed a phone uploading 184 to 187 events and getting 409 "busy" on every try, while new records saved fine. Likely cause (not confirmed against the live store): bigger records are served compressed with a weak ETag (`W/"..."`) that never matches on a conditional write.
+- **Decision:** read blobs with `accept-encoding: identity`, strip `W/`, and after three failed conditional writes save once unconditionally.
+- **Trade-off:** if two phones write the same learner at the same instant, one batch of events can be lost; progress itself merges to the furthest point. Accepted, because refusing forever lost far more.
+- **Rejected:** client-side retries or new keys (the phone was already doing the right thing).
+
 ## 2026-12-25 — Read-and-reveal cards, reading wall, learning days that never reset
 - **Why:** learners were not coming back. Learning to read pays off in months while short videos pay off in seconds, so reading itself needs a reward within a minute of opening. Chosen by the owner from a ranked list.
 - **Decision:** cards show 2 to 6 words from taught letters, then a picture after a swipe or tap. About 4 of every 10 help people avoid being cheated (bills, prices, OTP, PIN). The map shows words readable and total learning days instead of stars and a streak; stars and the streak are still stored and shown to the teacher.

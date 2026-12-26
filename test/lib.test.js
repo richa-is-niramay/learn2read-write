@@ -81,3 +81,15 @@ test('app version, service worker version and offline file list agree', () => {
   const v = /VERSION = '([^']+)'/.exec(read('sw.js'))[1];
   assert.ok(read('js/app.js').includes(`APP_V='${v}'`)); assert.ok(read('sw.js').includes("'js/cards.js'"));
 });
+test('big learner records stay updatable (compressed reads gave a weak ETag and every save failed with 409)', async () => {
+  const id = 'BBBBBBBBBBBBBBBBBBBBBB', now = Math.floor(Date.now() / 1000);
+  const big = Array.from({ length: 200 }, (_, i) => [now - i, 'a', 1, 2, 1, 900, 0]);
+  const add = async ev => L.updateLearner(id, async rec => ({ rec: { ...(rec || { v: 1, id, th: 'x', prog: L.cleanProg({}) }), ev: [...(rec?.ev || []), ...ev] } }));
+  assert.ok(!(await add(big)).response);            // create
+  assert.ok(!(await add([[now, 'le', 1]])).response); // update a record well over 1 KB
+  globalThis.__weakDiffers = true;                 // even a tag that never matches must not block saving
+  const saved = await add([[now, 'le', 2]]);
+  globalThis.__weakDiffers = false;
+  assert.ok(!saved.response);
+  assert.equal((await L.readLearner(id)).data.ev.length, 202);
+});

@@ -3,6 +3,7 @@
 _Newest first. One entry per merged PR that reaches learners, with the service worker version it shipped as. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Unreleased
+- **Server only (PR pending, no app version bump):** uploads to a learner record that has grown past about 1 KB were refused with "busy" (409) every time, so learner cards froze after their first days. The server now reads records uncompressed, ignores the weak ETag marker, and saves once without the check after three refused tries. Logs one outcome line (no ids) when that happens.
 - **akshar-v19 (PR pending):** phones stuck with sharing on but no server key upload again (as a fresh record); outcome-only log lines for uploads.
 - **akshar-v18 (PR pending):** read-and-reveal cards (52, in sets of 10, unlocked by lesson), a wall of words the learner can read, learning days that never reset with a warm welcome after a gap. Card reading is saved with progress, backed up, restored and shown on the dashboard. Offline event queue grown from 400 to 2,000 and sent in full once online. Events no longer sent twice if the learner is switched during an upload. Dark mode: cards, buttons and map stops are light again, so letters are readable.
 - **akshar-v17 (PR pending):** uploads repair themselves (size-capped batches, refused batch dropped, fresh record after a refused key), upload gaps reported to the dashboard, phones counted on first open.

@@ -92,6 +92,8 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 - `<env>/gone/<id>` — deletion marker.
 - `<env>` is `prod` on the live site and `preview` everywhere else.
 
+**Saving a record:** read, change, then write only if the record is unchanged (ETag check). Blobs are read uncompressed (`accept-encoding: identity`) and a `W/` weak marker is stripped, because a compressed answer's weak ETag never matched and every update to a record over about 1 KB failed with 409. After three refused tries the server saves once without the check (logs `{"route":"update","status":"unconditional"}`).
+
 **Sync timing:** on open, after each lesson, when the app is hidden, and at most every 5 minutes while learning. Offline, up to 2,000 events wait in the queue and are sent in batches, one after another, once there is internet.
 
 **Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `cr` card read (card, words tapped for help, ms), `cf` card set finished, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. The server keeps 180 days and at most 4,000 per learner.
