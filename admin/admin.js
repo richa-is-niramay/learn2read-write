@@ -13,7 +13,10 @@ const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 
 const first = s => { try { return [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(s)][0]?.segment || '' } catch { return [...s][0] || '' } };
 
 let key = sessionStorage.getItem('akshar-admin') || '';
-let learners = [];
+let learners = [], waitDays = 90, trash = [], trashDays = 30;
+const BY = { learner: 'the learner (said “no” in the app)', teacher: 'you (Delete button)', idle: 'automatic: 2 years without use' };
+const left = at => waitDays ? Math.max(0, waitDays - Math.floor((Date.now() - at) / 864e5)) : null;
+const reqLine = r => `Deletion asked by ${BY[r.by] || r.by} on ${fmtTime(Math.floor(r.at / 1000))}.${waitDays ? ` Deleted automatically in ${left(r.at)} days if not answered.` : ''}`;
 
 async function api(path, body) {
   const r = await fetch('/api/admin' + path, {
@@ -120,6 +123,8 @@ async function load() {
   status('Loading…');
   const d = await api('?op=list');
   learners = d.learners.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  waitDays = d.waitDays ?? null; trashDays = d.trashDays || 30;
+  try { trash = (await api('?op=trash')).trash || []; } catch { trash = []; }
   renderList(); status(learners.length ? '' : 'No learners have shared their progress yet.');
   loadTotals();
 }
@@ -155,10 +160,18 @@ const paint = root => root.querySelectorAll('.ava[data-c]').forEach(a => { a.sty
 function renderList() {
   const show = $('showHidden').checked, box = $('list');
   $('detail').hidden = true; box.hidden = false; $('totals').hidden = !$('totals').innerHTML;
-  box.innerHTML = learners.filter(l => show || !l.hidden).map(l => {
+  const asks = learners.filter(l => l.delReq);
+  const head = (asks.length ? `<div class="card asks"><h2>Waiting for your approval</h2>
+    <p class="sub">Nothing is deleted until you approve. Learners have a legal right to have their data erased, so a request can't wait for ever.</p>
+    ${asks.map(l => `<div class="ask"><div><b>${esc(l.name || 'No name yet')}</b><div class="sub">${esc(reqLine(l.delReq))}</div></div>
+      <div class="row"><button class="danger" type="button" data-approve="${esc(l.id)}">Approve deletion</button><button class="ghost" type="button" data-keep="${esc(l.id)}">Keep</button></div></div>`).join('')}</div>` : '')
+    + (trash.length ? `<details class="card"><summary>Deleted (restorable for ${trashDays} days): ${trash.length}</summary>
+    ${trash.map(t => `<div class="ask"><div><b>${esc(t.name || 'No name yet')}</b><div class="sub">Deleted ${fmtTime(Math.floor(t.trashedAt / 1000))}${t.how === 'auto' ? ' (request unanswered)' : ''} · removed for good in ${Math.max(0, trashDays - Math.floor((Date.now() - t.trashedAt) / 864e5))} days</div></div>
+      <button class="ghost" type="button" data-untrash="${esc(t.id)}">Bring back</button></div>`).join('')}</details>` : '');
+  box.innerHTML = head + learners.filter(l => show || !l.hidden).map(l => {
     const s = summary(l), top = struggles(l.ev || []).find(x => x.wrong + x.idle > 0);
     return `<button class="learner${l.hidden ? ' hid' : ''}" data-id="${esc(l.id)}">
-      <div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div><div class="sub">Last seen ${ago(l.updated || l.created)}${l.hidden ? ' · hidden' : ''}</div></div></div>
+      <div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div><div class="sub">Last seen ${ago(l.updated || l.created)}${l.hidden ? ' · hidden' : ''}${l.stopped ? ' · sharing stopped' : ''}</div></div></div>
       <div class="kpis"><div class="kpi"><b>${s.fin}</b><span>lessons done</span></div><div class="kpi"><b>${s.min7}</b><span>min this week</span></div><div class="kpi"><b>${s.days}</b><span>days learned</span></div></div>
       ${top ? `<div class="flag">Hardest: ${where(top.l, top.s)} (${top.wrong} wrong, ${top.idle} stuck)</div>` : ''}
       ${s.voice === VOICE[0] || s.voice === VOICE[2] ? `<div class="flag bad">Phone has ${s.voice}: lessons may not speak Hindi</div>` : ''}
@@ -167,6 +180,20 @@ function renderList() {
   }).join('');
   paint(box);
   box.querySelectorAll('.learner').forEach(b => b.onclick = () => openLearner(b.dataset.id));
+  box.querySelectorAll('[data-approve]').forEach(b => b.onclick = () => approve(b.dataset.approve));
+  box.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => keep(b.dataset.keep));
+  box.querySelectorAll('[data-untrash]').forEach(b => b.onclick = async () => { await api('', { op: 'untrash', id: b.dataset.untrash }); status('Brought back.'); await load(); });
+}
+async function approve(id) {
+  const l = learners.find(x => x.id === id);
+  if (!confirm(`Delete all data of ${l?.name || 'this learner'} from the server? It stays restorable for ${trashDays} days, then it is gone for good.`)) return;
+  await api('', { op: 'approve', id }); status('Deleted. Restorable for ' + trashDays + ' days.'); await load();
+}
+async function keep(id) {
+  const l = learners.find(x => x.id === id);
+  const fromLearner = l?.delReq?.by === 'learner';
+  if (!confirm(fromLearner ? 'The learner asked for this. Keep the data only if you have a lawful reason (for example a legal duty to keep it). Keep it?' : 'Keep this learner\'s data?')) return;
+  await api('', { op: 'keep', id }); status('Kept.'); await load();
 }
 
 // ---- one learner ----
@@ -200,8 +227,10 @@ async function openLearner(id) {
     <h3>New phone</h3><p class="sub">Makes a one-time link (valid 7 days). Send it to the learner or scan it with the new phone's camera. Their progress comes back, and the old phone stops sending.</p>
     <button id="mkRestore" type="button">Make restore link</button><div class="restore" id="restoreBox"></div>
     <h3>Other</h3><div class="row"><button class="ghost" id="hide" type="button">${l.hidden ? 'Show in list' : 'Hide from list'}</button>
-    <button class="danger" id="del" type="button">Delete all their data</button></div>
-    <p class="sub">Delete when the learner asks. It cannot be undone; their phone keeps its own progress but stops sending.</p></div>
+    ${l.delReq ? '' : '<button class="danger" id="del" type="button">Ask to delete all their data</button>'}</div>
+    ${l.delReq ? `<p class="sub">${esc(reqLine(l.delReq))}</p><div class="row"><button class="danger" id="approve" type="button">Approve deletion</button><button class="ghost" id="keepIt" type="button">Keep</button></div>`
+      : '<p class="sub">Asking puts the learner in “Waiting for your approval”. Nothing is deleted until you approve; after approval it stays restorable for ' + trashDays + ' days.</p>'}
+    ${l.stopped ? `<p class="sub">Sharing stopped on ${fmtTime(Math.floor(l.stopped / 1000))}: their phone sends nothing new.</p>` : ''}</div>
   </div>`;
   paint(box);
   // Chart: one series, one hue; hover or focus a day for its value.
@@ -216,10 +245,9 @@ async function openLearner(id) {
   $('back').onclick = () => renderList();
   $('rename').onclick = async () => { await api('', { op: 'rename', id: l.id, name: $('newName').value }); status('Name saved. The phone picks it up next time it is online.'); await load(); openLearner(l.id); };
   $('hide').onclick = async () => { await api('', { op: 'hide', id: l.id, hidden: !l.hidden }); await load(); };
-  $('del').onclick = async () => {
-    if (!confirm(`Delete all data of ${l.name || 'this learner'} from the server? This cannot be undone.`)) return;
-    await api('', { op: 'delete', id: l.id }); status('Deleted.'); await load();
-  };
+  if ($('del')) $('del').onclick = async () => { await api('', { op: 'delete', id: l.id }); status('Deletion asked. Approve it under “Waiting for your approval”.'); await load(); };
+  if ($('approve')) $('approve').onclick = () => approve(l.id);
+  if ($('keepIt')) $('keepIt').onclick = () => keep(l.id);
   $('mkRestore').onclick = async () => {
     const r = await api('', { op: 'restore', id: l.id });
     const rb = $('restoreBox');

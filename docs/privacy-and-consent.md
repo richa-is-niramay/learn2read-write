@@ -1,6 +1,6 @@
 # Privacy and consent record (DPDP Act)
 
-_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
+_Last updated: 2026-12-26. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
 
 This file records what personal data the app processes, why, and how consent works, so every later change can be checked against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the DPDP Rules. The learner-facing notice is `privacy.html` (Hindi and English); the two must say the same thing.
 
@@ -34,9 +34,9 @@ This file records what personal data the app processes, why, and how consent wor
 
 | Data | Purpose | Kept |
 | --- | --- | --- |
-| Name or nickname they type (optional), colour | Greet them, tell learners apart on the dashboard | While used; deleted after 2 years without use |
+| Name or nickname they type (optional), colour | Greet them, tell learners apart on the dashboard | While used; after 2 years without use a deletion request goes to the owner |
 | Progress: stars, lessons finished, position, learning days, times each reading card was read (since `akshar-v18`) | Never lose progress; restore on a new phone | Same |
-| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, reading card read (card, words tapped for help, time), app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | 6 months (180 days) at most, 4,000 events at most |
+| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, reading card read (card, words tapped for help, time), app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | Whole history while the record is kept (since `akshar-v20`; before: 180 days, 4,000 events) |
 | Random learner id, hash of the phone's secret key | Make sure only that phone (or a restore link) can change the record | While used |
 
 **Never collected:** phone number, location, contacts, photos, voice or recordings, advertising ids, cookies, third-party analytics. The hosting provider may keep IP addresses in short-lived technical logs; the app does not link them to learning data.
@@ -48,9 +48,10 @@ This file records what personal data the app processes, why, and how consent wor
 - First open shows a consent screen **spoken in Haryanvi Hindi**, so a learner who cannot read understands it: what is kept, why (progress never lost, teacher sees where they get stuck), that no phone number or location is taken, that it is for people 18 and over. Green tick = yes, red cross = no. A link opens `privacy.html`.
 - The name screen comes after consent and can be skipped.
 - Learners who said "no" are asked one more time (profile flag `ask2`), then never again by the app itself.
-- **Withdraw:** avatar → shield button → "no". The server copy is deleted at once (`/api/forget`) and a marker stops an old phone re-creating it.
-- **Access, correction, deletion:** the teacher can show, rename or delete a learner from the dashboard. Deletion removes the record completely.
-- **Inactive learners:** records not updated for 2 years are deleted when the dashboard is opened.
+- **Withdraw (since `akshar-v20`):** avatar → shield button → "no". The phone stops sending at once and keeps everything it has. `/api/forget` marks the server copy "sharing stopped" and files a deletion request; nothing is deleted then. "Yes" again on the same phone continues the record and withdraws the request. Spoken reply: "ठीक सै। इब थारा नाम अर थारी पढ़ाई ना भेजी जावैगी।" (your name and learning will not be sent any more).
+- **Deletion needs the owner's approval:** every deletion (learner's "no", the dashboard's Ask to delete, 2 years without use) waits under "Waiting for your approval". Approve moves the record and its history to a trash for 30 days (restorable, "gone" marker stops an old phone re-creating it), then it is removed for good. Keep turns a request down; for a learner's own request the dashboard warns that this needs a lawful reason.
+- **Time limit:** DPDP Act s.6(4), s.8(7) and s.12 give learners the right to withdraw and to have data erased; the 2025 Rules give 90 days to act on such requests. So a request unanswered for 90 days (`DELETE_WAIT_DAYS`) is approved by itself. Owner's choice pending on 2026-12-26; lawyer to confirm the reading.
+- **Access, correction:** the teacher can show or rename a learner from the dashboard.
 
 ## Security measures
 
@@ -76,5 +77,6 @@ Planned features and their privacy notes:
 | --- | --- |
 | 2026-12-15 | Consent screen, sync, learner names and dashboard built (PR #7, live 2026-12-16). |
 | 2026-12-17 | Second ask for learners who said no (PR #9). |
+| 2026-12-26 | Owner's rule: no learning history is deleted without their approval. "No" now stops sending instead of deleting; deletions wait for approval (90-day limit, 30-day trash); learning history is no longer trimmed at 180 days or 4,000 events (older events move to history files). Longer retention, same data, purpose and recipient; asked for by the owner. `privacy.html` and the spoken "no" reply updated. |
 | 2026-12-25 | Reading-card progress added to progress and learning events (consented learners), and card sets to the nameless totals (every phone), at the owner's request that progress keeps being reported for all users. Same purpose, recipient and retention, so consent is not asked again; `privacy.html` updated. |
 | 2026-12-17 | Grievance contact privacy@niramay.me added (PR #10). |

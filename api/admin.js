@@ -2,10 +2,16 @@
 //   GET  ?op=list               all learners, with the last 30 days of learning events
 //   GET  ?op=learner&id=...     one learner with all kept events
 //   GET  ?op=stats              nameless totals from all phones (hidden until STATS_MIN_PHONES phones)
-//   POST {op:'rename', id, name} | {op:'hide', id, hidden} | {op:'delete', id} | {op:'restore', id}
+//   GET  ?op=trash              deleted learners still restorable (removed for good after TRASH_DAYS)
+//   POST {op:'rename', id, name} | {op:'hide', id, hidden} | {op:'restore', id} (new-phone link)
+//        {op:'delete', id}   asks for deletion (waits for approval) | {op:'approve', id} approves it (to trash)
+//        {op:'keep', id}     turns a request down | {op:'untrash', id} brings a learner back from the trash
+// Nothing is ever deleted without an approval here, except: requests unanswered for DELETE_WAIT_DAYS (the law gives
+// learners the right to erasure) and trash older than TRASH_DAYS.
 import {
-  json, readJson, isAdmin, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner,
-  updateLearner, deleteLearner, newCode, saveRestoreCode, INACTIVE_DELETE_DAYS, readStats, STATS_MIN_PHONES
+  json, readJson, isAdmin, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner, readHistory,
+  updateLearner, newCode, saveRestoreCode, readStats, STATS_MIN_PHONES, requestDelete, cancelDelete, approveDelete,
+  restoreFromTrash, listTrash, INACTIVE_REQUEST_DAYS, DELETE_WAIT_DAYS, TRASH_DAYS
 } from './_lib.js';
 
 const view = (rec, sinceS) => {
@@ -19,24 +25,30 @@ export async function GET(request) {
   const u = new URL(request.url), op = u.searchParams.get('op');
   if (op === 'list') {
     const paths = await listLearnerPaths(), sinceS = Math.floor(Date.now() / 1000) - 30 * 86400;
-    const cutoff = Date.now() - INACTIVE_DELETE_DAYS * 86400e3, out = [];
+    const idle = Date.now() - INACTIVE_REQUEST_DAYS * 86400e3, out = [];
+    const due = DELETE_WAIT_DAYS ? Date.now() - DELETE_WAIT_DAYS * 86400e3 : -Infinity;
     // A few at a time, to stay well inside the storage service's rate limits.
     for (let i = 0; i < paths.length; i += 8) {
       const recs = await Promise.all(paths.slice(i, i + 8).map(p => readPath(p.pathname).catch(() => null)));
       for (const [j, r] of recs.entries()) {
         if (!r) continue;
-        if ((r.data.updated || r.data.created || 0) < cutoff) { await deleteLearner(idFromPath(paths[i + j].pathname)); continue; } // retention limit
+        const id = idFromPath(paths[i + j].pathname);
+        if (r.data.delReq && r.data.delReq.at < due) { await approveDelete(id, 'auto'); continue; } // unanswered too long
+        if (!r.data.delReq && (r.data.updated || r.data.created || 0) < idle) { const u = await requestDelete(id, 'idle'); if (!u.response) r.data = u.rec; }
         out.push(view(r.data, sinceS));
       }
     }
-    return json(200, { learners: out, now: Date.now() });
+    return json(200, { learners: out, now: Date.now(), waitDays: DELETE_WAIT_DAYS, trashDays: TRASH_DAYS });
   }
   if (op === 'learner') {
     const id = u.searchParams.get('id');
     if (!isId(id)) return json(400, { error: 'bad id' });
     const r = await readLearner(id);
-    return r ? json(200, { learner: view(r.data) }) : json(404, { error: 'not found' });
+    if (!r) return json(404, { error: 'not found' });
+    const older = await readHistory(r.data); // the whole history, oldest first
+    return json(200, { learner: { ...view(r.data), ev: [...older, ...(r.data.ev || [])] }, waitDays: DELETE_WAIT_DAYS });
   }
+  if (op === 'trash') return json(200, { trash: await listTrash(), trashDays: TRASH_DAYS });
   if (op === 'stats') {
     const t = await readStats();
     // With only a few phones, totals could point to one person, so they stay hidden until enough phones report.
@@ -50,7 +62,10 @@ export async function POST(request) {
   if (!isAdmin(request)) return deny();
   const b = await readJson(request);
   if (!b || !isId(b.id)) return json(400, { error: 'bad request' });
-  if (b.op === 'delete') { await deleteLearner(b.id); return json(200, { ok: true }); }
+  if (b.op === 'delete') { const o = await requestDelete(b.id, 'teacher'); return o.response || json(200, { ok: true }); }
+  if (b.op === 'keep') { const o = await cancelDelete(b.id); return o.response || json(200, { ok: true }); }
+  if (b.op === 'approve') return (await approveDelete(b.id, 'approved')) ? json(200, { ok: true }) : json(404, { error: 'not found' });
+  if (b.op === 'untrash') return (await restoreFromTrash(b.id)) ? json(200, { ok: true }) : json(404, { error: 'not found' });
   if (b.op === 'restore') {
     if (!(await readLearner(b.id))) return json(404, { error: 'not found' });
     const code = newCode();

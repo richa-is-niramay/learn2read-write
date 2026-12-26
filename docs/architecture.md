@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-26 (service worker `akshar-v19`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-26 (service worker `akshar-v20`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -14,7 +14,7 @@ _Last updated: 2026-12-26 (service worker `akshar-v19`). Keep this file current:
  │ sw.js: caches every file          │                    │ Vercel Functions, region bom1     │
  │  (cache-first, versioned)         │  POST /api/sync    │  api/sync.js     progress+events  │
  │                                   ├── only if the ────►│  api/restore.js  new-phone link   │
- │ localStorage: progress, learners, │   learner agreed   │  api/forget.js   delete on "no"   │
+ │ localStorage: progress, learners, │   learner agreed   │  api/forget.js   stop on "no"     │
  │  unsent event queue               │                    │  api/admin.js    dashboard API    │
  └───────────────────────────────────┘                    │        │                         │
                                                           │        ▼                         │
@@ -79,24 +79,26 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 
 | Route | Who calls it | What it does |
 | --- | --- | --- |
-| `POST /api/sync` | Phone, in the background, only with consent | Creates the learner on first call (stores a hash of the phone's 256-bit secret), then merges progress (furthest wins), name (newest wins) and learning events. Returns the merged progress. Answers `410` if the learner was deleted. |
+| `POST /api/sync` | Phone, in the background, only with consent | Creates the learner on first call (stores a hash of the phone's 256-bit secret), then merges progress (furthest wins), name (newest wins) and learning events. Returns the merged progress. Answers `410` if the learner was deleted (the phone then starts a new record, since the learner has said yes again). Sending again after "no" clears "sharing stopped" and the learner's own deletion request. |
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
-| `POST /api/forget` | Phone, when the learner says "no" after "yes" | Deletes the server copy and leaves a "gone" marker so an old phone cannot re-create it. |
+| `POST /api/forget` | Phone, when the learner says "no" after "yes" | Since `akshar-v20`: deletes nothing. Marks the record "sharing stopped" and files a deletion request for the owner's approval. |
 | `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `c` card set finished, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
-| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, delete, make restore link, `op=stats` totals (hidden until 5 phones). Also deletes learners not seen for 2 years. |
+| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, make restore link, `op=stats` totals (hidden until 5 phones), deletion requests: `delete` (ask), `approve` (to trash), `keep` (turn down), `op=trash`, `untrash`. Opening the list files a request for learners not seen for 2 years, approves requests older than 90 days, and removes trash older than 30 days. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):
 
 - `<env>/learners/<id>.json` — token hash, name, colour, progress, events, app version.
 - `<env>/restore/<hash>.json` — one-time restore code, deleted on use.
 - `<env>/gone/<id>` — deletion marker.
+- `<env>/history/<id>/<first time>-<hash>.json` — older learning events, 1,000 per file, moved out once the record holds 5,000 (record keeps the newest 4,000). Named by content, so a retried save writes the same file.
+- `<env>/trash/<id>.json` — approved deletion: record and whole history, kept 30 days for "Bring back".
 - `<env>` is `prod` on the live site and `preview` everywhere else.
 
 **Saving a record:** take the ETag from the Blob API (`head`), read the content, change it, then write only if the record is unchanged (ETag check); three tries, then 409 and the phone keeps its queue. The download's own ETag is not used, because a compressed answer carries a weak one that never matched, and every update to a record over about 1 KB failed with 409 until 2026-12-26. Never saved without the check.
 
 **Sync timing:** on open, after each lesson, when the app is hidden, and at most every 5 minutes while learning. Offline, up to 2,000 events wait in the queue and are sent in batches, one after another, once there is internet.
 
-**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `cr` card read (card, words tapped for help, ms), `cf` card set finished, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. The server keeps 180 days and at most 4,000 per learner.
+**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `cr` card read (card, words tapped for help, ms), `cf` card set finished, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. Nothing is trimmed: the record keeps the newest 4,000 and older ones move to history files (one learner page loads them all). The phone keeps up to 10,000 unsent events (about 400 KB); a single event the server refuses as malformed is the only one dropped.
 
 ## Security
 

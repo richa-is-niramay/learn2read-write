@@ -2,6 +2,12 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-26 — No deletion without the owner's approval; history never trimmed
+- **Why:** tapping ✗ erased a learner's server record and unsent events at once, losing history the owner had said must never be lost.
+- **Decision:** "no" only stops sending; every deletion is a request the owner approves on the dashboard; approved deletions sit in a 30-day trash; learning history moves to history files instead of being trimmed.
+- **Legal limit:** DPDP gives learners the right to withdraw and to erasure, so a request can't be held for ever: approved by itself after 90 days (owner asked to confirm; lawyer to confirm the reading). "Keep" on a learner's own request warns that it needs a lawful reason.
+- **Rejected:** deleting at once on "no" (the old behaviour); requests that wait for ever (likely unlawful).
+
 ## 2026-12-26 — Take the save ETag from the Blob API; never save without the check
 - **Why:** production logs showed a phone uploading 184 to 187 events and getting 409 "busy" on every try, while new records saved fine. Likely cause (not confirmed against the live store): bigger records are served compressed with a weak ETag (`W/"..."`) that never matches on a conditional write.
 - **Decision:** for read-change-write, get the ETag from `head()` (the Blob API) first, then read the content (uncompressed, `W/` stripped as a backstop). If the blob changes in between, the write fails and is retried.
