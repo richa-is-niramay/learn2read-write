@@ -93,3 +93,13 @@ test('big learner records stay updatable (compressed reads gave a weak ETag and 
   assert.ok(!saved.response);
   assert.equal((await L.readLearner(id)).data.ev.length, 202);
 });
+test('two uploads at the same moment both keep their events', async () => {
+  const id = 'CCCCCCCCCCCCCCCCCCCCCC', now = Math.floor(Date.now() / 1000);
+  const add = async ev => L.updateLearner(id, async rec => { await new Promise(r => setTimeout(r, 5)); return { rec: { ...(rec || { v: 1, id, th: 'x', prog: L.cleanProg({}) }), ev: [...(rec?.ev || []), ...ev] } }; });
+  await add(Array.from({ length: 100 }, (_, i) => [now - i, 'a', 1, 2, 1, 900, 0]));
+  globalThis.__weakDiffers = true;
+  const [a, b] = await Promise.all([add([[now, 'le', 1]]), add([[now, 'le', 2]])]);
+  globalThis.__weakDiffers = false;
+  assert.ok(!a.response && !b.response);
+  assert.equal((await L.readLearner(id)).data.ev.length, 102);
+});

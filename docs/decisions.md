@@ -2,10 +2,10 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
-## 2026-12-26 — Save learner records even when the conditional write keeps failing
+## 2026-12-26 — Take the save ETag from the Blob API; never save without the check
 - **Why:** production logs showed a phone uploading 184 to 187 events and getting 409 "busy" on every try, while new records saved fine. Likely cause (not confirmed against the live store): bigger records are served compressed with a weak ETag (`W/"..."`) that never matches on a conditional write.
-- **Decision:** read blobs with `accept-encoding: identity`, strip `W/`, and after three failed conditional writes save once unconditionally.
-- **Trade-off:** if two phones write the same learner at the same instant, one batch of events can be lost; progress itself merges to the furthest point. Accepted, because refusing forever lost far more.
+- **Decision:** for read-change-write, get the ETag from `head()` (the Blob API) first, then read the content (uncompressed, `W/` stripped as a backstop). If the blob changes in between, the write fails and is retried.
+- **Rejected:** saving once without the check after three refusals (first draft of PR 18): it could overwrite events another upload had just added, and the owner wants no history lost.
 - **Rejected:** client-side retries or new keys (the phone was already doing the right thing).
 
 ## 2026-12-25 — Read-and-reveal cards, reading wall, learning days that never reset

@@ -8,7 +8,7 @@
 //   <env>/gone/<id>            marker that a learner asked to be deleted, so an old phone cannot re-create them
 //   <env>/stats/totals.json    nameless totals from all phones (no id, no name, nothing per request); see api/stats.js
 // <env> is "prod" on the live site and "preview" elsewhere, so tests never mix with real learners.
-import { get, put, del, list, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, del, list, BlobPreconditionFailedError, BlobNotFoundError } from '@vercel/blob';
 import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 
 export const ENV = process.env.VERCEL_ENV === 'production' ? 'prod' : 'preview';
@@ -134,6 +134,17 @@ async function readBlob(pathname) {
   const text = await new Response(r.stream).text();
   try { return { data: JSON.parse(text), etag: (r.blob.etag || '').replace(/^W\//, '') }; } catch { return null; }
 }
+// For read-change-write: takes the ETag from the Blob API (head), not from the download, then reads the content. If the
+// blob changes in between, the content is newer than the ETag, so the conditional write fails and is retried: nothing a
+// concurrent save added can be overwritten.
+async function readForWrite(pathname) {
+  let etag = null;
+  try { etag = (await head(pathname)).etag || null; }
+  catch (e) { if (!(e instanceof BlobNotFoundError) && !/not.?found|does not exist/i.test(String(e?.message))) throw e; }
+  const r = await readBlob(pathname);
+  if (!r) return null;
+  return { data: r.data, etag: etag || r.etag };
+}
 const writeBlob = (pathname, data, opts = {}) => put(pathname, JSON.stringify(data), {
   access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ...opts
 });
@@ -149,23 +160,17 @@ export async function deleteLearner(id) {
 export async function updateLearner(id, fn) {
   let lastWeak = null;
   for (let tries = 0; tries < 3; tries++) {
-    const cur = await readLearner(id);
+    const cur = await readForWrite(LEARNER(id));
     if (cur) lastWeak = /^W\//.test(cur.etag || '');
     const next = await fn(cur ? cur.data : null);
     if (!next || next.response) return next;
     try { await writeLearner(next.rec, cur?.etag); return next; }
     catch (e) { if (!(e instanceof BlobPreconditionFailedError) && !/precondition|already exists/i.test(String(e?.message))) throw e; }
   }
-  // Three conditional writes in a row failed. Two phones writing the same learner at the same moment is very rare, and
-  // progress merges keep the furthest point anyway, so save once more without the condition rather than refuse the
-  // phone forever (a stored ETag that never matches made every later upload fail with 409).
-  console.log(JSON.stringify({ route: 'update', status: 'unconditional', weakEtag: lastWeak })); // outcome only, no ids
-  const cur = await readLearner(id);
-  const next = await fn(cur ? cur.data : null);
-  if (!next || next.response) return next;
-  if (!cur) return { response: json(409, { error: 'busy' }) };
-  await writeBlob(LEARNER(next.rec.id), next.rec);
-  return next;
+  // Never save without the check: that could overwrite events another upload just added. The phone keeps its queue
+  // and tries again later.
+  console.log(JSON.stringify({ route: 'update', status: 409, weakEtag: lastWeak })); // outcome only, no ids
+  return { response: json(409, { error: 'busy' }) };
 }
 export async function listLearnerPaths() {
   const out = []; let cursor;
@@ -242,7 +247,7 @@ export function addStats(t, items) {
 export const readStats = async () => (await readBlob(STATS))?.data || emptyStats();
 export async function updateStats(items) {
   for (let tries = 0; tries < 4; tries++) {
-    const cur = await readBlob(STATS);
+    const cur = await readForWrite(STATS);
     const next = addStats(cur ? cur.data : emptyStats(), items);
     try { await writeBlob(STATS, next, cur ? { ifMatch: cur.etag } : { allowOverwrite: false }); return true; }
     catch (e) { if (!(e instanceof BlobPreconditionFailedError) && !/precondition|already exists/i.test(String(e?.message))) throw e; }

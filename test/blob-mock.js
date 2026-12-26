@@ -2,6 +2,12 @@
 const store = globalThis.__blobs ||= new Map();
 let n = 0;
 export class BlobPreconditionFailedError extends Error {}
+export class BlobNotFoundError extends Error {}
+export async function head(pathname) {
+  const b = store.get(pathname);
+  if (!b) throw new BlobNotFoundError('not found');
+  return { pathname, etag: b.etag };
+}
 export async function put(pathname, body, o = {}) {
   const cur = store.get(pathname);
   if (o.ifMatch !== undefined && (!cur || cur.etag !== o.ifMatch)) throw new BlobPreconditionFailedError('precondition');
