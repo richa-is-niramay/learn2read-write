@@ -695,7 +695,7 @@ const renderConsent=()=>{
  $('hear').onclick=()=>{$('hear').classList.remove('pulse');say(current.prompt)};
  const after=()=>{if(!p.name){afterName='map';toScreen('name');return true}toScreen('map');return false};
  $('yes').onclick=()=>{const was=p.ok;p.ask2=1;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
- $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। थारा नाम अर थारी पढ़ाई बस इसे फोन पै रहवैगी।','Theek sai. Thaara naam ar thaari padhaai bas ise phone pai rahvaigi.']])};
+ $('no').onclick=()=>{p.ask2=1;if(p.ok===1)stopSharing(p);else{p.ok=0;saveProf()}if(!after())say([['ठीक सै। इब थारा नाम अर थारी पढ़ाई ना भेजी जावैगी।','Theek sai. Ib thaara naam ar thaari padhaai na bheji jaavaigi.']])};
  say(current.prompt);
 };
 const renderName=()=>{
@@ -970,7 +970,7 @@ const restoreFromLink=()=>{
 // le lesson finished, pe practice round finished, ce check finished (lesson, passed, wrong), q left a lesson early (lesson, step, ms),
 // h tapped "hear again" (lesson, step), i stuck 9 s with no tap (lesson, step), bg app put away mid-lesson (lesson, step),
 // cr card read (card, words tapped for help, ms), cf set of cards finished (cards), sw switched learner, e app error (message only).
-const QMAX=2000; // weeks of offline learning; sent in batches once there is internet
+const QMAX=10000; // months of offline learning (about 400 KB); sent in batches once there is internet
 const qKey=p=>'akshar-q:'+p.pid;
 const readQ=p=>{try{const q=JSON.parse(localStorage.getItem(qKey(p))||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
 const track=(k,...a)=>{const p=P();if(p.ok!==1)return;
@@ -1006,13 +1006,16 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v19';
+const APP_V='akshar-v20';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
  if(syncing||!navigator.onLine||!/^https?:$/.test(location.protocol))return;
  const p=P();
- // A learner who said "no" after "yes": delete the server copy first.
+ // A learner who said "no" after "yes": tell the server once that sharing stopped. Nothing is deleted: the request
+ // waits for the teacher's approval, and the phone keeps its key, progress and unsent events ("yes" again continues).
+ if(p.stop&&p.ok!==1&&p.sid&&p.tok){syncing=true;try{const r=await post('/api/forget',{id:p.sid,tok:p.tok},keep);if(r.ok||r.status===401||r.status===404){p.stop=0;saveProf()}}catch(e){}syncing=false;return}
+ // Left over from older versions (they cleared the key on "no"): the server now only marks it as stopped.
  if(p.del){syncing=true;try{const r=await post('/api/forget',{id:p.del.sid,tok:p.del.tok},keep);if(r.ok||r.status===401){p.del=null;saveProf()}}catch(e){}syncing=false;return}
  if(p.ok!==1)return;
  // A learner who said yes but has no server key (older versions cleared it after a refused key and then went
@@ -1024,7 +1027,8 @@ async function sync(force,keep){
  syncing=true;lastSync=Date.now();const sent=batchSize(q),wasDirty=dirty;dirty=false;
  try{
   const r=await post('/api/sync',{id:p.sid,tok:p.tok,name:p.name,nameAt:p.nameAt,pic:p.pic,prog:progObj(),ev:q.slice(0,sent),app:APP_V},keep);
-  if(r.status===410){p.sid='';p.tok='';p.ok=0;saveProf();return} // deleted at their request: keep learning here, stop sending
+  // The old record was deleted after an approved request, and the learner has said yes again since: start a new one.
+  if(r.status===410){p.sid=rid(16);p.tok=rid(32);saveProf();dirty=true;setTimeout(()=>sync(true),2000);return}
   if(r.status===401){
    // The server no longer accepts this phone's key (for example after a restore link was used elsewhere). The learner
    // still said yes, so start a fresh record instead of going silent while the screen shows sharing is on.
@@ -1032,7 +1036,7 @@ async function sync(force,keep){
   if(!r.ok){
    failed(p,r.status);
    // A batch the server refuses (400) would be refused forever and block all later sending: drop those events, keep the progress.
-   if(r.status===400&&sent){const left=readQ(p).slice(sent);try{localStorage.setItem(qKey(p),JSON.stringify(left))}catch(e){}}
+   if(r.status===400&&sent===1){const left=readQ(p).slice(sent);try{localStorage.setItem(qKey(p),JSON.stringify(left))}catch(e){}}
    dirty=true;return}
   if(p.sf){track('sf',Math.floor((Date.now()-p.sf.t)/864e5),p.sf.n,p.sf.st);p.sf=null;saveProf()}
   const d=await r.json();
@@ -1047,6 +1051,7 @@ async function sync(force,keep){
  }catch(e){failed(p,0);dirty=dirty||wasDirty}
  finally{syncing=false}
 }
+// A refused batch of several events is not dropped (the server only refuses a malformed body); a single refused event is.
 // Events per upload: at most 300 and about 24 KB, well inside the server's 48 KB limit.
 const batchSize=q=>{let n=0,b=0;while(n<q.length&&n<300){b+=JSON.stringify(q[n]).length+1;if(b>24e3)break;n++}return n};
 // Failed uploads are remembered on the phone and reported once an upload works again (event sf), so the dashboard shows gaps.
@@ -1057,8 +1062,9 @@ document.addEventListener('visibilitychange',()=>{
  else sync(false)});
 setInterval(()=>{if(document.visibilityState==='visible')sync(false)},60e3);
 // Asking the browser to keep this site's data: also done for learners who use the app in the browser tab.
-const startSharing=p=>{p.ok=1;if(!p.sid){p.sid=rid(16);p.tok=rid(32)}p.del=null;saveProf();keepSafe();dirty=true};
-const stopSharing=p=>{if(p.sid&&p.tok)p.del={sid:p.sid,tok:p.tok};p.ok=0;p.sid='';p.tok='';saveProf();try{localStorage.removeItem(qKey(p))}catch(e){}sync(true)};
+const startSharing=p=>{p.ok=1;p.stop=0;if(!p.sid){p.sid=rid(16);p.tok=rid(32)}p.del=null;saveProf();keepSafe();dirty=true};
+// "No" after "yes": stop sending. Nothing is erased, on the phone or on the server (deletion needs the teacher's approval).
+const stopSharing=p=>{p.ok=0;p.stop=1;saveProf();sync(true)};
 
 // ---- restore on a new phone with the teacher's one-time link (#c=CODE) ----
 let restoring=null;

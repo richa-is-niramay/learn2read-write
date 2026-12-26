@@ -2,6 +2,18 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-26 — No deletion without the owner's approval; history never trimmed
+- **Why:** tapping ✗ erased a learner's server record and unsent events at once, losing history the owner had said must never be lost.
+- **Decision:** "no" only stops sending; every deletion is a request the owner approves on the dashboard; approved deletions sit in a 30-day trash; learning history moves to history files instead of being trimmed.
+- **Legal limit:** DPDP gives learners the right to withdraw and to erasure, and the 2025 Rules give 90 days to act. I recommended auto-approval after 90 days; the owner chose that requests never expire, knowing the legal risk. The dashboard shows days left and an overdue warning. "Keep" on a learner's own request warns that it needs a lawful reason. Lawyer to confirm.
+- **Rejected:** deleting at once on "no" (the old behaviour); auto-approval after 90 days (owner's choice).
+
+## 2026-12-26 — Take the save ETag from the Blob API; never save without the check
+- **Why:** production logs showed a phone uploading 184 to 187 events and getting 409 "busy" on every try, while new records saved fine. Likely cause (not confirmed against the live store): bigger records are served compressed with a weak ETag (`W/"..."`) that never matches on a conditional write.
+- **Decision:** for read-change-write, get the ETag from `head()` (the Blob API) first, then read the content (uncompressed, `W/` stripped as a backstop). If the blob changes in between, the write fails and is retried.
+- **Rejected:** saving once without the check after three refusals (first draft of PR 18): it could overwrite events another upload had just added, and the owner wants no history lost.
+- **Rejected:** client-side retries or new keys (the phone was already doing the right thing).
+
 ## 2026-12-25 — Read-and-reveal cards, reading wall, learning days that never reset
 - **Why:** learners were not coming back. Learning to read pays off in months while short videos pay off in seconds, so reading itself needs a reward within a minute of opening. Chosen by the owner from a ranked list.
 - **Decision:** cards show 2 to 6 words from taught letters, then a picture after a swipe or tap. About 4 of every 10 help people avoid being cheated (bills, prices, OTP, PIN). The map shows words readable and total learning days instead of stars and a streak; stars and the streak are still stored and shown to the teacher.

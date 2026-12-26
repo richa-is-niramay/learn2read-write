@@ -3,7 +3,7 @@
 // The first call creates the learner; later calls must carry the same secret token.
 import {
   json, readJson, isId, isTok, sha256, sameSecret, cleanProg, mergeProg, cleanName, cleanEvents,
-  updateLearner, isGone, publicView, MAX_EVENTS_KEPT
+  updateLearner, isGone, publicView, archiveOld
 } from './_lib.js';
 
 export async function POST(request) {
@@ -23,10 +23,13 @@ export async function POST(request) {
     } else if (!sameSecret(rec.th, sha256(b.tok))) {
       return { response: json(401, { error: 'not allowed' }) };
     }
+    // Sending again after "no" means the learner said yes again: sharing is back on and their own request is withdrawn.
+    if (rec.stopped) { delete rec.stopped; if (rec.delReq?.by === 'learner') delete rec.delReq; }
     rec.prog = mergeProg(cleanProg(rec.prog), prog);
     if (nameAt > (rec.nameAt || 0)) { rec.name = name; rec.nameAt = nameAt; rec.pic = pic; }
-    // Learning events are kept for 180 days at most, and never more than MAX_EVENTS_KEPT.
-    rec.ev = [...(rec.ev || []), ...events].filter(e => e[0] >= nowS - 180 * 86400).slice(-MAX_EVENTS_KEPT);
+    // Learning history is never trimmed: the oldest events move to history files once the record grows.
+    rec.ev = [...(rec.ev || []), ...events];
+    await archiveOld(rec);
     rec.updated = Date.now();
     if (app) rec.app = app;
     return { rec };

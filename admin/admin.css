@@ -54,3 +54,8 @@ td.nw{white-space:nowrap}
 #totals th,#totals td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
 #totals th{color:var(--ink2);font-weight:600;font-size:12px}
 #totals .n{text-align:right;font-variant-numeric:tabular-nums}
+/* deletion requests and the trash: full width above the learner cards */
+#list > .card{grid-column:1/-1}
+.ask{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line,#e5e5e5)}
+.asks{border-left:4px solid var(--warn)}
+details.card summary{cursor:pointer;font-weight:600}

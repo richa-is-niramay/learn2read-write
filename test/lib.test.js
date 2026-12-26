@@ -81,3 +81,75 @@ test('app version, service worker version and offline file list agree', () => {
   const v = /VERSION = '([^']+)'/.exec(read('sw.js'))[1];
   assert.ok(read('js/app.js').includes(`APP_V='${v}'`)); assert.ok(read('sw.js').includes("'js/cards.js'"));
 });
+test('big learner records stay updatable (compressed reads gave a weak ETag and every save failed with 409)', async () => {
+  const id = 'BBBBBBBBBBBBBBBBBBBBBB', now = Math.floor(Date.now() / 1000);
+  const big = Array.from({ length: 200 }, (_, i) => [now - i, 'a', 1, 2, 1, 900, 0]);
+  const add = async ev => L.updateLearner(id, async rec => ({ rec: { ...(rec || { v: 1, id, th: 'x', prog: L.cleanProg({}) }), ev: [...(rec?.ev || []), ...ev] } }));
+  assert.ok(!(await add(big)).response);            // create
+  assert.ok(!(await add([[now, 'le', 1]])).response); // update a record well over 1 KB
+  globalThis.__weakDiffers = true;                 // even a tag that never matches must not block saving
+  const saved = await add([[now, 'le', 2]]);
+  globalThis.__weakDiffers = false;
+  assert.ok(!saved.response);
+  assert.equal((await L.readLearner(id)).data.ev.length, 202);
+});
+test('two uploads at the same moment both keep their events', async () => {
+  const id = 'CCCCCCCCCCCCCCCCCCCCCC', now = Math.floor(Date.now() / 1000);
+  const add = async ev => L.updateLearner(id, async rec => { await new Promise(r => setTimeout(r, 5)); return { rec: { ...(rec || { v: 1, id, th: 'x', prog: L.cleanProg({}) }), ev: [...(rec?.ev || []), ...ev] } }; });
+  await add(Array.from({ length: 100 }, (_, i) => [now - i, 'a', 1, 2, 1, 900, 0]));
+  globalThis.__weakDiffers = true;
+  const [a, b] = await Promise.all([add([[now, 'le', 1]]), add([[now, 'le', 2]])]);
+  globalThis.__weakDiffers = false;
+  assert.ok(!a.response && !b.response);
+  assert.equal((await L.readLearner(id)).data.ev.length, 102);
+});
+const call = async (mod, body, admin) => {
+  const m = await import(`../api/${mod}.js`);
+  const req = new Request('http://x/api/' + mod + (typeof body === 'string' ? body : ''), typeof body === 'string'
+    ? { headers: { 'X-Admin-Key': process.env.ADMIN_KEY } }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json', ...(admin ? { 'X-Admin-Key': process.env.ADMIN_KEY } : {}) }, body: JSON.stringify(body) });
+  const r = await (typeof body === 'string' ? m.GET(req) : m.POST(req));
+  return { status: r.status, d: await r.json() };
+};
+test('"no" after "yes" deletes nothing; approval moves to a restorable trash; history is never trimmed', async () => {
+  process.env.ADMIN_KEY ||= 'test-admin-key-0123456789';
+  const id = 'DDDDDDDDDDDDDDDDDDDDDD', tok = 'T'.repeat(43), now = Math.floor(Date.now() / 1000);
+  // 6,000 events in batches of 300: none dropped, older ones moved to history files.
+  for (let i = 0; i < 20; i++) {
+    const ev = Array.from({ length: 300 }, (_, j) => [now - 40 * 86400 + i * 300 + j, 'h', 1, 2]);
+    assert.equal((await call('sync', { id, tok, prog: {}, ev })).status, 200);
+  }
+  let rec = (await L.readLearner(id)).data;
+  assert.ok(rec.ev.length <= L.RECENT_EVENTS + L.ARCHIVE_CHUNK && rec.hist.length >= 1);
+  let one = await call('admin', `?op=learner&id=${id}`);
+  assert.equal(one.d.learner.ev.length, 6000);
+  // Learner says no: record stays, marked stopped, with a request.
+  assert.equal((await call('forget', { id, tok })).status, 200);
+  rec = (await L.readLearner(id)).data;
+  assert.ok(rec.stopped && rec.delReq.by === 'learner');
+  // Says yes again on the same phone: same record continues, request withdrawn.
+  assert.equal((await call('sync', { id, tok, prog: {}, ev: [[now, 'le', 1]] })).status, 200);
+  rec = (await L.readLearner(id)).data;
+  assert.ok(!rec.stopped && !rec.delReq);
+  // Teacher asks, approves: gone from the list, in the trash, old key refused with 410; bring back restores all of it.
+  await call('admin', { op: 'delete', id }, true);
+  assert.ok((await L.readLearner(id)).data.delReq);
+  await call('admin', { op: 'approve', id }, true);
+  assert.equal(await L.readLearner(id), null);
+  assert.equal((await call('admin', '?op=trash')).d.trash.filter(t => t.id === id).length, 1);
+  assert.equal((await call('sync', { id, tok, prog: {}, ev: [] })).status, 410);
+  await call('admin', { op: 'untrash', id }, true);
+  one = await call('admin', `?op=learner&id=${id}`);
+  assert.equal(one.d.learner.ev.length, 6001);
+  assert.equal((await call('sync', { id, tok, prog: {}, ev: [] })).status, 200);
+});
+test('an old request is never deleted by itself (owner\'s choice); an idle learner only gets a request', async () => {
+  const id = 'EEEEEEEEEEEEEEEEEEEEEE', id2 = 'FFFFFFFFFFFFFFFFFFFFFF';
+  await L.writeLearner({ v: 1, id, th: 'x', prog: L.cleanProg({}), ev: [], updated: Date.now(), delReq: { at: Date.now() - 400 * 864e5, by: 'learner' } });
+  await L.writeLearner({ v: 1, id: id2, th: 'x', prog: L.cleanProg({}), ev: [], updated: Date.now() - (L.INACTIVE_REQUEST_DAYS + 1) * 864e5 });
+  const list = await call('admin', '?op=list');
+  assert.equal(L.DELETE_WAIT_DAYS, null);
+  assert.ok(list.d.learners.some(l => l.id === id));
+  assert.equal(list.d.learners.find(l => l.id === id2).delReq.by, 'idle');
+  assert.ok((await L.readLearner(id2)).data);
+});
