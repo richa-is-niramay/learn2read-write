@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-26 (service worker `akshar-v19`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-26 (service worker `akshar-v20`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -48,7 +48,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 ## Front end
 
 - **Screens:** consent → name → journey map → lesson steps → lesson end. A "who is learning" screen switches learners on a shared phone.
-- **Lessons are data.** Each lesson in the `LESSONS` array has `steps`, a map icon and picture, a spoken "done" line, and a `practice()` generator for extra rounds and the skip-ahead check. Steps are plain objects with a type `t`: `intro`, `choose`, `matra`, `build`, `type`, `end` (plus `checkstart`/`checkend` for the skip-ahead check). Helpers build them; see [lesson-authoring.md](lesson-authoring.md).
+- **Lessons are data.** Each lesson in the `LESSONS` array has `steps`, a map icon and picture, a spoken "done" line, and a `practice()` generator for the skip-ahead check; "one more round" calls `morePractice(n)`, which mixes 2 steps from earlier finished lessons into it. Steps are plain objects with a type `t`: `intro`, `choose`, `matra`, `build`, `type`, `end` (plus `checkstart`/`checkend` for the skip-ahead check). Helpers build them; see [lesson-authoring.md](lesson-authoring.md).
 - **Cards and wall:** two side screens opened from the map (`screen` = `cards` or `wall`, `state.step` = -1). A set holds up to 10 least-read cards from finished lessons, about 4 of them useful ones; the button appears once 5 cards are open. The wall lists words from lesson progress (`readable()`), so nothing extra is stored.
 - **Voice:** the phone's own `speechSynthesis` with a Hindi voice, falling back to romanised Hindi on an English voice. Every spoken line is a pair `[hindi, romanised]`. Taught letters and syllables are spoken alone at rate 0.5 (letters are sent as कअ / "kah" so voices do not clip them), with an 800 ms pause after a letter and 300 ms between lines; ordinary talk runs at 0.82. Sets `HI_SYL`, `ROMAN_LETTERS` and `NOT_SYL` decide what counts as a letter.
 - **Errorless learning:** a wrong choice fades and the hint replays. After 9 seconds idle the prompt replays.

@@ -1,6 +1,6 @@
 # Lesson authoring guide
 
-_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-26. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 How to add the next lesson to `js/app.js` without breaking voice, progress or offline use. Read [lessons.md](lessons.md) first for what comes next.
 
@@ -47,9 +47,14 @@ Step helpers (all return plain step objects):
 | `wRead(x,set)` | Read a word, tap its picture. |
 | `typeStep(x,seq,hint,keys)` | Type the word on a 6-key pad. |
 | `enIntro(x)` / `enRead(x,set)` | English whole word. |
-| `signStep(x,set,cls,tap,prompt,after)` | Read a board. `cls`: `stall`, `bank`, `road`, `en`. |
+| `signStep(x,set,cls,tap,prompt,after)` | Read a board. `cls`: `stall`, `bank`, `road`, `rail` (yellow station board), `hosp`, `en`. |
+| `wordSteps(arr,set)` | Build + read steps for every word in `arr`. |
+| `earWord(x,set,prompt,after)` | Hear a word, tap it among written words (bus boards, place names). |
+| `numStep(text,opts,ok,prompt,after)` | Read a board with numbers (address, dose), tap the right number. |
 
-Then add the lesson to `LESSONS` with `steps`, `icon` (short text for the map stop), `pic`, a spoken `done` line and a `practice()` that returns 6 shuffled steps.
+`matraStep` also teaches joins: `matraStep('स','्','स्',…)` for the half letter, `matraStep('प','्र','प्र',…)` for र under a letter, `matraStep('र्','म','र्म',…)` for र on top. Long words (6 or more wide letters) get a smaller font automatically (`isLong`).
+
+Then add the lesson to `LESSONS` with `steps`, `icon` (short text for the map stop), `pic`, a spoken `done` line and a `practice()` that returns 6 shuffled steps from that lesson only (the skip-ahead check uses it). "One more round" uses `morePractice(n)`, which adds 2 steps from earlier finished lessons.
 
 ## Reading cards (`js/cards.js`)
 
@@ -69,7 +74,7 @@ Then add the lesson to `LESSONS` with `steps`, `icon` (short text for the map st
 6. Update the docs: [lessons.md](lessons.md), [changelog.md](changelog.md), the README lesson list, and [architecture.md](architecture.md) if a new step type or helper was added.
 7. Open a PR. Merging to `main` deploys to learners, so merge only when the project owner says so.
 
-## Joined letters (next lesson) tips
+## Joined letters tips (used in lessons 10 to 13)
 
 - Devanagari joins (स्ट, स्प, प्र, ट्र) are best taught as "half letter + full letter". Show the half form next to the full letter first.
 - Split build parts where a reader would pause: स्टे-श-न, अ-स्प-ता-ल, प्र-वे-श.
