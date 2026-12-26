@@ -40,6 +40,13 @@ The whole app is about 250 KB, downloaded once.
 - Lesson 7: भ छ, the े ै signs and the bindi ं, then बैंक, पैसा, बंद, रेल; English BANK and PIN; a bank board and a बंद shutter.
 - Lesson 8: थ ध ड़ and the ो ौ signs, then सड़क, गाड़ी, चौक, थाना; English STOP and POLICE; a थाना board and a चौक road sign.
 - Lesson 9: a walk through the market. No new letters: 12 Hindi boards and 8 English boards from lessons 1 to 8, mixed.
+- Lesson 10: half letters (स्ट स्प स्त स्क) with ठ ढ अ, then स्टेशन, अस्पताल, रास्ता, स्कूल; English HOSPITAL and TOILET; a railway station board and a hospital board.
+- Lesson 11: र in joins (प्र ट्र र्म), then प्रवेश, निकास, ट्रेन, धर्मशाला, शौचालय; English ENTRY and EXIT; entry, exit and toilet boards.
+- Lesson 12: झ ष and the dot under ज (ज़), then गली, मकान, बाएं, दाएं, बाज़ार; reading house and lane numbers; finding the right bus board (हरिद्वार, ऋषिकेश, देहरादून) by ear; English ONE WAY and NO PARKING.
+- Lesson 13: medicine labels: त्र and श्री, then गोली, सुबह, शाम, रात, मात्रा, ठंडा; how many tablets a day; English EXP and MRP.
+- Lesson 14: a travel review: 14 boards from lessons 10 to 13, English boards, a bus board, an address and a dose.
+
+"One more round" at the end of a lesson mixes 2 questions from earlier finished lessons into the 6, so long sessions keep revisiting old words.
 
 Mistakes only fade the wrong option and replay the prompt.
 

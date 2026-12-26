@@ -70,6 +70,8 @@ const W=[
 const wPic=x=>({id:x.p,pic:x.p,label:x.w});
 const syFind=(s,set=SY)=>({t:'choose',head:{kind:'ear',tap:[[s.k,s.st]]},opts:()=>{const base=s.k[0],o=set.filter(y=>y!==s&&(y.k[0]===base||y.k.length===2));return [s,...shuffle(o).slice(0,2)].map(y=>({id:y.k,text:y.k,label:'अक्षर'}))},ok:s.k,
  prompt:[[s.k+'... '+s.k+' कित सै? हाथ लगाओ।',`${s.st}... ${s.st} kit sai? Haath lagaao.`]],after:[['यो सै '+s.k+'!',`Yo sai ${s.st}!`]]});
+// Long words (6 or more letters that take up width, such as अस्पताल, धर्मशाला) get a smaller font so they fit small phones.
+const isLong=w=>w.replace(/[\u0900-\u0903\u093C\u0941-\u0948\u094D]/g,'').length>=6;
 const wRead=(x,set=W)=>({t:'choose',head:{kind:'tile',wide:1,text:x.w,tap:[...x.parts,[x.w,x.wt]]},opts:()=>pickN(set,x,2).map(wPic),ok:x.p,
  prompt:[['के लिख्या सै? पढ़ कै सही फोटू पै हाथ लगाओ।','Ke likhya sai? Padh kai sahi photu pai haath lagaao.']],after:[[x.w+'!',x.wt+'!']]});
 const L2=[
@@ -352,6 +354,174 @@ const L9=[
 const CLS=['bank','','stall','bank','stall','','road','bank','road','stall','','road'];
 let ei=0;RV.forEach((x,n)=>{L9.push(rvSign(x,CLS[n]));if(n%3===2)L9.push(enRead(RVEN[ei++],RVEN),enRead(RVEN[ei++],RVEN))});
 
+// Pictures for lessons 10 to 14 (signboards, addresses, medicine). Drawn here, no outside images.
+const S5='stroke="#1d1a4d" stroke-width="5" stroke-linejoin="round"',S4='stroke="#1d1a4d" stroke-width="4" stroke-linejoin="round"';
+Object.assign(PIC,{
+cart:`<svg viewBox="0 0 120 120"><path d="M10 50h82l-6 36H18z" fill="#c07a3a" ${S5}/><g ${S4}><circle cx="28" cy="40" r="10" fill="#ff8a1d"/><circle cx="48" cy="38" r="11" fill="#e8251a"/><circle cx="68" cy="40" r="10" fill="#1f9d55"/><circle cx="84" cy="42" r="8" fill="#ffd23f"/></g><path d="M92 58h20" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/><g fill="#2b2b2b" ${S4}><circle cx="32" cy="98" r="12"/><circle cx="76" cy="98" r="12"/></g></svg>`,
+drum:`<svg viewBox="0 0 120 120"><path d="M18 40v40q0 14 42 14t42-14V40" fill="#e8251a" ${S5}/><ellipse cx="60" cy="40" rx="42" ry="14" fill="#f4e3c2" ${S5}/><path d="M22 48l16 40M44 52l10 40M76 52l-10 40M98 48 82 88" stroke="#ffd23f" stroke-width="4"/><path d="M90 6 70 30M30 6l20 24" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/></svg>`,
+station:`<svg viewBox="0 0 120 120"><path d="M8 44 60 18l52 26z" fill="#c0601a" ${S5}/><rect x="14" y="44" width="92" height="56" fill="#ffd23f" ${S5}/><rect x="28" y="54" width="64" height="16" fill="#fff" ${S4}/><path d="M36 62h48" stroke="#1d1a4d" stroke-width="4" stroke-linecap="round"/><rect x="48" y="76" width="24" height="24" fill="#c07a3a" ${S4}/><circle cx="60" cy="34" r="7" fill="#fff" ${S4}/><path d="M4 106h112M4 114h112" stroke="#1d1a4d" stroke-width="4"/><path d="M14 102v16M34 102v16M54 102v16M74 102v16M94 102v16" stroke="#8b5a2b" stroke-width="4"/></svg>`,
+hospital:`<svg viewBox="0 0 120 120"><rect x="16" y="22" width="88" height="86" fill="#fffaf0" ${S5}/><rect x="42" y="30" width="36" height="36" rx="4" fill="#e8251a" ${S4}/><path d="M60 38v20M50 48h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g fill="#9fd8ff" ${S4}><rect x="24" y="74" width="14" height="14"/><rect x="82" y="74" width="14" height="14"/></g><rect x="48" y="78" width="24" height="30" fill="#1257b8" ${S4}/><path d="M4 108h112" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+path:`<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="14" fill="#9fd29a"/><path d="M40 116q-10-30 30-46t20-62h-20q10 40-24 54T22 116z" fill="#e0c08a" ${S4}/><path d="M48 112q-6-22 22-36" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle cx="96" cy="86" r="12" fill="#1f9d55" ${S4}/><circle cx="20" cy="30" r="10" fill="#1f9d55" ${S4}/></svg>`,
+school:`<svg viewBox="0 0 120 120"><path d="M60 8v22" stroke="#1d1a4d" stroke-width="4"/><path d="M60 8h24l-6 7 6 7H60" fill="#ff8a1d" stroke="#1d1a4d" stroke-width="3" stroke-linejoin="round"/><path d="M10 54 60 30l50 24z" fill="#1257b8" ${S5}/><rect x="16" y="54" width="88" height="54" fill="#ffe7b0" ${S5}/><g fill="#9fd8ff" ${S4}><rect x="24" y="64" width="16" height="16"/><rect x="80" y="64" width="16" height="16"/></g><rect x="50" y="70" width="20" height="38" fill="#c07a3a" ${S4}/><circle cx="60" cy="46" r="5" fill="#ffd23f"/><path d="M4 108h112" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+toilet:`<svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="12" fill="#1257b8" ${S5}/><path d="M60 18v84" stroke="#fff" stroke-width="4"/><g fill="#fff"><circle cx="34" cy="30" r="8"/><path d="M24 42h20v28h-4v28h-12V70h-4z"/><circle cx="86" cy="30" r="8"/><path d="M78 42h16l8 34H90v22H82V76H70z"/></g></svg>`,
+entry:`<svg viewBox="0 0 120 120"><rect x="56" y="10" width="54" height="100" fill="#c07a3a" ${S5}/><rect x="64" y="20" width="38" height="90" fill="#ffe7b0" ${S4}/><path d="M8 60h52M40 42l20 18-20 18" fill="none" stroke="#1f9d55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+exit:`<svg viewBox="0 0 120 120"><rect x="10" y="10" width="54" height="100" fill="#c07a3a" ${S5}/><rect x="18" y="20" width="38" height="90" fill="#ffe7b0" ${S4}/><path d="M50 60h60M90 42l20 18-20 18" fill="none" stroke="#e8251a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+inn:`<svg viewBox="0 0 120 120"><path d="M60 8q22 0 22 22H38q0-22 22-22z" fill="#ff8a1d" ${S4}/><path d="M60 2v6" stroke="#1d1a4d" stroke-width="4"/><rect x="16" y="30" width="88" height="78" fill="#fffaf0" ${S5}/><g fill="#9fd8ff" ${S4}><path d="M26 46h16v14H26zM52 46h16v14H52zM78 46h16v14H78z"/></g><path d="M48 108V82a12 12 0 0 1 24 0v26" fill="#c07a3a" ${S4}/><path d="M4 108h112" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`,
+flag:`<svg viewBox="0 0 120 120"><path d="M24 8v104" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/><rect x="28" y="14" width="78" height="20" fill="#ff8a1d" ${S4}/><rect x="28" y="34" width="78" height="20" fill="#fff" ${S4}/><rect x="28" y="54" width="78" height="20" fill="#1f9d55" ${S4}/><circle cx="67" cy="44" r="7" fill="none" stroke="#1257b8" stroke-width="2.5"/></svg>`,
+lane:`<svg viewBox="0 0 120 120"><path d="M0 8h40v100H0zM80 8h40v100H80z" fill="#ffe7b0" ${S4}/><path d="M40 108 52 40h16l12 68z" fill="#c9d6e3" ${S4}/><g fill="#9fd8ff" ${S4}><rect x="10" y="24" width="18" height="16"/><rect x="10" y="60" width="18" height="16"/><rect x="92" y="24" width="18" height="16"/><rect x="92" y="60" width="18" height="16"/></g><path d="M0 8h40M80 8h40" stroke="#e5306f" stroke-width="8"/></svg>`,
+left:`<svg viewBox="0 0 120 120"><rect x="6" y="20" width="108" height="80" rx="12" fill="#1257b8" ${S5}/><path d="M96 60H30M52 36 28 60l24 24" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+right:`<svg viewBox="0 0 120 120"><rect x="6" y="20" width="108" height="80" rx="12" fill="#1257b8" ${S5}/><path d="M24 60h66M68 36l24 24-24 24" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+market:`<svg viewBox="0 0 120 120"><g ${S4}><path d="M4 40 14 20h40l10 20z" fill="#e8251a"/><path d="M60 40l10-20h40l10 20z" fill="#1f9d55"/><rect x="8" y="40" width="50" height="40" fill="#fffaf0"/><rect x="62" y="40" width="50" height="40" fill="#fffaf0"/><circle cx="22" cy="74" r="7" fill="#ff8a1d"/><circle cx="40" cy="74" r="7" fill="#ffd23f"/><circle cx="78" cy="74" r="7" fill="#e8251a"/><circle cx="96" cy="74" r="7" fill="#1f9d55"/></g><path d="M4 100h112" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/><g fill="#1d1a4d"><circle cx="30" cy="92" r="5"/><circle cx="88" cy="92" r="5"/></g></svg>`,
+oneway:`<svg viewBox="0 0 120 120"><rect x="4" y="34" width="112" height="52" rx="6" fill="#fff" ${S5}/><path d="M14 60h78" stroke="#1d1a4d" stroke-width="14"/><path d="M84 42l24 18-24 18z" fill="#1d1a4d"/></svg>`,
+noparking:`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#1257b8" stroke="#e8251a" stroke-width="12"/><path d="M48 88V32h16a14 14 0 0 1 0 28H48" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="M24 24l72 72" stroke="#e8251a" stroke-width="12"/></svg>`,
+cold:`<svg viewBox="0 0 120 120"><path d="M30 20h60l-8 88H38z" fill="#dff3ff" ${S5}/><g fill="#9fd8ff" ${S4}><rect x="42" y="50" width="16" height="16" rx="3" transform="rotate(-10 50 58)"/><rect x="60" y="62" width="16" height="16" rx="3" transform="rotate(12 68 70)"/></g><g stroke="#1257b8" stroke-width="4" stroke-linecap="round"><path d="M98 14v28M86 21l24 14M86 35l24-14"/></g></svg>`,
+pill:`<svg viewBox="0 0 120 120"><g transform="rotate(-35 60 60)"><rect x="18" y="40" width="84" height="40" rx="20" fill="#fff" ${S5}/><path d="M60 40h22a20 20 0 0 1 0 40H60z" fill="#e5306f" ${S5}/></g><circle cx="88" cy="96" r="12" fill="#fff" ${S4}/><path d="M80 96h16" stroke="#1d1a4d" stroke-width="3"/></svg>`,
+morning:`<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="14" fill="#ffe7b0"/><path d="M26 86a34 34 0 0 1 68 0z" fill="#ffd23f" ${S5}/><g stroke="#ff8a1d" stroke-width="6" stroke-linecap="round"><path d="M60 22v14M24 40l10 10M96 40 86 50"/></g><path d="M4 88h112" stroke="#1d1a4d" stroke-width="5"/><path d="M50 100q4-6 8 0 4-6 8 0" fill="none" stroke="#1d1a4d" stroke-width="3"/></svg>`,
+evening:`<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="14" fill="#ff9a6a"/><path d="M34 88a26 26 0 0 1 52 0z" fill="#e8251a" ${S5}/><path d="M4 90h112" stroke="#1d1a4d" stroke-width="5"/><path d="M20 34q6-6 12 0 6-6 12 0M70 24q5-5 10 0 5-5 10 0" fill="none" stroke="#1d1a4d" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+night:`<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="14" fill="#1d1a4d"/><path d="M74 22a34 34 0 1 0 24 56 28 28 0 0 1-24-56z" fill="#ffd23f" stroke="#fff" stroke-width="3"/><g fill="#fff"><circle cx="24" cy="26" r="3"/><circle cx="40" cy="92" r="2.5"/><circle cx="96" cy="30" r="2.5"/><circle cx="22" cy="64" r="2"/></g></svg>`,
+spoon:`<svg viewBox="0 0 120 120"><ellipse cx="38" cy="42" rx="26" ry="20" fill="#c9d6e3" ${S5} transform="rotate(-35 38 42)"/><ellipse cx="38" cy="42" rx="16" ry="11" fill="#e5306f" transform="rotate(-35 38 42)"/><path d="M56 58l50 48" stroke="#1d1a4d" stroke-width="12" stroke-linecap="round"/><path d="M56 58l50 48" stroke="#c9d6e3" stroke-width="5" stroke-linecap="round"/></svg>`,
+strip:`<svg viewBox="0 0 120 120"><rect x="8" y="22" width="104" height="76" rx="10" fill="#c9d6e3" ${S5}/><g fill="#fff" stroke="#8a95a3" stroke-width="3">${[30,60,90].map(x=>`<ellipse cx="${x}" cy="46" rx="10" ry="7"/>`).join('')}</g><rect x="16" y="64" width="88" height="26" rx="3" fill="#fffaf0" ${S4}/><text x="60" y="83" text-anchor="middle" font-size="15" font-weight="800" fill="#e8251a" font-family="sans-serif">EXP 06/27</text></svg>`,
+mrp:`<svg viewBox="0 0 120 120"><path d="M14 46 46 14h52q8 0 8 8v52l-32 32q-6 6-12 0L14 58q-6-6 0-12z" fill="#fffaf0" ${S5}/><circle cx="86" cy="34" r="7" fill="#ffd23f" ${S4}/><text x="58" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="#1d1a4d" font-family="sans-serif" transform="rotate(-45 58 62)">MRP</text></svg>`
+});
+
+// Step helpers new in lessons 10 to 14.
+// Hear a word and tap it among written words (bus boards, place names): the choices are wide text buttons.
+const earWord=(x,set,prompt,after)=>({t:'choose',words:1,head:{kind:'ear',tap:[[x.w,x.wt]]},opts:()=>pickN(set,x,2).map(o=>({id:o.w,text:o.w,label:o.w})),ok:x.w,prompt,after});
+// Read a board with numbers and tap the right number (house and lane numbers, doses).
+const numStep=(text,opts,ok,prompt,after)=>({t:'choose',head:{kind:'sign',sm:1,text,tap:[[text,text]]},opts:()=>opts.map(o=>({id:o,text:o,label:o})),ok,prompt:[prompt],after:[after]});
+const wordSteps=(arr,set)=>arr.flatMap(x=>[{t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]},wRead(x,set)]);
+
+// Lesson 10 (curriculum week 9, signboards part 1): the half letter. The slanted mark ् makes a letter half,
+// and a half letter joins the next one: स्ट स्प स्त स्क. New letters ठ ढ, vowel letter अ.
+// Words स्टेशन अस्पताल रास्ता स्कूल. English HOSPITAL, TOILET.
+const L10L=[
+ {k:'ठ',st:'tha',w:'ठेला',wt:'thela',p:'cart'},
+ {k:'ढ',st:'dha',w:'ढोल',wt:'dhol',p:'drum'}
+];
+const SY10=[{k:'स्ट',st:'st'},{k:'स्प',st:'sp'},{k:'स्त',st:'st'},{k:'स्क',st:'sk'},{k:'स',st:'sa'},{k:'ट',st:'ta'}];
+const W10=[
+ {w:'स्टेशन',wt:'station',p:'station',parts:[['स्टे','ste'],['श','sha'],['न','na']]},
+ {w:'अस्पताल',wt:'aspataal',p:'hospital',parts:[['अ','a'],['स्प','sp'],['ता','taa'],['ल','la']]},
+ {w:'रास्ता',wt:'raasta',p:'path',parts:[['रा','raa'],['स्ता','staa']]},
+ {w:'स्कूल',wt:'school',p:'school',parts:[['स्कू','skoo'],['ल','la']]}
+];
+const EN10=[{w:'HOSPITAL',say:'हॉस्पिटल',sayR:'hospital',hi:'अस्पताल',hiR:'aspataal',p:'hospital',line:['हॉस्पिटल मतलब अस्पताल।','Hospital matlab aspataal.']},
+ {w:'TOILET',say:'टॉयलेट',sayR:'toilet',hi:'शौचालय',hiR:'shauchaalay',p:'toilet',line:['टॉयलेट ढूंढणा हो, तो यो शब्द देखो।','Toilet dhoondhna ho, to yo shabd dekho.']},
+ {w:'स्कूल',p:'school',hi:'स्कूल',hiR:'school'}];
+const L10=[];
+L10L.forEach(x=>L10.push(introL(x)));
+L10.push(l1Find(L10L[0],[...L10L,L5L[0]]),l1Find(L10L[1],[...L10L,L5L[1]]));
+L10.push(matraStep('स','्','स्',['हलंत, आधा करण आली लकीर','halant, aadha karan aali lakeer'],'sa','s',[['नीचे की या टेढ़ी लकीर अक्षर नै आधा कर दे सै।','Neeche ki ya tedhi lakeer akshar nai aadha kar de sai.']]));
+L10.push({t:'build',learn:'join',x:{w:'स्ट',wt:'st',p:'station',parts:[['स्','s'],['ट','ta']]},prompt:[['आधा स अर पूरा ट मिल कै बणै स्ट।','Aadha sa ar poora ta mil kai banai st.'],['स्ट... स्टेशन मैं।','st... station main.']]});
+L10.push(syFind(SY10[0],SY10),syFind(SY10[1],SY10));
+L10.push(...wordSteps(W10,W10));
+L10.push(typeStep(W10[2],['र','ा','स','्','त','ा'],[['र','ra'],['आ की मात्रा','aa ki maatra'],['स','sa'],['हलंत, आधा करण आली लकीर','halant'],['त','ta'],['फेर आ की मात्रा','pher aa ki maatra']],['र','ा','स','्','त','ट']));
+L10.push(typeStep(W10[3],['स','्','क','ू','ल'],[['स','sa'],['हलंत','halant'],['क','ka'],['बड़े ऊ की मात्रा','bade oo ki maatra'],['ल','la']],['स','्','क','ू','ल','ु']));
+L10.push(enIntro(EN10[0]),enIntro(EN10[1]),enRead(EN10[1],EN10));
+L10.push(signStep(W10[0],W10,'rail',['स्टे... श... न... स्टेशन','ste... sha... na... station'],['पीले बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Peele board pai ke likhya sai? Photu pai haath lagaao.'],['स्टेशन! रेल का स्टेशन यो पीले बोर्ड तै पहचाणो।','Station! Rail ka station yo peele board tai pahchaano.']));
+L10.push(signStep(W10[1],W10,'hosp',['अ... स्प... ता... ल... अस्पताल','a... sp... taa... la... aspataal'],['इस बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Is board pai ke likhya sai? Photu pai haath lagaao.'],['अस्पताल! मुसीबत मैं यो बोर्ड ढूंढो।','Aspataal! Museebat main yo board dhoondho.']));
+
+// Lesson 11 (curriculum week 9, signboards part 2): the two shapes of र in joins. Under a letter (प्र ट्र)
+// and on top of the next letter (र्म). Words प्रवेश ट्रेन निकास धर्मशाला शौचालय. English ENTRY, EXIT.
+const SY11=[{k:'प्र',st:'pra'},{k:'ट्र',st:'tra'},{k:'र्म',st:'rma'},{k:'प',st:'pa'},{k:'ट',st:'ta'},{k:'म',st:'ma'}];
+const W11=[
+ {w:'प्रवेश',wt:'pravesh',p:'entry',parts:[['प्र','pra'],['वे','ve'],['श','sha']]},
+ {w:'निकास',wt:'nikaas',p:'exit',parts:[['नि','ni'],['का','kaa'],['स','sa']]},
+ {w:'ट्रेन',wt:'train',p:'train',parts:[['ट्रे','tre'],['न','na']]},
+ {w:'धर्मशाला',wt:'dharamshaala',p:'inn',parts:[['ध','dha'],['र्म','rma'],['शा','shaa'],['ला','laa']]},
+ {w:'शौचालय',wt:'shauchaalay',p:'toilet',parts:[['शौ','shau'],['चा','chaa'],['ल','la'],['य','ya']]}
+];
+const EN11=[{w:'ENTRY',say:'एंट्री',sayR:'entry',hi:'प्रवेश, भीतर जाण का रस्ता',hiR:'pravesh, bheetar jaan ka rasta',p:'entry',line:['एंट्री मतलब भीतर जाण का रस्ता।','Entry matlab bheetar jaan ka rasta.']},
+ {w:'EXIT',say:'एग्ज़िट',sayR:'exit',hi:'निकास, बाहर का रस्ता',hiR:'nikaas, baahar ka rasta',p:'exit',line:['एग्ज़िट मतलब बाहर का रस्ता।','Exit matlab baahar ka rasta.']},
+ {w:'TOILET',p:'toilet',hi:'शौचालय',hiR:'shauchaalay'}];
+const L11=[];
+L11.push(matraStep('प','्र','प्र',['नीचे र की टांग','neeche ra ki taang'],'pa','pra',[['जद र किसे अक्षर के नीचे जुड़ै, तो बस एक छोटी टांग दिखै सै।','Jad ra kise akshar ke neeche judai, to bas ek chhoti taang dikhai sai.']]));
+L11.push(syFind(SY11[0],SY11));
+L11.push(matraStep('ट','्र','ट्र',['नीचे र की टांग','neeche ra ki taang'],'ta','tra',[['ट मैं र की टांग थोड़ी अलग दिखै सै।','Ta main ra ki taang thodi alag dikhai sai.']]));
+L11.push(syFind(SY11[1],SY11));
+L11.push(matraStep('र्','म','र्म',['ऊपर र की टोपी','oopar ra ki topi'],'r','rma',[['आधा र अगले अक्षर के ऊपर टोपी बण जावै सै।','Aadha ra agle akshar ke oopar topi ban jaavai sai.'],['बोलो पहलां र, फेर म।','Bolo pahlaan ra, pher ma.']]));
+L11.push(syFind(SY11[2],SY11));
+L11.push(...wordSteps(W11,W11));
+L11.push(typeStep(W11[2],['ट','्','र','े','न'],[['ट','ta'],['हलंत','halant'],['र','ra'],['ए की मात्रा','e ki maatra'],['न','na']],['ट','्','र','े','न','ै']));
+L11.push(typeStep(W11[1],['न','ि','क','ा','स'],[['न','na'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['क','ka'],['आ की मात्रा','aa ki maatra'],['स','sa']],['न','ि','क','ा','स','ी']));
+L11.push(enIntro(EN11[0]),enIntro(EN11[1]),enRead(EN11[0],EN11),enRead(EN11[1],EN11));
+L11.push(signStep(W11[0],W11,'road',['प्र... वे... श... प्रवेश','pra... ve... sha... pravesh'],['दरवाजे पै के लिख्या सै? फोटू पै हाथ लगाओ।','Darwaaje pai ke likhya sai? Photu pai haath lagaao.'],['प्रवेश! भीतर इड़ै तै जाओ।','Pravesh! Bheetar idai tai jaao.']));
+L11.push(signStep(W11[1],W11,'stall',['नि... का... स... निकास','ni... kaa... sa... nikaas'],['इस बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Is board pai ke likhya sai? Photu pai haath lagaao.'],['निकास! बाहर इड़ै तै जाओ।','Nikaas! Baahar idai tai jaao.']));
+L11.push(signStep(W11[4],W11,'',['शौ... चा... ल... य... शौचालय','shau... chaa... la... ya... shauchaalay'],['स्टेशन पै यो बोर्ड के कहवै सै? फोटू पै हाथ लगाओ।','Station pai yo board ke kahvai sai? Photu pai haath lagaao.'],['शौचालय! इब पूछणा ना पड़ैगा।','Shauchaalay! Ib poochhna na padaiga.']));
+
+// Lesson 12 (curriculum week 10, addresses and routes): new letters झ ष, the dot under a letter (ज़),
+// words गली मकान बाएं दाएं बाज़ार, house and lane numbers, bus boards. English ONE WAY, NO PARKING.
+const L12L=[
+ {k:'झ',st:'jha',w:'झंडा',wt:'jhanda',p:'flag'},
+ {k:'ष',st:'sha',w:'ऋषिकेश',wt:'Rishikesh',p:'bridge',cap:'ऋषिकेश'}
+];
+const SY12=[{k:'ली',st:'lee'},{k:'बा',st:'baa'},{k:'दा',st:'daa'},{k:'ज़ा',st:'zaa'},{k:'ला',st:'laa'},{k:'जा',st:'jaa'}];
+const W12=[
+ {w:'गली',wt:'gali',p:'lane',parts:[['ग','ga'],['ली','lee']]},
+ {w:'मकान',wt:'makaan',p:'house',parts:[['म','ma'],['का','kaa'],['न','na']]},
+ {w:'बाएं',wt:'baayen',p:'left',parts:[['बा','baa'],['एं','en']]},
+ {w:'दाएं',wt:'daayen',p:'right',parts:[['दा','daa'],['एं','en']]},
+ {w:'बाज़ार',wt:'baazaar',p:'market',parts:[['बा','baa'],['ज़ा','zaa'],['र','ra']]}
+];
+const BUS12=[{w:'हरिद्वार',wt:'Haridwaar'},{w:'ऋषिकेश',wt:'Rishikesh'},{w:'देहरादून',wt:'Dehradoon'}];
+const EN12=[{w:'ONE WAY',say:'वन वे',sayR:'one way',hi:'एक तरफ़ा, बस एक ओड़ जाओ',hiR:'ek tarfa, bas ek od jaao',p:'oneway',line:['वन वे पै उल्टी ओड़ गाड़ी ना ले जाओ, चालान कटैगा।','One way pai ulti od gaadi na le jaao, chaalaan kataiga.']},
+ {w:'NO PARKING',say:'नो पार्किंग',sayR:'no parking',hi:'इड़ै गाड़ी ना खड़ी करो',hiR:'idai gaadi na khadi karo',p:'noparking',line:['नो पार्किंग मैं गाड़ी खड़ी करी तो उठा ले जावैंगे।','No parking main gaadi khadi kari to utha le jaavainge.']},
+ {w:'STOP',p:'stopsign',hi:'रुको',hiR:'ruko'}];
+const L12=[];
+L12L.forEach(x=>L12.push({...introL(x),...(x.cap?{cap:x.cap,prompt:[['यो सै '+x.k+'।',`Yo sai ${x.st}.`],[x.w+' मैं सै '+x.k+'।',`${x.wt} main sai ${x.st}.`]]}:{})}));
+L12.push(l1Find(L12L[0],[...L12L,L7L[0]]),l1Find(L12L[1],[...L12L,L6L[0]]));
+L12.push(matraStep('ज','़','ज़',['नीचे की बिंदी','neeche ki bindi'],'ja','za',[['नीचे बिंदी लाग्गै तो ज की जगह ज़ बोलो, जैसे बाज़ार।','Neeche bindi laaggai to ja ki jagah za bolo, jaise baazaar.']]));
+L12.push(...wordSteps(W12,W12));
+L12.push(typeStep(W12[0],['ग','ल','ी'],[['ग','ga'],['ल','la'],['बड़ी ई की मात्रा','badi ee ki maatra']],['ग','ल','ी','ि','म','न']));
+L12.push(typeStep(W12[1],['म','क','ा','न'],[['म','ma'],['क','ka'],['आ की मात्रा','aa ki maatra'],['न','na']],['म','क','ा','न','ग','ल']));
+L12.push(numStep('मकान 42, गली 7',['7','42','4'],'7',['पते मैं गली का नंबर कौण सा सै? हाथ लगाओ।','Pate main gali ka number kaun sa sai? Haath lagaao.'],['गली सात! मकान बयालीस।','Gali saat! Makaan bayaalees.']));
+L12.push(numStep('गली 3, मकान 15',['3','15','5'],'15',['इस पते मैं मकान का नंबर कौण सा सै? हाथ लगाओ।','Is pate main makaan ka number kaun sa sai? Haath lagaao.'],['मकान पंद्रह! इब पता ढूंढ ल्योगे।','Makaan pandrah! Ib pata dhoondh lyoge.']));
+BUS12.forEach((x,n)=>{if(n<2)L12.push(earWord(x,BUS12,[[`बस ${x.w} जावैगी। आगे के बोर्ड पै ${x.w} कित लिख्या सै? हाथ लगाओ।`,`Bus ${x.wt} jaavaigi. Aage ke board pai ${x.wt} kit likhya sai? Haath lagaao.`]],[[x.w+'! सही बस पकड़ ली।',x.wt+'! Sahi bus pakad li.']]))});
+L12.push(enIntro(EN12[0]),enIntro(EN12[1]),enRead(EN12[1],EN12));
+L12.push(signStep(W12[2],W12,'road',['बा... एं... बाएं','baa... en... baayen'],['सड़क के बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Sadak ke board pai ke likhya sai? Photu pai haath lagaao.'],['बाएं! गाड़ी बाएं हाथ मोड़ो।','Baayen! Gaadi baayen haath modo.']));
+
+// Lesson 13 (curriculum week 11, medicine labels): the joins त्र (in मात्रा, dose) and श्री (before names and addresses),
+// words गोली सुबह शाम रात मात्रा ठंडा, reading when and how often to take a medicine. English EXP, MRP.
+const SY13=[{k:'गो',st:'go'},{k:'सु',st:'su'},{k:'शा',st:'shaa'},{k:'त्रा',st:'traa'},{k:'श्री',st:'shree'},{k:'रा',st:'raa'}];
+const W13=[
+ {w:'गोली',wt:'goli',p:'pill',parts:[['गो','go'],['ली','lee']]},
+ {w:'सुबह',wt:'subah',p:'morning',parts:[['सु','su'],['ब','ba'],['ह','ha']]},
+ {w:'शाम',wt:'shaam',p:'evening',parts:[['शा','shaa'],['म','ma']]},
+ {w:'रात',wt:'raat',p:'night',parts:[['रा','raa'],['त','ta']]},
+ {w:'मात्रा',wt:'maatra',p:'spoon',parts:[['मा','maa'],['त्रा','traa']]},
+ {w:'ठंडा',wt:'thanda',p:'cold',parts:[['ठं','than'],['डा','daa']]}
+];
+const EN13=[{w:'EXP',say:'ई एक्स पी',sayR:'E X P',hi:'इस तारीख तक ठीक',hiR:'is taareekh tak theek',p:'strip',line:['ई एक्स पी के आगे की तारीख निकल गई, तो दवा ना खाओ।','E X P ke aage ki taareekh nikal gayi, to dawa na khaao.']},
+ {w:'MRP',say:'एम आर पी',sayR:'M R P',hi:'सबतै ज़्यादा दाम',hiR:'sabtai zyaada daam',p:'mrp',line:['एम आर पी तै ज़्यादा कोई पैसे मांगै, तो ना दो।','M R P tai zyaada koi paise maangai, to na do.']},
+ {w:'गोली',p:'pill',hi:'गोली',hiR:'goli'}];
+const L13=[];
+L13.push(matraStep('त','्र','त्र',['नीचे र की टांग','neeche ra ki taang'],'ta','tra',[['त अर र मिलैं तो यो नया रूप बणै सै: त्र।','Ta ar ra milain to yo naya roop banai sai: tra.']]));
+L13.push(syFind(SY13[3],SY13));
+L13.push({t:'intro',learn:'join',text:'श्री',pic:'house',cap:'<b>श्री</b> राम',tapA:[['श्री','shree']],tapB:[['श्री राम','shree raam']],
+ prompt:[['यो सै श्री। श अर र मिल कै बणै।','Yo sai shree. Sha ar ra mil kai banai.'],['पते अर नाम तै पहलां लिखैं सैं, जैसे श्री राम।','Pate ar naam tai pahlaan likhain sain, jaise shree raam.']]});
+L13.push(...wordSteps(W13,W13));
+L13.push(typeStep(W13[0],['ग','ो','ल','ी'],[['ग','ga'],['ओ की मात्रा','o ki maatra'],['ल','la'],['बड़ी ई की मात्रा','badi ee ki maatra']],['ग','ो','ल','ी','ौ','ि']));
+L13.push(typeStep(W13[3],['र','ा','त'],[['र','ra'],['आ की मात्रा','aa ki maatra'],['त','ta']],['र','ा','त','श','म','ो']));
+L13.push(numStep('सुबह 1 गोली, रात 1 गोली',['1','2','3'],'2',['दिन मैं कितनी गोली खाणी सैं? हाथ लगाओ।','Din main kitni goli khaani sain? Haath lagaao.'],['दो! एक सुबह, एक रात।','Do! Ek subah, ek raat.']));
+L13.push(signStep(W13[2],W13.slice(1,4),'',['शा... म... शाम','shaa... ma... shaam'],['दवा के पत्ते पै के लिख्या सै? दवा कद खाणी सै? फोटू पै हाथ लगाओ।','Dawa ke patte pai ke likhya sai? Dawa kad khaani sai? Photu pai haath lagaao.'],['शाम! दवा शाम नै खाओ।','Shaam! Dawa shaam nai khaao.']));
+L13.push(enIntro(EN13[0]),enIntro(EN13[1]),enRead(EN13[0],EN13),enRead(EN13[1],EN13));
+
+// Lesson 14: review of signboards, addresses and medicine (lessons 10 to 13). No new letters.
+const RV2=[W10[0],W10[1],W11[0],W11[1],W11[4],W11[3],W12[0],W12[2],W12[3],W12[4],W13[0],W13[3],W10[3],W11[2]];
+const CLS2=['rail','hosp','road','stall','','','road','road','road','stall','','','','rail'];
+const rvSign2=(x,cls)=>({t:'choose',head:{kind:'sign',[cls]:1,text:x.w,tap:[[x.parts.map(p=>p[0]).join('... ')+'... '+x.w,x.parts.map(p=>p[1]).join('... ')+'... '+x.wt]]},
+ opts:()=>[x,...shuffle(RV2.filter(o=>o!==x&&o.p!==x.p)).slice(0,2)].map(wPic),ok:x.p,
+ prompt:[['बोर्ड पै के लिख्या सै? पढ़ कै सही फोटू पै हाथ लगाओ।','Board pai ke likhya sai? Padh kai sahi photu pai haath lagaao.']],after:[[x.w+'!',x.wt+'!']]});
+const RVEN2=[EN10[0],EN10[1],EN11[0],EN11[1],EN12[0],EN12[1],EN13[0],EN13[1]];
+const L14=[
+ {t:'intro',learn:'review',text:'स्टेशन',en:1,pic:'station',cap:'आज <b>सफ़र</b> की तैयारी',tapA:[['स्टे... श... न... स्टेशन','ste... sha... na... station']],tapB:[['स्टेशन','station']],
+  prompt:[['आज कोई नया अक्षर ना। आज सफ़र पै चालांगे: स्टेशन, अस्पताल, पता अर दवा, सारे बोर्ड पढ़ांगे।','Aaj koi naya akshar na. Aaj safar pai chaalaange: station, aspataal, pata ar dawa, saare board padhaange.']]}
+];
+{let e=0;RV2.forEach((x,n)=>{L14.push(rvSign2(x,CLS2[n]));if(n%4===3&&e<RVEN2.length)L14.push(enRead(RVEN2[e++],RVEN2),enRead(RVEN2[e++],RVEN2))});}
+L14.push(earWord(BUS12[2],BUS12,[['बस देहरादून जावैगी। बोर्ड पै देहरादून कित लिख्या सै? हाथ लगाओ।','Bus Dehradoon jaavaigi. Board pai Dehradoon kit likhya sai? Haath lagaao.']],[['देहरादून! सही बस।','Dehradoon! Sahi bus.']]));
+L14.push(numStep('मकान 8, गली 21',['8','21','12'],'21',['इस पते मैं गली का नंबर कौण सा सै? हाथ लगाओ।','Is pate main gali ka number kaun sa sai? Haath lagaao.'],['गली इक्कीस!','Gali ikkees!']));
+L14.push(numStep('सुबह 1, शाम 1, रात 1',['1','2','3'],'3',['दिन मैं कितनी बार दवा खाणी सै? हाथ लगाओ।','Din main kitni baar dawa khaani sai? Haath lagaao.'],['तीन बार! सुबह, शाम अर रात।','Teen baar! Subah, shaam ar raat.']));
+
 const LESSONS=[
  {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
   practice:()=>shuffle([...L.map(x=>l1Pic(x)),...L.map(x=>l1Find(x))]).slice(0,6)},
@@ -370,8 +540,23 @@ const LESSONS=[
  {steps:L8,icon:'चौ',pic:'road',done:[['घणा बढ़िया! थमनै सड़क, गाड़ी, चौक अर थाना पढ़ लिए!','Ghana badhiya! Thamnai sadak, gaadi, chauk ar thaana padh liye!']],
   practice:()=>shuffle([...W8.map(x=>wRead(x,W8)),...SY8.slice(0,4).map(s=>syFind(s,SY8)),enRead(EN8[0],EN8)]).slice(0,6)},
  {steps:L9,icon:'बस',pic:'bus',done:[['घणा बढ़िया! थमनै पूरे बाजार के बोर्ड पढ़ लिए!','Ghana badhiya! Thamnai poore baazaar ke board padh liye!']],
-  practice:()=>shuffle([...RV.map((x,n)=>rvSign(x,CLS[n])),...RVEN.slice(0,4).map(x=>enRead(x,RVEN))]).slice(0,6)}
+  practice:()=>shuffle([...RV.map((x,n)=>rvSign(x,CLS[n])),...RVEN.slice(0,4).map(x=>enRead(x,RVEN))]).slice(0,6)},
+ {steps:L10,icon:'स्ट',pic:'station',done:[['घणा बढ़िया! थमनै आधे अक्षर सीख लिए: स्टेशन, अस्पताल, रास्ता, स्कूल!','Ghana badhiya! Thamnai aadhe akshar seekh liye: station, aspataal, raasta, school!']],
+  practice:()=>shuffle([...W10.map(x=>wRead(x,W10)),...SY10.slice(0,4).map(s=>syFind(s,SY10)),...L10L.map(x=>l1Pic(x,[...L10L,L5L[0]])),enRead(EN10[0],EN10),enRead(EN10[1],EN10)]).slice(0,6)},
+ {steps:L11,icon:'प्र',pic:'entry',done:[['घणा बढ़िया! इब थम प्रवेश, निकास अर शौचालय के बोर्ड पढ़ सको सो!','Ghana badhiya! Ib tham pravesh, nikaas ar shauchaalay ke board padh sako so!']],
+  practice:()=>shuffle([...W11.map(x=>wRead(x,W11)),...SY11.slice(0,3).map(s=>syFind(s,SY11)),enRead(EN11[0],EN11),enRead(EN11[1],EN11)]).slice(0,6)},
+ {steps:L12,icon:'झ',pic:'lane',done:[['घणा बढ़िया! इब थम पता अर बस का बोर्ड पढ़ सको सो!','Ghana badhiya! Ib tham pata ar bus ka board padh sako so!']],
+  practice:()=>shuffle([...W12.map(x=>wRead(x,W12)),...BUS12.map(x=>earWord(x,BUS12,[['बोर्ड पै '+x.w+' कित लिख्या सै? हाथ लगाओ।','Board pai '+x.wt+' kit likhya sai? Haath lagaao.']],[[x.w+'!',x.wt+'!']])),enRead(EN12[0],EN12),enRead(EN12[1],EN12)]).slice(0,6)},
+ {steps:L13,icon:'त्र',pic:'pill',done:[['घणा बढ़िया! इब थम दवा का पत्ता पढ़ सको सो: कद अर कितनी खाणी सै!','Ghana badhiya! Ib tham dawa ka patta padh sako so: kad ar kitni khaani sai!']],
+  practice:()=>shuffle([...W13.map(x=>wRead(x,W13)),...SY13.slice(0,4).map(s=>syFind(s,SY13)),enRead(EN13[0],EN13),enRead(EN13[1],EN13)]).slice(0,6)},
+ {steps:L14,icon:'सफ़',pic:'train',done:[['घणा बढ़िया! थमनै सफ़र के सारे बोर्ड पढ़ लिए!','Ghana badhiya! Thamnai safar ke saare board padh liye!']],
+  practice:()=>shuffle([...RV2.map((x,n)=>rvSign2(x,CLS2[n])),...RVEN2.slice(0,6).map(x=>enRead(x,RVEN2))]).slice(0,6)}
 ];
+// "One more round" after a lesson: 4 questions from that lesson and 2 from earlier finished lessons, so long
+// sessions keep meeting old words again (spaced review) instead of repeating the same six.
+const morePractice=n=>{const own=LESSONS[n].practice().slice(0,4),old=LESSONS.map((_,i)=>i).filter(i=>i<n&&mem.fin[i]);
+ const extra=shuffle(old).slice(0,2).map(i=>shuffle(LESSONS[i].practice())[0]);
+ return shuffle([...own,...extra,...LESSONS[n].practice()].filter((s,i,a)=>a.indexOf(s)===i)).slice(0,6)};
 LESSONS.forEach(l=>l.steps.push({t:'end'}));
 
 const PRAISE=[['शाबाश!','Shaabaash!'],['घणा बढ़िया!','Ghana badhiya!'],['वाह भई, सही!','Waah bhai, sahi!'],['बिल्कुल ठीक!','Bilkul theek!']];
@@ -491,11 +676,11 @@ if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.(
 // A syllable with a matra (का) or a romanised one (ka) counts as a letter only next to "...", before
 // से / se / मैं / main, after बणै / banai, or in a short line, since words like का, ka are also common grammar words.
 const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
-const ALLSY=[...SY,...SY3,...SY4,...SY5,...SY6,...SY7,...SY8],ALLW=[...W,...W3,...W4,...W5,...W6,...W7,...W8];
+const ALLSY=[...SY,...SY3,...SY4,...SY5,...SY6,...SY7,...SY8,...SY10,...SY11,...SY12,...SY13],ALLW=[...W,...W3,...W4,...W5,...W6,...W7,...W8,...W10,...W11,...W12,...W13];
 // Common grammar words in the prompts (पै = on, सो = are) are never slowed down as letters, even when taught as syllables.
-const NOT_SYL=new Set(['आ','पै','सो','aa','pai','so']);
+const NOT_SYL=new Set(['आ','पै','सो','ने','ले','aa','pai','so','a','en']);
 const HI_SYL=new Set(ALLSY.map(x=>x.k).concat(ALLW.flatMap(x=>x.parts.map(p=>p[0]))).filter(k=>!CONS.test(k)&&!NOT_SYL.has(k))); // आ is said normally, as in 'आ की मात्रा'
-const ROMAN_LETTERS=new Set([...L,...L3L,...L4L,...L5L,...L6L,...L7L,...L8L,...ALLSY].map(x=>x.st).concat(ALLW.flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']).filter(r=>!NOT_SYL.has(r)));
+const ROMAN_LETTERS=new Set([...L,...L3L,...L4L,...L5L,...L6L,...L7L,...L8L,...L10L,...L12L,...ALLSY].map(x=>x.st).concat(ALLW.flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']).filter(r=>!NOT_SYL.has(r)));
 const LETTER_NEXT=new Set(['से','मैं','se','main']),LETTER_PREV=new Set(['बणै','banai']);
 const LETTER_RATE=.5,TALK_RATE=.82;
 const strip=w=>w.replace(/[।!?.,…]+/g,'');
@@ -818,13 +1003,13 @@ const render=()=>{
  }
  else if(S.t==='matra'){const MN=['आ की मात्रा','aa ki maatra'];
   current={prompt:S.prompt};
-  stage.innerHTML=`<div class="eq"><button class="big letter" id="tapA" aria-label="${S.a}">${S.a}</button><span>+</span><button class="big letter matra" id="tapM" aria-label="${(S.mn||MN)[0]}"><span>${S.m?'◌'+S.m:'ा'}</span></button><span>=</span><button class="big letter wide hot" id="tapR" aria-label="${S.r}">${S.r}</button></div>`;
+  stage.innerHTML=`<div class="eq"><button class="big letter" id="tapA" aria-label="${S.a}">${S.a}</button><span>+</span><button class="big letter matra" id="tapM" aria-label="${(S.mn||MN)[0]}"><span>${S.m?(/^[\u0900-\u0903\u093A-\u094F]/.test(S.m)?'◌':'')+S.m:'ा'}</span></button><span>=</span><button class="big letter wide hot" id="tapR" aria-label="${S.r}">${S.r}</button></div>`;
   $('tapA').onclick=()=>say([[S.a,S.a]]);$('tapM').onclick=()=>say([S.mn||MN]);$('tapR').onclick=()=>say([[S.r,S.r]]);
   sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},2200);
  }
  else if(S.t==='build'){
   const x=S.x;current={prompt:S.prompt};
-  stage.innerHTML=`<div class="eq${x.parts.length>2?' nowrap':''}">${x.parts.map((p,n)=>`<button class="big letter part" data-n="${n}" aria-label="${p[0]}">${p[0]}</button>`).join('<span>+</span>')}</div><div class="pair"><button class="big letter wide" id="tapW" aria-label="${x.w}">${x.w}</button><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button></div>`;
+  stage.innerHTML=`<div class="eq${x.parts.length>2?' nowrap':''}${x.parts.length>3?' n4':''}">${x.parts.map((p,n)=>`<button class="big letter part" data-n="${n}" aria-label="${p[0]}">${p[0]}</button>`).join('<span>+</span>')}</div><div class="pair"><button class="big letter wide${isLong(x.w)?' long':''}" id="tapW" aria-label="${x.w}">${x.w}</button><button class="big pic" id="tapP" aria-label="फोटू">${PIC[x.p]}</button></div>`;
   stage.querySelectorAll('.part').forEach(b=>b.onclick=()=>say([x.parts[+b.dataset.n]]));
   $('tapW').onclick=$('tapP').onclick=()=>say([...x.parts,[x.w,x.wt]]);
   sayStep(S.prompt);later(()=>{done=true;next.classList.add('show')},2400);
@@ -832,9 +1017,9 @@ const render=()=>{
  else if(S.t==='choose'){
   current={prompt:S.prompt,ok:S.ok,after:S.after};const h=S.head;
   const head=h.kind==='ear'?`<div class="prompt"><button class="ear" id="tapH" aria-label="सुनिए">${EAR}</button></div>`
-   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}${h.bank?' bank':''}${h.road?' road':''}${h.en?' en':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
-   :`<div class="prompt"><button class="big letter${h.wide?' wide':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
-  stage.innerHTML=head+`<div class="choices">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
+   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}${h.bank?' bank':''}${h.road?' road':''}${h.sm?' sm':''}${h.rail?' rail':''}${h.hosp?' hosp':''}${h.en?' en':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
+   :`<div class="prompt"><button class="big letter${h.wide?' wide':''}${isLong(h.text)?' long':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
+  stage.innerHTML=head+`<div class="choices${S.words?' words':''}">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
   $('tapH').onclick=()=>say(h.tap);
   sayStep(S.prompt);
  }
@@ -877,7 +1062,7 @@ const render=()=>{
   track(inPractice?'pe':'le',state.lesson);if(!inPractice)stat('f',state.lesson);sync(true);sendStats();
   current={prompt:[inPractice?['घणा बढ़िया! एक और राउंड?','Ghana badhiya! Ek aur round?']:Ls.done[0],['और खेलणा हो तो तारे आला बटन दबाओ।','Aur khelna ho to taare aala button dabaao.']]};
   stage.innerHTML=`<div class="start">${FACE(true)}<div class="stars" aria-label="तारे">${Array.from({length:Math.min(state.stars,24)},()=>STARON).join('')}</div><div class="pair"><button id="more" class="ear" aria-label="एक और राउंड"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd23f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
-  $('more').onclick=()=>{STEPS=[...Ls.practice(),{t:'end'}];inPractice=true;pmax=0;go(0)};
+  $('more').onclick=()=>{STEPS=[...morePractice(state.lesson),{t:'end'}];inPractice=true;pmax=0;go(0)};
   $('again').onclick=()=>$('home').click();
   say(current.prompt);confetti(70);yay();done=true;
  }
@@ -1006,7 +1191,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v20';
+const APP_V='akshar-v21';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){

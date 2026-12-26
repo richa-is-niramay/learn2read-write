@@ -68,5 +68,39 @@ self.AKSHAR_CARDS=[
 [9,'गाय ने चाय मांगी','gaay ne chaay maangi',[['cow',0,0,88],['tea',58,54,62]],'दूध मेरा, चाय भी मेरी!','Doodh mera, chaay bhi meri!'],
 [9,'बैंक वाला OTP नहीं मांगता','bank waala OTP nahin maangta',[['bankb',0,0,78],['otp',50,44,74]],'जो मांगै, वो ठग सै। फोन काट दो।','Jo maangai, vo thag sai. Phone kaat do.',1],
 [9,'पैसे देकर बिल भी लो','paise dekar bill bhi lo',[['cash',0,0,76],['bill',50,44,74]],'बिल हाथ मैं, तो बात पक्की।','Bill haath main, to baat pakki.',1],
-[9,'सोमवार को बैंक खुलेगा','somvaar ko bank khulega',[['bankb',0,0,90],['calendar',58,56,62]],'जाण तै पहलां दिन पढ़ ल्यो, चक्कर बचैगा।','Jaan tai pahlaan din padh lyo, chakkar bachaiga.',1]
+[9,'सोमवार को बैंक खुलेगा','somvaar ko bank khulega',[['bankb',0,0,90],['calendar',58,56,62]],'जाण तै पहलां दिन पढ़ ल्यो, चक्कर बचैगा।','Jaan tai pahlaan din padh lyo, chakkar bachaiga.',1],
+// after lesson 10: half letters
+[10,'स्टेशन पर रेल','station par rail',[['station',0,0,90],['train',56,56,64]],'रेल आ गई, टिकट तैयार राखो।','Rail aa gayi, tikat taiyaar raakho.',1],
+[10,'अस्पताल का रास्ता','aspataal ka raasta',[['hospital',0,0,84],['path',50,50,70]],'रास्ता ना पता हो, तो पूछ ल्यो। पूछण मैं कोई शरम ना।','Raasta na pata ho, to poochh lyo. Poochhan main koi sharam na.',1],
+[10,'शेर स्कूल में','sher school mein',[['school',0,0,100],['lion',50,56,64]],'शेर भी पढ़ण लाग्या, सबतै आगे बैठ्या सै!','Sher bhi padhan laagya, sabtai aage baithya sai!'],
+[10,'ठेले पर केला','thele par kela',[['cart',0,0,120]],'ताजा केला सै, दाम पूछ कै ल्यो।','Taaja kela sai, daam poochh kai lyo.',1],
+[10,'ढोल बजा','dhol baja',[['drum',0,0,120]],'ढोल बाज्या, आज ब्याह सै!','Dhol baajya, aaj byaah sai!'],
+[10,'मास्टर जी का स्कूल','master ji ka school',[['school',0,0,120]],'मास्टर जी बोले: देर तै आए, पर आए तो सही!','Master ji bole: der tai aaye, par aaye to sahi!'],
+// after lesson 11: र in joins
+[11,'प्रवेश यहां से','pravesh yahaan se',[['entry',0,0,120]],'भीतर जाण का रस्ता इड़ै सै।','Bheetar jaan ka rasta idai sai.',1],
+[11,'निकास किधर है','nikaas kidhar hai',[['exit',0,0,120]],'बोर्ड देखो, बाहर का रस्ता खुद मिल जावैगा।','Board dekho, baahar ka rasta khud mil jaavaiga.',1],
+[11,'ट्रेन लेट है','train late hai',[['train',0,0,120]],'चाय पी ल्यो, ट्रेन आवैगी।','Chaay pee lyo, train aavaigi.'],
+[11,'धर्मशाला में कमरा','dharamshaala mein kamra',[['inn',0,0,120]],'पहलां दाम पूछो, फेर कमरा ल्यो।','Pahlaan daam poochho, pher kamra lyo.',1],
+[11,'शौचालय मुफ्त है','shauchaalay muft hai',[['toilet',0,0,120]],'मुफ्त सै, कोई पैसे मांगै तो ना दो।','Muft sai, koi paise maangai to na do.',1],
+[11,'भालू की ट्रेन','bhaaloo ki train',[['bear',0,0,80],['train',50,50,70]],'भालू ड्राइवर, सारी सवारी डर गई!','Bhaaloo driver, saari savaari dar gayi!'],
+// after lesson 12: addresses
+[12,'गली में बाएं मुड़ो','gali mein baayen mudo',[['lane',0,0,90],['left',54,60,62]],'बाएं मुड़ो, फेर सीधे चालो।','Baayen mudo, pher seedhe chaalo.',1],
+[12,'दाएं हाथ पर बाज़ार','daayen haath par baazaar',[['market',0,0,90],['right',54,60,62]],'बाज़ार आ गया, जेब सँभाल कै राखो।','Baazaar aa gaya, jeb sambhaal kai raakho.',1],
+[12,'मकान का नंबर देखो','makaan ka number dekho',[['house',0,0,120]],'नंबर देख कै दरवाजा खटखटाओ।','Number dekh kai darwaaja khatkhataao.',1],
+[12,'झंडा लहरा रहा है','jhanda lahra raha hai',[['flag',0,0,120]],'झंडा देख कै मन खुश हो गया।','Jhanda dekh kai man khush ho gaya.'],
+[12,'ऋषिकेश की बस','Rishikesh ki bus',[['bus',0,0,120]],'पहलां बोर्ड पढ़ो, फेर बैठो। गलत बस ना पकड़ो।','Pahlaan board padho, pher baitho. Galat bus na pakdo.',1],
+[12,'गाय गली में खड़ी है','gaay gali mein khadi hai',[['lane',0,0,110],['cow',44,56,64]],'हॉर्न ना बजाओ, गाय भी रस्ता देखै सै।','Horn na bajaao, gaay bhi rasta dekhai sai.'],
+// after lesson 13: medicine
+[13,'सुबह एक गोली','subah ek goli',[['morning',0,0,84],['pill',54,54,64]],'नाश्ते के बाद, पाणी गेल्यां।','Naashte ke baad, paani gelyaan.',1],
+[13,'रात को दवा','raat ko dawa',[['night',0,0,84],['medicine',50,50,70]],'सोण तै पहलां दवा, फेर आराम।','Son tai pahlaan dawa, pher aaraam.',1],
+[13,'दवा ठंडी जगह पर रखें','dawa thandi jagah par rakhen',[['medicine',0,0,80],['cold',54,40,66]],'धूप मैं रखी दवा खराब हो जावै सै।','Dhoop main rakhi dawa kharaab ho jaavai sai.',1],
+[13,'शाम को चाय','shaam ko chaay',[['evening',0,0,84],['tea',54,54,64]],'शाम की चाय, दिन भर की थकान गई।','Shaam ki chaay, din bhar ki thakaan gayi.'],
+[13,'भालू की दवा की मात्रा','bhaaloo ki dawa ki maatra',[['bear',0,0,80],['spoon',50,50,70]],'भालू बोल्या: एक चम्मच ना, पूरा जग दो!','Bhaaloo bolya: ek chammach na, poora jag do!'],
+[13,'श्री राम दवा घर','shree raam dawa ghar',[['shop',0,0,90],['medicine',56,56,60]],'दवा की दुकान पै बिल जरूर ल्यो।','Dawa ki dukaan pai bill jaroor lyo.',1],
+// after lesson 14: longer lines
+[14,'स्टेशन से बाएं, फिर सीधे','station se baayen, phir seedhe',[['station',0,0,84],['left',54,56,62]],'पता पूछ्या, रस्ता मिल्या!','Pata poochhya, rasta milya!',1],
+[14,'अस्पताल में शौचालय किधर है','aspataal mein shauchaalay kidhar hai',[['hospital',0,0,84],['toilet',54,56,62]],'नीचे, बाएं हाथ।','Neeche, baayen haath.',1],
+[14,'दवा का बिल ले लो','dawa ka bill le lo',[['medicine',0,0,80],['bill',50,46,70]],'बिल हो तो दवा बदल भी सकैं सैं।','Bill ho to dawa badal bhi sakain sain.',1],
+[14,'शेर ने धर्मशाला में कमरा लिया','sher ne dharamshaala mein kamra liya',[['inn',0,0,100],['lion',50,56,64]],'बाकी सारे मेहमान भाग गए!','Baaki saare mehmaan bhaag gaye!'],
+[14,'गाय ने ट्रेन का टिकट लिया','gaay ne train ka tikat liya',[['cow',0,0,76],['ticket',46,56,72]],'सीट खिड़की आली चाहिए थी!','Seet khidki aali chaahiye thi!'],
 ];

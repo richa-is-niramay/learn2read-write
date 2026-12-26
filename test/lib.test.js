@@ -62,7 +62,7 @@ test('card events and nameless card sets are accepted', () => {
 test('every card uses only letters taught by its lesson, known pictures, and matching roman words', () => {
   const box = { self: {} }; vm.runInNewContext(read('js/cards.js'), box);
   const app = read('js/app.js'), pics = new Set([...app.matchAll(/^([a-z]+):`<svg/gm)].map(m => m[1]));
-  const taught = { 1: 'कघबमस', 2: 'ाचतलरय', 3: 'नपदख', 4: 'जहगवआ', 5: 'टडिी', 6: 'ुूशफ', 7: 'भछेैं', 8: 'थधोौ' };
+  const taught = { 1: 'कघबमस', 2: 'ाचतलरय', 3: 'नपदख', 4: 'जहगवआ', 5: 'टडिी', 6: 'ुूशफ', 7: 'भछेैं', 8: 'थधोौ', 10: '्ठढअ', 12: 'झष\u093cएऋ' };
   const whole = { केला: 1, मछली: 1, OTP: 5, PIN: 7 }; // met as whole words
   assert.ok(box.self.AKSHAR_CARDS.length <= 500);
   for (const [n, text, ro, pic, hi, hiRo] of box.self.AKSHAR_CARDS) {

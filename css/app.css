@@ -201,3 +201,12 @@ body[data-screen=cards]:not(.home) main{touch-action:none;padding:4px 0 10px}
 .tile span{padding-top:.14em}.tile .en{font-size:clamp(20px,5.6vw,28px)}
 .tile svg{width:52px;height:52px;flex:none;background:#fffaf0;border-radius:10px;padding:3px}
 .tile.blank{background:transparent;border:0;outline:4px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+/* Lessons 10-14: railway station board (yellow, black letters), hospital board, and choices that are written words or numbers */
+.sign.rail{background:#ffd23f;color:#1d1a4d;border-color:#1d1a4d}
+.sign.hosp{background:#fff;color:#c4161c;border-color:#c4161c}
+.choices.words{grid-template-columns:1fr;width:min(100%,460px)}
+.choices.words .choice{aspect-ratio:auto;min-height:min(18vw,11vh,88px);padding:.15em .4em 0}
+.choices.words .letter,.choices.words .letter.sm{font-size:min(11vw,7vh,56px)}
+.eq.nowrap.n4 .big{width:min(17vw,14vh,100px)}.eq.nowrap.n4 .letter{font-size:min(10vw,8vh,60px)}
+.big.letter.long{font-size:min(15vw,12vh,110px)}
+.sign.sm{font-size:min(9vw,6vh,48px);padding:.2em .6em .1em;line-height:1.3}
