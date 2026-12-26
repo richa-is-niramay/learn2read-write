@@ -6,12 +6,12 @@
 //   POST {op:'rename', id, name} | {op:'hide', id, hidden} | {op:'restore', id} (new-phone link)
 //        {op:'delete', id}   asks for deletion (waits for approval) | {op:'approve', id} approves it (to trash)
 //        {op:'keep', id}     turns a request down | {op:'untrash', id} brings a learner back from the trash
-// Nothing is ever deleted without an approval here, except: requests unanswered for DELETE_WAIT_DAYS (the law gives
-// learners the right to erasure) and trash older than TRASH_DAYS.
+// Nothing is ever deleted without an approval here. Approved deletions leave the trash after TRASH_DAYS. (If
+// DELETE_WAIT_DAYS is set, unanswered requests are approved after that many days; it is off by the owner's choice.)
 import {
   json, readJson, isAdmin, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner, readHistory,
   updateLearner, newCode, saveRestoreCode, readStats, STATS_MIN_PHONES, requestDelete, cancelDelete, approveDelete,
-  restoreFromTrash, listTrash, INACTIVE_REQUEST_DAYS, DELETE_WAIT_DAYS, TRASH_DAYS
+  restoreFromTrash, listTrash, INACTIVE_REQUEST_DAYS, DELETE_WAIT_DAYS, TRASH_DAYS, ANSWER_DAYS
 } from './_lib.js';
 
 const view = (rec, sinceS) => {
@@ -38,7 +38,7 @@ export async function GET(request) {
         out.push(view(r.data, sinceS));
       }
     }
-    return json(200, { learners: out, now: Date.now(), waitDays: DELETE_WAIT_DAYS, trashDays: TRASH_DAYS });
+    return json(200, { learners: out, now: Date.now(), waitDays: DELETE_WAIT_DAYS, answerDays: ANSWER_DAYS, trashDays: TRASH_DAYS });
   }
   if (op === 'learner') {
     const id = u.searchParams.get('id');

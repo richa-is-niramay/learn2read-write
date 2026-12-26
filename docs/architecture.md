@@ -83,7 +83,7 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
 | `POST /api/forget` | Phone, when the learner says "no" after "yes" | Since `akshar-v20`: deletes nothing. Marks the record "sharing stopped" and files a deletion request for the owner's approval. |
 | `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `c` card set finished, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
-| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, make restore link, `op=stats` totals (hidden until 5 phones), deletion requests: `delete` (ask), `approve` (to trash), `keep` (turn down), `op=trash`, `untrash`. Opening the list files a request for learners not seen for 2 years, approves requests older than 90 days, and removes trash older than 30 days. |
+| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, make restore link, `op=stats` totals (hidden until 5 phones), deletion requests: `delete` (ask), `approve` (to trash), `keep` (turn down), `op=trash`, `untrash`. Opening the list files a request for learners not seen for 2 years, never approves a request by itself (owner's choice; `DELETE_WAIT_DAYS` can switch that on), and removes trash older than 30 days. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):
 

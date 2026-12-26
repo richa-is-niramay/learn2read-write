@@ -143,12 +143,13 @@ test('"no" after "yes" deletes nothing; approval moves to a restorable trash; hi
   assert.equal(one.d.learner.ev.length, 6001);
   assert.equal((await call('sync', { id, tok, prog: {}, ev: [] })).status, 200);
 });
-test('a request unanswered for DELETE_WAIT_DAYS goes to the trash; an idle learner only gets a request', async () => {
+test('an old request is never deleted by itself (owner\'s choice); an idle learner only gets a request', async () => {
   const id = 'EEEEEEEEEEEEEEEEEEEEEE', id2 = 'FFFFFFFFFFFFFFFFFFFFFF';
-  await L.writeLearner({ v: 1, id, th: 'x', prog: L.cleanProg({}), ev: [], updated: Date.now(), delReq: { at: Date.now() - (L.DELETE_WAIT_DAYS + 1) * 864e5, by: 'learner' } });
+  await L.writeLearner({ v: 1, id, th: 'x', prog: L.cleanProg({}), ev: [], updated: Date.now(), delReq: { at: Date.now() - 400 * 864e5, by: 'learner' } });
   await L.writeLearner({ v: 1, id: id2, th: 'x', prog: L.cleanProg({}), ev: [], updated: Date.now() - (L.INACTIVE_REQUEST_DAYS + 1) * 864e5 });
   const list = await call('admin', '?op=list');
-  assert.ok(!list.d.learners.some(l => l.id === id));
+  assert.equal(L.DELETE_WAIT_DAYS, null);
+  assert.ok(list.d.learners.some(l => l.id === id));
   assert.equal(list.d.learners.find(l => l.id === id2).delReq.by, 'idle');
   assert.ok((await L.readLearner(id2)).data);
 });

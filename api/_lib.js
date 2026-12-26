@@ -27,10 +27,12 @@ export const RECENT_EVENTS = 4000;
 export const ARCHIVE_CHUNK = 1000;
 export const EVENT_MIN_S = Date.UTC(2026, 10, 1) / 1000; // nothing can be older than the app (sanity check only)
 // Nothing is deleted without the owner's approval. Deletion requests (learner said "no" after "yes", teacher's
-// Delete button, 2 years without use) wait on the dashboard. DPDP gives learners the right to have their data erased,
-// so a request can't wait for ever: after DELETE_WAIT_DAYS unanswered it is approved by itself (null = never).
+// Delete button, 2 years without use) wait on the dashboard. The owner chose (2026-12-26) that requests never expire
+// (DELETE_WAIT_DAYS = null); the dashboard marks a request overdue after ANSWER_DAYS, the time DPDP Rules 2025 give
+// to act on an erasure request. Set DELETE_WAIT_DAYS to a number of days to approve unanswered requests by themselves.
 // Approved deletions sit in a trash for TRASH_DAYS, restorable from the dashboard, and are then removed for good.
-export const DELETE_WAIT_DAYS = 90;
+export const DELETE_WAIT_DAYS = null;
+export const ANSWER_DAYS = 90;
 export const TRASH_DAYS = 30;
 export const INACTIVE_REQUEST_DAYS = 730;
 

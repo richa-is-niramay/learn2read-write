@@ -52,7 +52,7 @@ Never commit or paste these values into the repository, docs, issues or chats.
 
 **Learner lost or changed phone:** dashboard → learner → *Make restore link*. Send the link or show the QR. It works once, for 7 days, and the old phone stops syncing.
 
-**Learner asks for their data to be deleted:** dashboard → learner → Ask to delete, then Approve under "Waiting for your approval" (or the learner says "no" on the consent screen, which files the request). Answer within 90 days: an unanswered request is approved by itself. A mistaken approval can be undone for 30 days under "Deleted" → Bring back. Record nothing else about the request beyond what the law requires.
+**Learner asks for their data to be deleted:** dashboard → learner → Ask to delete, then Approve under "Waiting for your approval" (or the learner says "no" on the consent screen, which files the request). Answer a learner's request within 90 days (DPDP); requests never expire on their own, so the dashboard marks them overdue. A mistaken approval can be undone for 30 days under "Deleted" → Bring back. Record nothing else about the request beyond what the law requires.
 
 **Dashboard shows nobody:** most likely the learner said "no" to sharing. On the phone: avatar → shield button shows the current choice. Learners who said no once are asked a second time, then never again by themselves.
 

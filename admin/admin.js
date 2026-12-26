@@ -13,10 +13,11 @@ const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 
 const first = s => { try { return [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(s)][0]?.segment || '' } catch { return [...s][0] || '' } };
 
 let key = sessionStorage.getItem('akshar-admin') || '';
-let learners = [], waitDays = 90, trash = [], trashDays = 30;
+let learners = [], waitDays = null, answerDays = 90, trash = [], trashDays = 30;
 const BY = { learner: 'the learner (said “no” in the app)', teacher: 'you (Delete button)', idle: 'automatic: 2 years without use' };
 const left = at => waitDays ? Math.max(0, waitDays - Math.floor((Date.now() - at) / 864e5)) : null;
-const reqLine = r => `Deletion asked by ${BY[r.by] || r.by} on ${fmtTime(Math.floor(r.at / 1000))}.${waitDays ? ` Deleted automatically in ${left(r.at)} days if not answered.` : ''}`;
+const age = at => Math.floor((Date.now() - at) / 864e5);
+const reqLine = r => `Deletion asked by ${BY[r.by] || r.by} on ${fmtTime(Math.floor(r.at / 1000))}.${waitDays ? ` Deleted automatically in ${left(r.at)} days if not answered.` : r.by === 'learner' ? (age(r.at) >= answerDays ? ` OVERDUE: waiting ${age(r.at)} days; the law expects an answer within ${answerDays}.` : ` Please answer within ${answerDays - age(r.at)} days (DPDP).`) : ''}`;
 
 async function api(path, body) {
   const r = await fetch('/api/admin' + path, {
@@ -123,7 +124,7 @@ async function load() {
   status('Loading…');
   const d = await api('?op=list');
   learners = d.learners.sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  waitDays = d.waitDays ?? null; trashDays = d.trashDays || 30;
+  waitDays = d.waitDays ?? null; answerDays = d.answerDays || 90; trashDays = d.trashDays || 30;
   try { trash = (await api('?op=trash')).trash || []; } catch { trash = []; }
   renderList(); status(learners.length ? '' : 'No learners have shared their progress yet.');
   loadTotals();
@@ -162,7 +163,7 @@ function renderList() {
   $('detail').hidden = true; box.hidden = false; $('totals').hidden = !$('totals').innerHTML;
   const asks = learners.filter(l => l.delReq);
   const head = (asks.length ? `<div class="card asks"><h2>Waiting for your approval</h2>
-    <p class="sub">Nothing is deleted until you approve. Learners have a legal right to have their data erased, so a request can't wait for ever.</p>
+    <p class="sub">Nothing is deleted until you approve. A learner's own request has a legal right behind it (DPDP): answer it within ${answerDays} days.</p>
     ${asks.map(l => `<div class="ask"><div><b>${esc(l.name || 'No name yet')}</b><div class="sub">${esc(reqLine(l.delReq))}</div></div>
       <div class="row"><button class="danger" type="button" data-approve="${esc(l.id)}">Approve deletion</button><button class="ghost" type="button" data-keep="${esc(l.id)}">Keep</button></div></div>`).join('')}</div>` : '')
     + (trash.length ? `<details class="card"><summary>Deleted (restorable for ${trashDays} days): ${trash.length}</summary>
