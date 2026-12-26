@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-25 (service worker `akshar-v18`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-26 (service worker `akshar-v19`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -126,4 +126,6 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 - If the server refuses the phone's key (`401`), a learner who said yes gets a fresh record within seconds instead of going silent while the screen shows sharing is on. (Before, the phone cleared its key and stopped sending for good.)
 - Failed uploads are counted on the phone and reported once an upload works again, as learning event `sf` (days, tries, last answer; 0 = no connection). The dashboard timeline shows it.
 - A phone sends its one nameless "phone" count on first open, not only after its first lesson or error.
+- Since `akshar-v19`: a learner who said yes but has no server key (left behind by versions before `akshar-v17`, which cleared the key after a refused key and then stopped sending) gets a fresh key on the next upload attempt, so their full progress reaches the dashboard again as a new record. The old record stays as it was; hide or delete it on the dashboard.
+- `api/sync.js` and `api/stats.js` write one log line per call with the outcome only (status, number of events or items, app version; never ids, names or progress), visible in Vercel runtime logs (1 hour on the Hobby plan).
 

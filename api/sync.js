@@ -8,7 +8,7 @@ import {
 
 export async function POST(request) {
   const b = await readJson(request);
-  if (!b || !isId(b.id) || !isTok(b.tok)) return json(400, { error: 'bad request' });
+  if (!b || !isId(b.id) || !isTok(b.tok)) { console.log(JSON.stringify({ route: 'sync', status: 400, why: b ? 'fields' : 'body' })); return json(400, { error: 'bad request' }); }
   const nowS = Math.floor(Date.now() / 1000);
   const prog = cleanProg(b.prog), events = cleanEvents(b.ev, nowS);
   const name = cleanName(b.name), nameAt = Number.isInteger(b.nameAt) && b.nameAt > 0 ? Math.min(b.nameAt, Date.now()) : 0;
@@ -31,6 +31,8 @@ export async function POST(request) {
     if (app) rec.app = app;
     return { rec };
   });
+  // One line per upload for the runtime logs: outcome only, never ids, names or progress.
+  console.log(JSON.stringify({ route: 'sync', status: out.response ? out.response.status : 200, ev: events.length, app }));
   if (out.response) return out.response;
   return json(200, { ok: true, took: events.length, ...publicView(out.rec) });
 }

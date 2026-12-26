@@ -3,6 +3,7 @@
 _Newest first. One entry per merged PR that reaches learners, with the service worker version it shipped as. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Unreleased
+- **akshar-v19 (PR pending):** phones stuck with sharing on but no server key upload again (as a fresh record); outcome-only log lines for uploads.
 - **akshar-v18 (PR pending):** read-and-reveal cards (52, in sets of 10, unlocked by lesson), a wall of words the learner can read, learning days that never reset with a warm welcome after a gap. Card reading is saved with progress, backed up, restored and shown on the dashboard. Offline event queue grown from 400 to 2,000 and sent in full once online. Events no longer sent twice if the learner is switched during an upload. Dark mode: cards, buttons and map stops are light again, so letters are readable.
 - **akshar-v17 (PR pending):** uploads repair themselves (size-capped batches, refused batch dropped, fresh record after a refused key), upload gaps reported to the dashboard, phones counted on first open.
 - **akshar-v16 (PR pending):** nameless totals (lessons finished, where lessons are left, skip-ahead checks, app errors) from every phone, including where the learner said "no" (spoken "no" reply now says name and learning stay on the phone); dashboard panel shown once 5 phones report; privacy page updated. No new screens for learners.

@@ -1006,7 +1006,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v18';
+const APP_V='akshar-v19';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
@@ -1014,7 +1014,10 @@ async function sync(force,keep){
  const p=P();
  // A learner who said "no" after "yes": delete the server copy first.
  if(p.del){syncing=true;try{const r=await post('/api/forget',{id:p.del.sid,tok:p.del.tok},keep);if(r.ok||r.status===401){p.del=null;saveProf()}}catch(e){}syncing=false;return}
- if(p.ok!==1||!p.sid)return;
+ if(p.ok!==1)return;
+ // A learner who said yes but has no server key (older versions cleared it after a refused key and then went
+ // silent while the screen showed sharing is on): make a fresh key now, so their progress reaches the teacher again.
+ if(!p.sid||!p.tok){p.sid=rid(16);p.tok=rid(32);failed(p,401);saveProf();dirty=true}
  const q=readQ(p);
  if(!force&&!dirty&&!q.length)return;
  if(!force&&Date.now()-lastSync<5*60e3)return;

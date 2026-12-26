@@ -6,8 +6,9 @@ import { json, readJson, cleanStats, updateStats } from './_lib.js';
 
 export async function POST(request) {
   const b = await readJson(request);
-  if (!b || !Array.isArray(b.s)) return json(400, { error: 'bad request' });
+  if (!b || !Array.isArray(b.s)) { console.log(JSON.stringify({ route: 'stats', status: 400 })); return json(400, { error: 'bad request' }); }
   const items = cleanStats(b.s);
+  console.log(JSON.stringify({ route: 'stats', status: 200, items: items.length }));
   if (!items.length) return json(200, { ok: true });
   return (await updateStats(items)) ? json(200, { ok: true }) : json(409, { error: 'busy' });
 }
