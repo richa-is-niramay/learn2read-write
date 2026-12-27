@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-27 (service worker `akshar-v22`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-27 (service worker `akshar-v23`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -48,7 +48,8 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 
 ## Front end
 
-- **Screens:** consent → name → journey map → lesson steps → lesson end. A "who is learning" screen switches learners on a shared phone.
+- **Screens:** consent → name → journey map → lesson steps → lesson end. The two-people button in the header (map only) opens `add` (the spoken "will someone else learn here?" question) while there is one learner, and `who` (the list, with + leading to `add`) once there are more. The learner's own circle opens `me` (change name, change the sharing answer).
+- **Adding a learner:** nothing is created or switched before "yes" on `add`. `addLearner()` then saves the current learner, adds a profile with its own storage key and opens the sharing question. The home and back buttons lead from there to the list of names. A profile left unused by a mistaken yes (no name, no answer, no progress) is used for the next new learner, so they do not pile up; no profile is ever deleted. At most 12 (`MAXP`).
 - **Lessons are data.** Each lesson in the `LESSONS` array has `steps`, a map icon and picture, a spoken "done" line, and a `practice()` generator for the skip-ahead check; "one more round" calls `morePractice(n)`, which mixes 2 steps from earlier finished lessons into it. Steps are plain objects with a type `t`: `intro`, `choose`, `matra`, `build`, `type`, `end` (plus `checkstart`/`checkend` for the skip-ahead check). Helpers build them; see [lesson-authoring.md](lesson-authoring.md).
 - **Cards and wall:** two side screens opened from the map (`screen` = `cards` or `wall`, `state.step` = -1). A set holds up to 10 least-read cards from finished lessons, about 4 of them useful ones; the button appears once 5 cards are open. The wall lists words from lesson progress (`readable()`), so nothing extra is stored.
 - **Voice:** the phone's own `speechSynthesis` with a Hindi voice, falling back to romanised Hindi on an English voice. Every spoken line is a pair `[hindi, romanised]`. Taught letters and syllables are spoken alone at rate 0.5 (letters are sent as कअ / "kah" so voices do not clip them), with an 800 ms pause after a letter and 300 ms between lines; ordinary talk runs at 0.82. Sets `HI_SYL`, `ROMAN_LETTERS` and `NOT_SYL` decide what counts as a letter.

@@ -1,6 +1,6 @@
 # Business requirements and goals
 
-_Last updated: 2026-12-25. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-27. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Why this app exists
 
@@ -40,7 +40,7 @@ These are the daily needs the curriculum is built around, in order:
 - **A reward for reading within a minute.** Short cards that reveal a picture after reading, a wall of words the learner can read, and learning days that never reset. No endless feed, rankings or guilt.
 - **Works offline.** After the first visit the app opens and teaches with no internet. Low-cost Android phones and slow networks are the target.
 - **Useful order.** Letters come in the order that unlocks the most daily-life words soonest, not alphabet order. Each word is sounded out, then read whole, then found on a real-looking board.
-- **Shared phones.** Several learners can use one phone, each with their own progress. No passwords.
+- **Shared phones.** Several learners can use one phone, each with their own progress. A learner can add another person without the teacher, but not by accident: the app asks aloud first. No passwords.
 - **Never lose progress.** Progress is saved on the phone at every step and, if the learner agrees, quietly backed up so it survives a lost or new phone.
 - **Privacy by default and legal compliance.** Consent under India's Digital Personal Data Protection (DPDP) Act, spoken in Hindi before anything leaves the phone. No phone number, location, contacts, voice or third-party trackers. See [privacy-and-consent.md](privacy-and-consent.md).
 - **A teacher view.** A private dashboard shows where each consenting learner gets stuck, so lessons can be improved.

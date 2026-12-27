@@ -2,6 +2,11 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-27 — Adding a learner: a two-people button and a spoken question
+- **Why:** the only way to add a learner was behind the learner's own circle, where nobody would look for it, and one tap on + created a profile straight away.
+- **Decision:** a two-people button (with a + while there is one learner) on the map asks aloud whether someone else will learn on this phone. Only "yes" creates a profile; "no" or back changes nothing. With two or more learners the same button opens the list to switch. The learner's own circle now holds only their name and sharing choice. The button sits in the fixed top bar beside the speaker, because the row with the name scrolls out of view for learners further along.
+- **Rejected:** a setting the teacher turns on (the teacher would not know who shares a phone); keeping it behind the learner's own circle (not findable); the top left corner (the home button is there on other screens, so a double tap on home would open it).
+
 ## 2026-12-27 — The teacher stays signed in for 30 days
 - **Why:** the dashboard forgot the key whenever its tab closed, so the owner had to look it up in a password manager each time.
 - **Decision:** the key is typed (or filled by the password manager) once and swapped for a signed cookie that lasts 30 days, or 12 hours at most if "Keep me signed in" is off. Page scripts cannot read the cookie, other sites cannot use it, it goes only to `/api/admin`, and the page no longer stores the key at all. Changing `ADMIN_KEY` signs out every device.
