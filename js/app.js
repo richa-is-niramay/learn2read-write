@@ -809,8 +809,9 @@ const renderMap=()=>{
  }).concat(Array.from({length:SOON},(_,k)=>`<li class="stop locked soon ${(NL+k)%2?'r':'l'}"><button class="node" data-soon="1" aria-label="नया पाठ जल्दी आवैगा">${SAND}</button></li>`));
  const link=(i)=>`<li class="link ${i%2?'rl':'lr'}" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M30 0C30 22 70 18 70 40"/></svg></li>`;
  const me=P();
- stage.innerHTML=`<div class="map"><div class="hello"><button class="me" id="me" aria-label="${esc(me.name||'')} — कौन सीख रहा सै">${avatar(me)}</button><h1>${me.name?esc(me.name)+', ':''}आज क्या सीखा?</h1></div><div class="quick">${cards?`<button class="qk cardsb" id="cards" aria-label="पढ़ो और देखो">${CARDPIC}</button>`:''}${words?`<button class="qk" id="wall" aria-label="${words} शब्द पढ़ सकते हैं">${BOARDPIC}<b>${words}</b></button>`:''}<button class="qk" id="stats" aria-label="${days} दिन सीखा">${CALPIC}<b>${days}</b></button></div><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
- paint();$('me').onclick=()=>toScreen('who');
+ stage.innerHTML=`<div class="map"><div class="hello"><button class="me" id="me" aria-label="${esc(me.name||'')} — नाम अर सहमति">${avatar(me)}</button><h1>${me.name?esc(me.name)+', ':''}आज क्या सीखा?</h1></div><div class="quick">${cards?`<button class="qk cardsb" id="cards" aria-label="पढ़ो और देखो">${CARDPIC}</button>`:''}${words?`<button class="qk" id="wall" aria-label="${words} शब्द पढ़ सकते हैं">${BOARDPIC}<b>${words}</b></button>`:''}<button class="qk" id="stats" aria-label="${days} दिन सीखा">${CALPIC}<b>${days}</b></button></div><ol class="path">${stops.map((h,i)=>(i?link(i-1):'')+h).join('')}</ol></div>`;
+ paint();$('me').onclick=()=>openSide('me');
+ const many=prof.list.length>1,pb=$('people');pb.innerHTML=PEOPLE(!many);pb.setAttribute('aria-label',many?'कौन सीख रहा सै':'नया सीखण आला जोड़ो');
  stage.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'); // set from script: the CSP forbids inline style attributes
  if(cards)$('cards').onclick=startCards;
  if(words)$('wall').onclick=()=>openSide('wall');
@@ -829,7 +830,8 @@ const renderMap=()=>{
 const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}">${o.pic?PIC[o.pic]:`<span class="letter${o.text.length>1?' sm':''}">${o.text}</span>`}</button>`;
 
 // ---- who is learning, agreeing to share, and the learner's name ----
-// screen: 'map' (journey map), 'who' (pick a learner on a shared phone), 'consent' (agree to sharing), 'name'
+// screen: 'map' (journey map), 'who' (pick a learner on a shared phone), 'me' (own name and sharing choice),
+// 'add' (will someone else learn here?), 'consent' (agree to sharing), 'name'
 let screen='map';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const COLORS=['#e5306f','#1257b8','#1f9d55','#ff7a1a','#7b3fd1','#0f9aa8','#c2185b','#5d7d10','#b8860b','#3949ab','#d84315','#00897b'];
@@ -843,9 +845,13 @@ const NEXTARROW=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width
 const PEN=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffd23f"/><path d="M14 6l4 4"/></svg>`;
 const SHIELD=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#9fd8ff"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const PLUS=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+// Two people, with a + while there is only one learner on the phone
+const PEOPLE=plus=>`<svg viewBox="0 0 48 48" fill="none" stroke="#1d1a4d" stroke-width="2.8" stroke-linejoin="round"><circle cx="32" cy="15" r="6.5" fill="#ffd23f"/><path d="M21 40c0-9 4-14 11-14s11 5 11 14z" fill="#ffd23f"/><circle cx="17" cy="16" r="7.5" fill="#fffaf0"/><path d="M4 42c0-10 5-15 13-15s13 5 13 15z" fill="#fffaf0"/>${plus?'<circle cx="38" cy="37" r="9" fill="#1f9d55"/><path d="M38 32v10M33 37h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>':''}</svg>`;
 // Picture for the consent screen: phone → safe box on the internet → teacher
 const SHARE_PIC=`<svg class="sharepic" viewBox="0 0 240 90" aria-hidden="true" fill="none" stroke="#1d1a4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="40" height="70" rx="8" fill="#fffaf0"/><path d="M22 72h12"/><path d="M58 45h28M78 37l8 8-8 8" stroke="#1f9d55" stroke-width="4"/><path d="M100 58a16 16 0 0 1 4-31 22 22 0 0 1 40 6 13 13 0 0 1-2 25z" fill="#dff3ff"/><rect x="113" y="38" width="20" height="16" rx="3" fill="#ffd23f"/><path d="M117 38v-4a6 6 0 0 1 12 0v4"/><path d="M154 45h28M174 37l8 8-8 8" stroke="#1f9d55" stroke-width="4"/><circle cx="212" cy="28" r="12" fill="#ffd9b0"/><path d="M190 80c0-16 10-26 22-26s22 10 22 26z" fill="#1257b8"/></svg>`;
 const WHOSAY=()=>[['कौन सीख रहा सै? अपणे नाम पै हाथ लगाओ।','Kaun seekh raha sai? Apne naam pai haath lagaao.'],['नया सीखण आला हो, तो जोड़ आले बटन पै हाथ लगाओ।','Naya seekhan aala ho, to jod aale button pai haath lagaao.']];
+const MESAY=[['नाम बदलणा हो, तो पीली पेंसिल पै हाथ लगाओ।','Naam badalna ho, to peeli pencil pai haath lagaao.'],['पढ़ाई इंटरनेट पै राखणी सै के ना, यो बदलणा हो, तो नीले बटन पै हाथ लगाओ।','Padhaai internet pai raakhni sai ke na, yo badalna ho, to neele button pai haath lagaao.'],['वापस जाण खातर घर आले बटन पै हाथ लगाओ।','Vaapas jaan khaatar ghar aale button pai haath lagaao.']];
+const ADDSAY=[['के इस फोन पै कोई और भी सीखैगा?','Ke is phone pai koi aur bhi seekhaiga?'],['हाँ, तो हरे बटन पै हाथ लगाओ। ना, तो लाल बटन पै हाथ लगाओ।','Haan, to hare button pai haath lagaao. Na, to laal button pai haath lagaao.']];
 const CONSENTSAY=()=>[
  ['थारी पढ़ाई कदे ना खोवै, इस खातर यो ऐप, जद नेट हो, थारा नाम अर थारी पढ़ाई इंटरनेट पै सँभाल कै राखैगा।','Thaari padhaai kade na khovai, is khaatar yo app, jad net ho, thaara naam ar thaari padhaai internet pai sambhaal kai raakhaiga.'],
  ['थारे मास्टर जी देख सकैंगे कि थम कितना सीखे अर कित अटके, ताकि पाठ और बढ़िया बणा सकैं। फोन नंबर अर जगह कोन्या लेवैं।','Thaare master ji dekh sakainge ki tham kitna seekhe ar kit atke, taaki paath aur badhiya bana sakain. Phone number ar jagah konya levain.'],
@@ -857,18 +863,49 @@ const needsAsk=p=>p.ok===null||(p.ok===0&&!p.ask2);
 const startScreen=()=>prof.list.length>1?'who':needsAsk(P())?'consent':'map';
 const toScreen=s=>{screen=s;try{speechSynthesis.cancel()}catch(e){}if(state.step>=0){inPractice=false;check=null;lead=null;state.step=-1}render();stage.querySelector('button,input')?.focus({preventScroll:true})};
 const pickLearner=pid=>{save();prof.cur=pid;saveProf();loadProgress();dirty=false;track('sw');toScreen(needsAsk(P())?'consent':'map');sync(true)};
+const MAXP=12; // learners on one phone (the saved list is read back up to this many)
+let whoBack=false,addFrom='map'; // whoBack: the list was opened from the map, so the home button can lead back to it
+// Two or more learners: the button on the map opens the list. Only one: it goes straight to the question below.
+const openPeople=()=>{if(prof.list.length>1){whoBack=true;openSide('who')}else askAdd()};
 const renderWho=()=>{
- current={prompt:WHOSAY()};
+ current={prompt:prof.list.length<MAXP?WHOSAY():WHOSAY().slice(0,1)};
  const cur=P();
- stage.innerHTML=`<div class="who"><ul class="people">${prof.list.map(p=>`<li><button class="person${p===cur?' cur':''}" data-pid="${p.pid}" aria-label="${esc(p.name||'सीखण आला')}">${avatar(p)}<b>${esc(p.name)||'&nbsp;'}</b></button></li>`).join('')}<li><button class="person add" id="addP" aria-label="नया सीखण आला जोड़ो"><span class="ava plus">${PLUS}</span><b>&nbsp;</b></button></li></ul>
- <div class="tools"><button class="icon" id="editName" aria-label="${esc(cur.name||'')} नाम बदलो">${PEN}</button><button class="icon" id="privacy" aria-label="सहमति">${SHIELD}</button></div></div>`;
+ stage.innerHTML=`<div class="who"><ul class="people">${prof.list.map(p=>`<li><button class="person${p===cur?' cur':''}" data-pid="${p.pid}" aria-label="${esc(p.name||'सीखण आला')}"${p===cur?' aria-current="true"':''}>${avatar(p)}<b>${esc(p.name)||'&nbsp;'}</b>${p===cur?`<span class="badge">${TICK}</span>`:''}</button></li>`).join('')}${prof.list.length<MAXP?`<li><button class="person add" id="addP" aria-label="नया सीखण आला जोड़ो"><span class="ava plus">${PLUS}</span><b>&nbsp;</b></button></li>`:''}</ul></div>`;
  paint();
  stage.querySelectorAll('.person[data-pid]').forEach(b=>b.onclick=()=>pickLearner(b.dataset.pid));
- $('addP').onclick=()=>{if(prof.list.length>=12)return;save();const p=newProfile();p.pic=prof.list.length%COLORS.length;prof.list.push(p);prof.cur=p.pid;saveProf();loadProgress();dirty=false;toScreen('consent')};
- $('editName').onclick=()=>{afterName='who';toScreen('name')};
+ if($('addP'))$('addP').onclick=askAdd;
+ say(current.prompt);
+};
+// The learner's own page (their circle on the map): change the name, or the answer to the sharing question.
+const renderMe=()=>{
+ const p=P();current={prompt:MESAY};
+ stage.innerHTML=`<div class="namebox">${avatar(p)}<div class="word">${esc(p.name)}</div><div class="tools"><button class="icon" id="editName" aria-label="${esc(p.name||'')} नाम बदलो">${PEN}</button><button class="icon" id="privacy" aria-label="सहमति">${SHIELD}</button></div></div>`;
+ paint();
+ $('editName').onclick=()=>{afterName='me';toScreen('name')};
  $('privacy').onclick=()=>toScreen('consent');
  say(current.prompt);
 };
+// "Is someone else going to learn on this phone?" Nothing is created or switched before a clear yes.
+const askAdd=()=>{addFrom=screen==='who'?'who':'map';openSide('add')};
+const renderAdd=()=>{
+ current={prompt:ADDSAY};
+ stage.innerHTML=`<div class="consent addq"><span class="addpic" aria-hidden="true">${PEOPLE(true)}</span><h1>क्या इस फ़ोन पर कोई और भी सीखेगा?</h1>
+ <div class="yn"><div><button class="yes" id="yes" aria-label="हाँ">${TICKBIG}</button><b aria-hidden="true">हाँ</b></div><div><button class="no" id="no" aria-label="नहीं">${CROSS}</button><b aria-hidden="true">नहीं</b></div></div></div>`;
+ $('yes').onclick=()=>{if(addLearner())say([['ठीक सै! इब फोन नये सीखण आले नै दे द्यो।','Theek sai! Ib phone naye seekhan aale nai de dyo.'],...current.prompt])};
+ $('no').onclick=()=>$('home').click();
+ say(current.prompt);
+};
+// A profile nobody has used yet: no name, sharing question not answered, no progress. Left behind by a mistaken yes.
+const unused=p=>{if(p.name||p.ok!==null||p.sid)return false;
+ try{const c=clean(JSON.parse(localStorage.getItem(p.key)||'null'));return !c.stars&&!c.m.day.total&&!c.m.max.some(Boolean)}catch(e){return false}};
+// Adds a learner next to the others; nobody's saved progress is touched. An unused profile is used first, so mistaken taps never pile up.
+const addLearner=()=>{
+ save();let p=prof.list.find(unused);
+ if(!p){if(prof.list.length>=MAXP)return false;p=newProfile();p.pic=prof.list.length%COLORS.length;prof.list.push(p)}
+ prof.cur=p.pid;saveProf();loadProgress();dirty=false;toScreen('consent');return true};
+// A new learner who has not answered yet, on a phone with others: the way out of the sharing question is the list of names.
+const newHere=()=>prof.list.length>1&&P().ok===null;
+const canLeave=()=>screen==='me'||(screen==='who'&&whoBack&&!needsAsk(P()))||(screen==='consent'&&newHere());
 const renderConsent=()=>{
  current={prompt:CONSENTSAY()};
  const p=P();
@@ -991,9 +1028,10 @@ const renderWall=()=>{
 const render=()=>{
  view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0&&screen==='map');
  document.body.classList.toggle('home',state.step<0&&!SIDE.has(screen));
+ document.body.classList.toggle('leave',state.step<0&&canLeave());
  back.classList.toggle('show',state.step>0&&!check);
  document.body.dataset.screen=state.step<0?screen:'lesson';
- if(state.step<0){if(screen==='who')renderWho();else if(screen==='consent')renderConsent();else if(screen==='name')renderName();else if(screen==='cards')renderCards();else if(screen==='wall')renderWall();else{renderMap();armIdle()}return}
+ if(state.step<0){if(screen==='who')renderWho();else if(screen==='me')renderMe();else if(screen==='add')renderAdd();else if(screen==='consent')renderConsent();else if(screen==='name')renderName();else if(screen==='cards')renderCards();else if(screen==='wall')renderWall();else{renderMap();armIdle()}return}
  const S=STEPS[state.step];
  if(S.t==='intro'){
   current={prompt:S.prompt};
@@ -1099,9 +1137,18 @@ next.onclick=()=>{if(state.step<0&&screen==='cards'){turnCard();return}if(state.
 back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
 speakBtn.onclick=()=>{if(state.step>=0)track('h',state.lesson,state.step);if(current?.prompt){say(current.prompt);armIdle()}};
 const goHome=()=>{if(state.step>=0&&state.step<STEPS.length-1)track('q',state.lesson,state.step,Date.now()-shownAt);screen='map';inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
-// Home button and the phone's own back button both lead to the journey map (progress is already saved)
-$('home').onclick=()=>{if(history.state?.akshar)history.back();else goHome()};
-window.addEventListener('popstate',()=>{if(closeHelp())return;if(state.step>=0||SIDE.has(screen))goHome();else if(screen!=='map'&&screen!=='consent'){screen='map';render()}});
+// The home button and the phone's own back button do the same: back to the journey map (progress is already saved),
+// or to the list of names from the screens that add a learner.
+const leave=()=>{
+ if(state.step>=0||SIDE.has(screen)){goHome();return}
+ if(screen==='add'){toScreen(addFrom);return}
+ if(screen==='consent'){if(newHere())toScreen('who');return}
+ if(screen==='who'&&needsAsk(P()))return; // no map before the sharing question is answered
+ if(screen!=='map')goHome();
+};
+$('home').onclick=()=>{if(history.state?.akshar)history.back();else leave()};
+$('people').onclick=openPeople;
+window.addEventListener('popstate',()=>{if(closeHelp())return;leave()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();
  if(e.key==='ArrowRight'&&next.classList.contains('show'))next.click();
  if(e.key==='ArrowLeft'&&back.classList.contains('show'))back.click()});
@@ -1191,7 +1238,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v22';
+const APP_V='akshar-v23';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){

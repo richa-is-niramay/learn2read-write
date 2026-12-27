@@ -60,6 +60,8 @@ Never commit or paste these values into the repository, docs, issues or chats.
 
 **Dashboard shows nobody:** most likely the learner said "no" to sharing. On the phone: avatar → shield button shows the current choice. Learners who said no once are asked a second time, then never again by themselves.
 
+**Someone else wants to learn on the same phone:** lesson map → blue two-people button → green tick, then hand them the phone for the sharing question and their name. After a green tick by mistake: home button (or reopen the app), then tap your own name; nothing is lost.
+
 **App not updating on a phone:** open the app and go to the home map, or close it fully once. Phones on `akshar-v10` or earlier needed one full close.
 
 ## Monitoring
