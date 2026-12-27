@@ -1,6 +1,6 @@
 # Runbook: run, test, deploy, fix
 
-_Last updated: 2026-12-26. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-27. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Run locally
 
@@ -46,7 +46,11 @@ Never commit or paste these values into the repository, docs, issues or chats.
 
 ## Common tasks
 
-**Rotate the dashboard key:** Vercel → project `learn2read-write` → Settings → Environment Variables → edit `ADMIN_KEY` (at least 20 random characters) → redeploy production. Old keys stop working; share the new key privately.
+**Rotate the dashboard key:** Vercel → project `learn2read-write` → Settings → Environment Variables → edit `ADMIN_KEY` (at least 20 random characters) → redeploy production. Old keys stop working and every signed-in device is signed out; share the new key privately.
+
+**Sign in to the dashboard:** open `/admin`, let the password manager fill the key, leave "Keep me signed in" on (own device only). It lasts 30 days. *Sign out* ends it on that device.
+
+**Signed-in phone or computer lost:** rotate the dashboard key (above). That is the only way to sign out a device you don't have.
 
 **Roll back a bad release:** Vercel → Deployments → pick the last good production deployment → Promote / Instant Rollback. Then revert the bad commit on `main` with a new PR, and bump the service worker version again so phones that already took the bad version move forward.
 

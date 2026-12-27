@@ -1,6 +1,6 @@
 # Privacy and consent record (DPDP Act)
 
-_Last updated: 2026-12-26. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
+_Last updated: 2026-12-27. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
 
 This file records what personal data the app processes, why, and how consent works, so every later change can be checked against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the DPDP Rules. The learner-facing notice is `privacy.html` (Hindi and English); the two must say the same thing.
 
@@ -55,7 +55,7 @@ This file records what personal data the app processes, why, and how consent wor
 
 ## Security measures
 
-See [architecture.md](architecture.md#security). In short: private storage, secret per phone (only its hash stored), dashboard key in a header with constant-time comparison, strict CSP, no third-party code, server-side validation of every field, previews kept apart from real learners.
+See [architecture.md](architecture.md#security). In short: private storage, secret per phone (only its hash stored), dashboard key in a header with constant-time comparison, a signed sign-in cookie on the teacher's own device (30 days at most; learners' phones get no cookie), strict CSP, no third-party code, server-side validation of every field, previews kept apart from real learners.
 
 ## Rules for future changes
 

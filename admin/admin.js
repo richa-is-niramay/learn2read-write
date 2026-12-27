@@ -1,5 +1,6 @@
 'use strict';
-// Teacher dashboard. Talks only to /api/admin on this site, with the key typed below (kept in this tab only).
+// Teacher dashboard. Talks only to /api/admin on this site, signed in by a cookie this script cannot read.
+// The key typed below is sent once, to sign in, and is never stored by this page.
 // Learner names come from phones: always escaped before they are shown.
 {
 const $ = id => document.getElementById(id);
@@ -12,25 +13,25 @@ const fmtTime = s => new Date(s * 1000).toLocaleString('en-IN', { day: 'numeric'
 const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 const first = s => { try { return [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(s)][0]?.segment || '' } catch { return [...s][0] || '' } };
 
-let key = sessionStorage.getItem('akshar-admin') || '';
+sessionStorage.removeItem('akshar-admin'); // the key used to be kept here
 let learners = [], waitDays = null, answerDays = 90, trash = [], trashDays = 30;
 const BY = { learner: 'the learner (said “no” in the app)', teacher: 'you (Delete button)', idle: 'automatic: 2 years without use' };
 const left = at => waitDays ? Math.max(0, waitDays - Math.floor((Date.now() - at) / 864e5)) : null;
 const age = at => Math.floor((Date.now() - at) / 864e5);
 const reqLine = r => `Deletion asked by ${BY[r.by] || r.by} on ${fmtTime(Math.floor(r.at / 1000))}.${waitDays ? ` Deleted automatically in ${left(r.at)} days if not answered.` : r.by === 'learner' ? (age(r.at) >= answerDays ? ` OVERDUE: waiting ${age(r.at)} days; the law expects an answer within ${answerDays}.` : ` Please answer within ${answerDays - age(r.at)} days (DPDP).`) : ''}`;
 
-async function api(path, body) {
+async function api(path, body, key) {
   const r = await fetch('/api/admin' + path, {
     // same-origin credentials: preview links sit behind Vercel's login cookie, which must travel with the call.
     method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin',
-    headers: { 'X-Admin-Key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { ...(key ? { 'X-Admin-Key': key } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
   if (r.status === 401 || r.status === 403) {
     const d = await r.json().catch(() => null);
     // Our own answer says "key needed"; anything else is the host (for example an expired Vercel login on a preview link).
-    if (d && d.error === 'key needed') lock('That key did not work. Check for a missing or extra character.');
-    else lock('The site asked for a sign-in first. Reload this page (sign in to Vercel if asked), then type the key again.');
+    if (d && d.error === 'key needed') lock(key ? 'That key did not work. Check for a missing or extra character.' : signedIn ? 'Your sign-in has ended. Please sign in again.' : '');
+    else lock('The site asked for a sign-in first. Reload this page (sign in to Vercel if asked), then sign in again.');
     throw new Error('locked');
   }
   if (!r.ok) throw new Error('Server said ' + r.status);
@@ -38,16 +39,34 @@ async function api(path, body) {
 }
 const status = t => { $('status').textContent = t || ''; };
 
+let signedIn = false;
 function lock(msg) {
-  key = ''; sessionStorage.removeItem('akshar-admin');
+  signedIn = false; learners = []; trash = []; status('');
+  for (const id of ['list', 'totals', 'detail']) $(id).innerHTML = ''; // no learner data left behind the sign-in box
   $('login').hidden = false; $('list').hidden = true; $('totals').hidden = true; $('detail').hidden = true; $('bar').hidden = true;
-  $('loginMsg').textContent = msg || ''; $('key').value = ''; $('key').focus();
+  $('loginMsg').textContent = msg || ''; $('key').value = '';
 }
 async function unlock() {
-  key = $('key').value.trim(); if (!key) return;
-  sessionStorage.setItem('akshar-admin', key);
-  $('loginMsg').textContent = 'Checking…';
-  try { await load(); $('login').hidden = true; $('bar').hidden = false; $('loginMsg').textContent = ''; } catch (e) { if (e.message !== 'locked') $('loginMsg').textContent = e.message; }
+  const key = $('key').value.trim(); if (!key) return;
+  $('loginMsg').textContent = 'Checking…'; $('go').disabled = true;
+  try {
+    await api('', { op: 'login', remember: $('remember').checked }, key);
+    await open();
+    if (!signedIn) $('loginMsg').textContent = 'Signed in, but this browser did not keep the sign-in. Allow cookies for this site and try again.';
+  } catch (e) { if (e.message !== 'locked') $('loginMsg').textContent = 'Could not sign in. Check the internet and try again.'; }
+  $('go').disabled = false;
+}
+// Shows the dashboard if this browser is signed in, else the sign-in box.
+async function open() {
+  try { await load(); } catch (e) {
+    if (e.message !== 'locked') { $('bar').hidden = false; $('login').hidden = true; status('Could not load. Check the internet, then tap Refresh.'); }
+    return;
+  }
+  signedIn = true; $('login').hidden = true; $('bar').hidden = false; $('loginMsg').textContent = ''; $('key').value = '';
+}
+async function signOut() {
+  try { await api('', { op: 'logout' }); lock('Signed out on this device.'); }
+  catch (e) { if (e.message !== 'locked') status('Not signed out yet: no connection. Try again when online.'); }
 }
 
 // ---- turning events into numbers ----
@@ -307,11 +326,10 @@ async function openLearner(id) {
   window.scrollTo(0, 0);
 }
 
-$('go').onclick = unlock;
-$('key').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
-$('logout').onclick = () => lock('');
-$('reload').onclick = () => load().catch(e => status(e.message));
+// A real form, so phones and password managers offer to save and fill the key.
+$('loginForm').addEventListener('submit', e => { e.preventDefault(); unlock(); });
+$('logout').onclick = signOut;
+$('reload').onclick = open;
 $('showHidden').onchange = renderList;
-if (key) { $('login').hidden = true; $('bar').hidden = false; load().catch(e => { if (e.message !== 'locked') status(e.message); }); }
-else $('key').focus();
+open();
 }
