@@ -157,3 +157,28 @@ test('admin/words.json matches the lessons in js/app.js (run: node tools/words.m
   const { lessonWords } = await import('../tools/words.mjs');
   assert.deepEqual(JSON.parse(read('admin/words.json')).lessons, JSON.parse(JSON.stringify(lessonWords(read('js/app.js')))));
 });
+
+test('teacher sign-in: a pass cookie instead of the key, refused when changed, expired or after the key changes', async () => {
+  process.env.ADMIN_KEY ||= 'test-admin-key-0123456789';
+  const { GET, POST } = await import('../api/admin.js'), old = process.env.ADMIN_KEY;
+  const post = (body, h = {}) => POST(new Request('http://x/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(body) }));
+  const get = async cookie => (await GET(new Request('http://x/api/admin?op=trash', { headers: cookie ? { cookie } : {} }))).status;
+  assert.equal((await post({ op: 'login' })).status, 401);
+  const wrong = await post({ op: 'login' }, { 'X-Admin-Key': 'wrong-key-000000000000000' });
+  assert.equal(wrong.status, 401); assert.equal(wrong.headers.get('set-cookie'), null);
+  assert.equal((await post({ op: 'login' }, { 'X-Admin-Key': old, Origin: 'http://evil.example' })).status, 400);
+  const long = (await post({ op: 'login', remember: true }, { 'X-Admin-Key': old })).headers.get('set-cookie');
+  const short = (await post({ op: 'login' }, { 'X-Admin-Key': old })).headers.get('set-cookie');
+  for (const c of [long, short]) { assert.match(c, /Path=\/api\/admin; HttpOnly; Secure; SameSite=Strict/); assert.ok(!c.includes(old)); }
+  assert.match(long, /Max-Age=2592000/); assert.ok(!/Max-Age/.test(short));
+  const pass = long.split(';')[0], [name, value] = pass.split('='), [exp, sig] = value.split('.');
+  assert.equal(await get(), 401); assert.equal(await get(pass), 200); assert.equal(await get('a=b; ' + pass + '; c=d'), 200);
+  assert.equal(await get(`${name}=${+exp + 999}.${sig}`), 401); // a longer life can't be written in
+  // A pass can't sign in for a new, longer pass; only the key can.
+  assert.equal((await post({ op: 'login', remember: true }, { cookie: pass })).status, 401);
+  const now = Date.now; Date.now = () => now() + 31 * 864e5;
+  try { assert.equal(await get(pass), 401); } finally { Date.now = now; }
+  process.env.ADMIN_KEY = 'a-new-key-after-rotation-123';
+  try { assert.equal(await get(pass), 401); } finally { process.env.ADMIN_KEY = old; }
+  assert.match((await post({ op: 'logout' })).headers.get('set-cookie'), /Max-Age=0/);
+});

@@ -17,14 +17,19 @@
   <div class="bar" id="bar" hidden>
     <label><input type="checkbox" id="showHidden"> Show hidden</label>
     <button id="reload" type="button">Refresh</button>
-    <button id="logout" type="button" class="ghost">Lock</button>
+    <button id="logout" type="button" class="ghost">Sign out</button>
   </div>
 </header>
 <main>
-  <section id="login" class="card narrow">
+  <section id="login" class="card narrow" hidden>
     <h2>Teacher key</h2>
-    <p>Only you can see this page. Type the dashboard key. It is kept in this browser tab only and forgotten when you close it.</p>
-    <div class="row"><input id="key" type="password" autocomplete="current-password" aria-label="Dashboard key" spellcheck="false"><button id="go" type="button">Open</button></div>
+    <p>Only you can see this page. If your phone or password manager offers to fill or save the key, let it.</p>
+    <form id="loginForm">
+    <input class="vh" type="text" name="username" autocomplete="username" value="teacher" readonly tabindex="-1" aria-hidden="true">
+    <div class="row"><input id="key" name="password" type="password" required autocomplete="current-password" aria-label="Dashboard key" spellcheck="false"><button id="go" type="submit">Sign in</button></div>
+    <label class="stay"><input type="checkbox" id="remember" checked> Keep me signed in on this device for 30 days</label>
+    <p class="msg">Turn this off on a shared phone or computer: learners' names and progress are behind this page.</p>
+    </form>
     <p id="loginMsg" class="msg" role="alert"></p>
   </section>
   <section id="totals" class="card" hidden aria-labelledby="totalsH"></section>

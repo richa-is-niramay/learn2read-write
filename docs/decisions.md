@@ -2,6 +2,12 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-27 — The teacher stays signed in for 30 days
+- **Why:** the dashboard forgot the key whenever its tab closed, so the owner had to look it up in a password manager each time.
+- **Decision:** the key is typed (or filled by the password manager) once and swapped for a signed cookie that lasts 30 days, or 12 hours at most if "Keep me signed in" is off. Page scripts cannot read the cookie, other sites cannot use it, it goes only to `/api/admin`, and the page no longer stores the key at all. Changing `ADMIN_KEY` signs out every device.
+- **Trade-off:** anyone holding the teacher's unlocked phone or computer can open the dashboard during those 30 days, so the device needs a screen lock. Approved deletions stay restorable for 30 days.
+- **Rejected:** keeping the key in `localStorage` (readable by scripts; Safari may clear it after 7 days); a key in the link (leaks through history and sharing); a short PIN (guessable); passkeys or accounts (stored credentials and more code for one user; reconsider if more teachers join).
+
 ## 2026-12-26 — No deletion without the owner's approval; history never trimmed
 - **Why:** tapping ✗ erased a learner's server record and unsent events at once, losing history the owner had said must never be lost.
 - **Decision:** "no" only stops sending; every deletion is a request the owner approves on the dashboard; approved deletions sit in a 30-day trash; learning history moves to history files instead of being trimmed.

@@ -9,7 +9,7 @@
 //   <env>/stats/totals.json    nameless totals from all phones (no id, no name, nothing per request); see api/stats.js
 // <env> is "prod" on the live site and "preview" elsewhere, so tests never mix with real learners.
 import { get, head, put, del, list, BlobPreconditionFailedError, BlobNotFoundError } from '@vercel/blob';
-import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 
 export const ENV = process.env.VERCEL_ENV === 'production' ? 'prod' : 'preview';
 const LEARNER = id => `${ENV}/learners/${id}.json`;
@@ -281,12 +281,31 @@ export async function takeRestoreCode(code) {
 }
 
 // Teacher-only routes: the key lives in the ADMIN_KEY environment variable on Vercel.
-export function isAdmin(request) {
+export function hasAdminKey(request) {
   const key = process.env.ADMIN_KEY || '';
   // Own header, not Authorization, so it never clashes with the host's login on preview links.
   const given = (request.headers.get('x-admin-key') || '').trim();
   return key.length >= 20 && given.length > 0 && given.length <= 200 && sameSecret(given, key);
 }
+// Signed-in browsers hold a pass in a cookie instead of the key: an expiry time signed with ADMIN_KEY. Page scripts
+// cannot read it (HttpOnly), other sites cannot use it (SameSite=Strict), and it is only ever sent to /api/admin.
+// Nothing is stored on the server: changing ADMIN_KEY signs every browser out at once.
+export const PASS_DAYS = 30;             // "keep me signed in"
+const PASS_HOURS = 12;                   // otherwise, and at most until the browser closes
+const PASS = '__Secure-akshar-teacher';
+const PASS_ATTRS = 'Path=/api/admin; HttpOnly; Secure; SameSite=Strict';
+const signPass = exp => createHmac('sha256', process.env.ADMIN_KEY).update(`teacher-pass:v1:${ENV}:${exp}`).digest('base64url');
+export function passCookie(remember) {
+  const age = remember ? PASS_DAYS * 86400 : PASS_HOURS * 3600, exp = Math.floor(Date.now() / 1000) + age;
+  return `${PASS}=${exp}.${signPass(exp)}; ${remember ? `Max-Age=${age}; ` : ''}${PASS_ATTRS}`;
+}
+export const clearPassCookie = () => `${PASS}=; Max-Age=0; ${PASS_ATTRS}`;
+function hasPass(request) {
+  if ((process.env.ADMIN_KEY || '').length < 20) return false;
+  const m = (request.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${PASS}=(\\d{10})\\.([\\w-]{43})(?:;|$)`));
+  return !!m && Number(m[1]) > Date.now() / 1000 && sameSecret(m[2], signPass(m[1]));
+}
+export const isAdmin = request => hasAdminKey(request) || hasPass(request);
 
 // What the phone gets back: never the token hash or the event log.
 export const publicView = rec => ({ name: rec.name, nameAt: rec.nameAt, pic: rec.pic, prog: rec.prog });

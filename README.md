@@ -70,7 +70,7 @@ Mistakes only fade the wrong option and replay the prompt.
 
 ## Teacher dashboard (`/admin/`)
 
-- Open `https://learn2read-write.vercel.app/admin` and type the dashboard key (the `ADMIN_KEY` environment variable on Vercel; change it there to lock out an old key). The key stays in that browser tab only.
+- Open `https://learn2read-write.vercel.app/admin` and type the dashboard key (the `ADMIN_KEY` environment variable on Vercel; change it there to lock out an old key). The browser then stays signed in for 30 days (turn that off on a shared device); the key itself is not stored by the page.
 - Shows every learner who agreed: lessons done, minutes per day (India time), streak, which screens cause wrong answers, slow answers, “hear again” taps, 9-second stalls and early exits, recent activity, app errors, and whether the phone has a Hindi voice.
 - Manage: fix a name, make a restore link for a new phone, hide a learner from the list, or delete all their data when they ask.
 
@@ -100,7 +100,7 @@ Mistakes only fade the wrong option and replay the prompt.
 - No accounts, no ads, no third-party scripts or requests (the font is self-hosted). Learning events go only to this site's own server, and only for learners who agreed.
 - Progress is always saved on the phone first (`localStorage` key `akshar1` for the first learner, `akshar1:<id>` for others, learner list in `akshar-p`, unsent events in `akshar-q:<id>`).
 - Every value from a phone is checked on the server and anything unexpected is dropped. Request bodies are limited to 48 KB and must come from this site.
-- Each learner's phone holds a random 256-bit key; the server stores only its hash. Restore codes are single use and expire in 7 days. The dashboard key travels in an `X-Admin-Key` header and is compared in constant time.
+- Each learner's phone holds a random 256-bit key; the server stores only its hash. Restore codes are single use and expire in 7 days. The dashboard key travels in an `X-Admin-Key` header once, at sign-in, and is compared in constant time; after that a signed cookie that scripts cannot read keeps the teacher signed in.
 - Content-Security-Policy blocks inline scripts and any outside resources, on the app, the privacy page and the dashboard.
 
 ## Run locally

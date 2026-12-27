@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-26 (service worker `akshar-v22`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-27 (service worker `akshar-v22`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -84,7 +84,7 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
 | `POST /api/forget` | Phone, when the learner says "no" after "yes" | Since `akshar-v20`: deletes nothing. Marks the record "sharing stopped" and files a deletion request for the owner's approval. |
 | `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `c` card set finished, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
-| `GET/POST /api/admin` | Dashboard, with `X-Admin-Key` | List learners (last 30 days of events), one learner, rename, hide, make restore link, `op=stats` totals (hidden until 5 phones), deletion requests: `delete` (ask), `approve` (to trash), `keep` (turn down), `op=trash`, `untrash`. Opening the list files a request for learners not seen for 2 years, never approves a request by itself (owner's choice; `DELETE_WAIT_DAYS` can switch that on), and removes trash older than 30 days. |
+| `GET/POST /api/admin` | Dashboard, signed in | `login` (key in `X-Admin-Key`, sets the pass cookie) and `logout`. List learners (last 30 days of events), one learner, rename, hide, make restore link, `op=stats` totals (hidden until 5 phones), deletion requests: `delete` (ask), `approve` (to trash), `keep` (turn down), `op=trash`, `untrash`. Opening the list files a request for learners not seen for 2 years, never approves a request by itself (owner's choice; `DELETE_WAIT_DAYS` can switch that on), and removes trash older than 30 days. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):
 
@@ -106,8 +106,8 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 - CSP `default-src 'self'` everywhere (app, privacy page, dashboard): no inline script, no outside resources, `frame-ancestors 'none'`. Other headers: `nosniff`, `no-referrer`, a Permissions-Policy that turns off camera, microphone, location, payment and USB, and `Cross-Origin-Opener-Policy: same-origin`.
 - Server input: JSON only, 48 KB limit, same-origin `Origin` check, every field validated and clamped (`cleanProg`, `cleanName`, `cleanEvents`); anything unexpected is dropped.
 - Secrets: the phone's token is 32 random bytes; only its SHA-256 is stored and compared in constant time. The token hash never leaves the server. Restore codes are ~50 bits, single use, 7 days.
-- Dashboard: `ADMIN_KEY` environment variable, sent in a header (never a URL), compared in constant time, kept in that browser tab only. `/admin` and `/api` are `no-store` and `noindex`.
-- No cookies, accounts, analytics or third-party requests.
+- Dashboard: `ADMIN_KEY` environment variable, sent once in a header (never a URL) to sign in, compared in constant time, never stored by the page. The browser then holds a pass cookie: an expiry time signed with `ADMIN_KEY` (HMAC-SHA256), `HttpOnly`, `Secure`, `SameSite=Strict`, only for `/api/admin`, 30 days or 12 hours. Nothing is kept on the server; rotating the key ends every pass. `/admin` and `/api` are `no-store` and `noindex`.
+- No cookies on learners' phones (the only cookie is the teacher's sign-in above), no accounts, analytics or third-party requests.
 
 ## Hosting
 

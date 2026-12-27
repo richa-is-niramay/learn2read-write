@@ -1,4 +1,6 @@
-// /api/admin — the teacher's dashboard. Every call needs the ADMIN_KEY (set on Vercel) in the X-Admin-Key header.
+// /api/admin — the teacher's dashboard. Every call needs a signed-in browser (pass cookie) or the
+// ADMIN_KEY (set on Vercel) in the X-Admin-Key header.
+//   POST {op:'login', remember} with the key in X-Admin-Key: sets the pass cookie | {op:'logout'} clears it
 //   GET  ?op=list               all learners, with the last 30 days of learning events
 //   GET  ?op=learner&id=...     one learner with all kept events
 //   GET  ?op=stats              nameless totals from all phones (hidden until STATS_MIN_PHONES phones)
@@ -9,7 +11,7 @@
 // Nothing is ever deleted without an approval here. Approved deletions leave the trash after TRASH_DAYS. (If
 // DELETE_WAIT_DAYS is set, unanswered requests are approved after that many days; it is off by the owner's choice.)
 import {
-  json, readJson, isAdmin, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner, readHistory,
+  json, readJson, isAdmin, hasAdminKey, passCookie, clearPassCookie, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner, readHistory,
   updateLearner, newCode, saveRestoreCode, readStats, STATS_MIN_PHONES, requestDelete, cancelDelete, approveDelete,
   restoreFromTrash, listTrash, INACTIVE_REQUEST_DAYS, DELETE_WAIT_DAYS, TRASH_DAYS, ANSWER_DAYS
 } from './_lib.js';
@@ -19,6 +21,7 @@ const view = (rec, sinceS) => {
   return { ...rest, ev: sinceS ? (rec.ev || []).filter(e => e[0] >= sinceS) : (rec.ev || []) };
 };
 const deny = () => json(401, { error: 'key needed' });
+const withCookie = cookie => { const r = json(200, { ok: true }); r.headers.append('Set-Cookie', cookie); return r; };
 
 export async function GET(request) {
   if (!isAdmin(request)) return deny();
@@ -59,8 +62,10 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const b = await readJson(request); // also refuses calls from other sites
+  if (b?.op === 'logout') return withCookie(clearPassCookie());
+  if (b?.op === 'login') return hasAdminKey(request) ? withCookie(passCookie(b.remember === true)) : deny();
   if (!isAdmin(request)) return deny();
-  const b = await readJson(request);
   if (!b || !isId(b.id)) return json(400, { error: 'bad request' });
   if (b.op === 'delete') { const o = await requestDelete(b.id, 'teacher'); return o.response || json(200, { ok: true }); }
   if (b.op === 'keep') { const o = await cancelDelete(b.id); return o.response || json(200, { ok: true }); }
