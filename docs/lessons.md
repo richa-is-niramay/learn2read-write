@@ -19,18 +19,18 @@ Each lesson is about 20 to 25 screens (15 to 20 minutes): new letters with pictu
 | 7 | Week 7 bank, open or closed | े ै, ं, भ छ | बैंक, पैसा, बंद, रेल | BANK, PIN | Bank board, बंद shutter | PR #12, 2026-12-17 |
 | 8 | Week 8 road | ो ौ, थ ध ड़ | सड़क, गाड़ी, चौक, थाना | STOP, POLICE | थाना board, चौक road sign | PR #12, 2026-12-17 |
 | 9 | Review of phase 2 | none | 12 Hindi boards from lessons 1 to 8 | 8 English boards | Market walk | PR #12, 2026-12-17 |
-| 10 | Week 9 signboards (part 1) | Half letter ् (स्ट स्प स्त स्क), ठ ढ, अ | स्टेशन, अस्पताल, रास्ता, स्कूल; typing रास्ता, स्कूल | HOSPITAL, TOILET | Railway station (yellow), hospital | akshar-v21 |
-| 11 | Week 9 signboards (part 2) | र in joins: ्र (प्र ट्र), र् on top (र्म) | प्रवेश, निकास, ट्रेन, धर्मशाला, शौचालय; typing ट्रेन, निकास | ENTRY, EXIT | Entry, exit, toilet | akshar-v21 |
-| 12 | Week 10 addresses and routes | झ ष, nukta ़ (ज़), vowel letter ए in एं | गली, मकान, बाएं, दाएं, बाज़ार; typing गली, मकान; house/lane numbers; bus boards हरिद्वार ऋषिकेश देहरादून by ear | ONE WAY, NO PARKING | Left-turn road sign | akshar-v21 |
-| 13 | Week 11 medicine labels | त्र, श्री | गोली, सुबह, शाम, रात, मात्रा, ठंडा; typing गोली, रात; "how many a day" | EXP, MRP | Medicine strip "शाम" | akshar-v21 |
-| 14 | Review of phase 3 (part) | none | 14 boards from lessons 10 to 13, a bus board, an address, a dose | 6 English boards | Travel day | akshar-v21 |
+| 10 | Week 9 signboards (part 1) | Half letter ् (स्ट स्प स्त स्क), ठ ढ, अ | स्टेशन, अस्पताल, रास्ता, स्कूल; typing रास्ता, स्कूल | HOSPITAL, TOILET | Railway station (yellow), hospital | PR #19, 2026-12-26 |
+| 11 | Week 9 signboards (part 2) | र in joins: ्र (प्र ट्र), र् on top (र्म) | प्रवेश, निकास, ट्रेन, धर्मशाला, शौचालय; typing ट्रेन, निकास | ENTRY, EXIT | Entry, exit, toilet | PR #19, 2026-12-26 |
+| 12 | Week 10 addresses and routes | झ ष, nukta ़ (ज़), vowel letter ए in एं | गली, मकान, बाएं, दाएं, बाज़ार; typing गली, मकान; house/lane numbers; bus boards हरिद्वार ऋषिकेश देहरादून by ear | ONE WAY, NO PARKING | Left-turn road sign | PR #19, 2026-12-26 |
+| 13 | Week 11 medicine labels | त्र, श्री | गोली, सुबह, शाम, रात, मात्रा, ठंडा; typing गोली, रात; "how many a day" | EXP, MRP | Medicine strip "शाम" | PR #19, 2026-12-26 |
+| 14 | Review of phase 3 (part) | none | 14 boards from lessons 10 to 13, a bus board, an address, a dose | 6 English boards | Travel day | PR #19, 2026-12-26 |
 | 15 | Week 12 forms | क्ष, न्म | पिता, जन्म, तिथि, हस्ताक्षर, फ़ोन; typing पिता, जन्म; form boxes पिता का नाम, जन्म तिथि, हस्ताक्षर; year in a birth date | NAME, DATE | Form line (dashed box) | akshar-v24 |
 | 16 | Week 12 driver papers and road | vowel letter इ, ृ (कृ) | कृपया, लाइसेंस, बीमा, चालान, टोल, पार्किंग; typing टोल, बीमा; toll amount | PARKING, SLOW | कृपया धीरे चलें (warning), parking | akshar-v24 |
 | 17 | Week 13 bank app (practice only) | none | भुगतान, राशि, भेजें, सफल, विफल, शेष; typing सफल, राशि; amount and balance | UPI, PIN | भुगतान सफल / विफल | akshar-v24 |
 | 18 | Weeks 14 and 15 warnings, packets, messages | none (ख़ च्चों met in words) | सावधान, ख़तरा, बिजली, ज़हर, हिलाएं, बच्चों; typing बिजली, ज़हर; bank SMS amount | OTP, DANGER | ख़तरा 440 वोल्ट, बच्चों से दूर रखें, उपयोग से पहले हिलाएं | akshar-v24 |
 | 19 | Review of phase 3 | none | 16 boards from lessons 15 to 18 plus स्टेशन अस्पताल ट्रेन धर्मशाला; a payment, a dose | 10 English boards incl. EXP, MRP | Papers and bank day | akshar-v24 |
 
-Every lesson also has endless 6-question practice rounds (from akshar-v21, 2 of the 6 come from earlier finished lessons) and a skip-ahead check. Reading cards (`js/cards.js`, 111 so far). From akshar-v24 lessons 15 to 18 each end with two boards from lessons 10 and 11 (half letters and र joins were the weakest), and a daily memory check (5 earlier words, picture to written word, no sound, first tap only) runs before the first lesson of each day unlock lesson by lesson.
+Every lesson also has endless 6-question practice rounds (from akshar-v21, 2 of the 6 come from earlier finished lessons) and a skip-ahead check. Reading cards (`js/cards.js`, 111 so far) unlock lesson by lesson. From akshar-v24, lessons 15 to 18 each end with two boards from lessons 10 and 11 (half letters and र joins were the weakest), and a daily memory check (5 earlier words, picture to written word, no sound, first tap only) runs before the first lesson of each day.
 
 ### Letters taught so far
 
