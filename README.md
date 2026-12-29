@@ -17,7 +17,7 @@ Goals, architecture, lesson status, runbook, privacy record and decision log are
 | `js/cards.js` | Read-and-reveal cards: short lines to read, then a picture. |
 | `js/qr.js` | Small QR code maker written for this app (no outside library), used for restore links on the teacher dashboard. |
 | `privacy.html` | Privacy notice in Hindi and English (what is kept, why, where, how long, how to say no or delete). |
-| `api/` | Four small Vercel Functions: `sync`, `restore`, `forget`, `admin`. `_lib.js` holds the shared checks and storage code. |
+| `api/` | Small Vercel Functions: `sync`, `restore`, `forget`, `stats`, `admin`, `results`. `_lib.js` holds the shared checks and storage code. |
 | `admin/` | The teacher dashboard at `/admin/` (needs the dashboard key). |
 | `docs/` | Project documentation (not deployed). |
 | `test/` | `npm test` for the server checks; `test/server.js` runs the whole app locally with in-memory storage. Not deployed. |

@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-29 (service worker `akshar-v24`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-29 (service worker `akshar-v25`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -41,7 +41,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 | `fonts/` | Self-hosted Baloo 2 (SIL OFL 1.1). |
 | `api/` | Vercel Functions. `_lib.js` (not a route) holds validation, storage and auth helpers. |
 | `admin/` | Teacher dashboard page, script and styles. `admin/words.json` names the letter or word each lesson screen teaches. It is made by `tools/words.mjs` from `js/app.js`, and `npm test` checks that it is current. |
-| `tools/` | `words.mjs`, which regenerates `admin/words.json` after lesson changes. |
+| `tools/` | `words.mjs`, which regenerates `admin/words.json` after lesson changes, and `results.mjs`, which prints learners' results without names from `/api/results`. |
 | `test/` | `node --test` server checks and a local server with an in-memory Blob mock. Not deployed (`.vercelignore`). |
 | `vercel.json` | Security headers, `no-cache` for `sw.js`, `no-store`/`noindex` for `/admin` and `/api`, region `bom1`, 10 s function limit. |
 | `docs/` | These documents. Not deployed. |
@@ -86,6 +86,7 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 | `POST /api/restore` | Phone opening a `#c=CODE` link | Swaps a one-time, 7-day restore code for the learner's data and a **new** secret, so the old phone stops working. |
 | `POST /api/forget` | Phone, when the learner says "no" after "yes" | Since `akshar-v20`: deletes nothing. Marks the record "sharing stopped" and files a deletion request for the owner's approval. |
 | `POST /api/stats` | Phone, in the background, from every phone | Nameless items (`p` phone once, `f` lesson finished, `b` left mid-lesson, `k` skip-ahead check, `c` card set finished, `e` error). No id, name or time; each call only adds to `<env>/stats/totals.json`. |
+| `GET /api/results` | The owner's AI assistant, with `RESULTS_KEY` in `X-Results-Key` | Read-only results without names, for planning lessons: a code per learner, lessons finished, per-screen first tap, right/wrong counts and typical time, memory checks, active days (no clock times). Leaves out hidden learners and those who stopped sharing or have a deletion request. No other method, and it never writes. |
 | `GET/POST /api/admin` | Dashboard, signed in | `login` (key in `X-Admin-Key`, sets the pass cookie) and `logout`. List learners (last 30 days of events), one learner, rename, hide, make restore link, `op=stats` totals (hidden until 5 phones), deletion requests: `delete` (ask), `approve` (to trash), `keep` (turn down), `op=trash`, `untrash`. Opening the list files a request for learners not seen for 2 years, never approves a request by itself (owner's choice; `DELETE_WAIT_DAYS` can switch that on), and removes trash older than 30 days. |
 
 **Storage layout** (private Vercel Blob store `learn2read-progress`):
@@ -109,13 +110,14 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 - Server input: JSON only, 48 KB limit, same-origin `Origin` check, every field validated and clamped (`cleanProg`, `cleanName`, `cleanEvents`); anything unexpected is dropped.
 - Secrets: the phone's token is 32 random bytes; only its SHA-256 is stored and compared in constant time. The token hash never leaves the server. Restore codes are ~50 bits, single use, 7 days.
 - Dashboard: `ADMIN_KEY` environment variable, sent once in a header (never a URL) to sign in, compared in constant time, never stored by the page. The browser then holds a pass cookie: an expiry time signed with `ADMIN_KEY` (HMAC-SHA256), `HttpOnly`, `Secure`, `SameSite=Strict`, only for `/api/admin`, 30 days or 12 hours. Nothing is kept on the server; rotating the key ends every pass. `/admin` and `/api` are `no-store` and `noindex`.
+- Results without names: `RESULTS_KEY`, a separate key (32 characters or more, refused if equal to `ADMIN_KEY`), opens only `GET /api/results` and nothing on the dashboard. The assistant's cloud sessions never see its value: it is stored as a network secret and added to requests on the way out. No key set means the route is off.
 - No cookies on learners' phones (the only cookie is the teacher's sign-in above), no accounts, analytics or third-party requests.
 
 ## Hosting
 
 - Vercel project `learn2read-write` (team-true-education), production branch `main`, live at https://learn2read-write.vercel.app.
 - Every push to `main` deploys production. Every pull request gets a preview link behind Vercel login (production has no login).
-- Environment variables: `BLOB_READ_WRITE_TOKEN` (added when the store was connected) and `ADMIN_KEY` (sensitive). Values never go in the repository or these docs.
+- Environment variables: `BLOB_READ_WRITE_TOKEN` (added when the store was connected), `ADMIN_KEY` (sensitive) and `RESULTS_KEY` (sensitive, optional). Values never go in the repository or these docs.
 - Dependencies: only `@vercel/blob` 2.9.0 (with a `zod` override) for the functions. Node 20 or newer.
 
 ## Known limits and technical debt

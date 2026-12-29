@@ -2,6 +2,12 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-29 — The AI assistant can read results, without names and read-only
+- **Why:** lessons are built daily, but the job building them could not see whether earlier ones were finished or remembered. The owner asked that it see results and adjust the next lessons.
+- **Decision:** a separate route, `GET /api/results`, with its own key. It returns results without names or ids and cannot change anything. The key sits in the cloud environment as a network secret, so the assistant never sees it. `tools/results.mjs` turns the answer into a report and applies the owner's rule: a new set only when all live lessons are finished and the latest finished memory check is at least 4 of 5, otherwise revision. First taps are reported because wrong taps are unlimited and lessons can always be finished by guessing.
+- **Rejected:** giving the assistant `ADMIN_KEY` (it can rename learners, approve deletions and make restore links; the owner's rule is that no history is lost without approval); direct access to the Blob store (its token can write and delete everything); daily dashboard screenshots (manual work, and they show names); emailing a report (one more copy of the data).
+- **Open:** lawyer review of the notice to learners who agreed before this change.
+
 ## 2026-12-29 — A daily memory check, and one set of lessons a day
 - **Why:** the first learner finished lessons 10 to 14 with 61–65% right on the first try, but word questions come right after the screen that speaks the same word, so right answers can be short-term memory. The owner asked to publish a set of lessons every day and to check memory daily.
 - **Decision:** before the first lesson of a day, 5 words learned on earlier days: a picture and 3 look-alike written words, no sound, only the first tap recorded (event `m`, plus `mf` for the score), and a "Daily memory check" card on the dashboard. Words answered wrong come back first the next day. Leaving the check early counts as done for that day (no nagging). The check runs for every learner (it also helps learning) but answers are only sent for learners who said yes. A "set" is about five lessons, since lessons measured 4 to 5 minutes each. New lessons each end with two boards from lessons 10 and 11, the weakest area.

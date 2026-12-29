@@ -13,12 +13,12 @@
 import {
   json, readJson, isAdmin, hasAdminKey, passCookie, clearPassCookie, isId, cleanName, listLearnerPaths, readPath, idFromPath, readLearner, readHistory,
   updateLearner, newCode, saveRestoreCode, readStats, STATS_MIN_PHONES, requestDelete, cancelDelete, approveDelete,
-  restoreFromTrash, listTrash, INACTIVE_REQUEST_DAYS, DELETE_WAIT_DAYS, TRASH_DAYS, ANSWER_DAYS
+  restoreFromTrash, listTrash, resultsCode, INACTIVE_REQUEST_DAYS, DELETE_WAIT_DAYS, TRASH_DAYS, ANSWER_DAYS
 } from './_lib.js';
 
 const view = (rec, sinceS) => {
   const { th, ...rest } = rec; // the token hash never leaves the server
-  return { ...rest, ev: sinceS ? (rec.ev || []).filter(e => e[0] >= sinceS) : (rec.ev || []) };
+  return { ...rest, code: resultsCode(rec.id), ev: sinceS ? (rec.ev || []).filter(e => e[0] >= sinceS) : (rec.ev || []) };
 };
 const deny = () => json(401, { error: 'key needed' });
 const withCookie = cookie => { const r = json(200, { ok: true }); r.headers.append('Set-Cookie', cookie); return r; };

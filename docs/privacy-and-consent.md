@@ -13,8 +13,8 @@ This file records what personal data the app processes, why, and how consent wor
 | Data principals | Adult learners, 18 and over. The app says so on the consent screen and the privacy page. |
 | Legal basis | Consent, asked before any personal data leaves the phone. Nameless totals (below) are designed not to be personal data and are sent from every phone, including where the learner said "no". |
 | Where stored | Private Vercel Blob store `learn2read-progress`, Mumbai (bom1), India. |
-| Processor | Vercel (hosting, functions, storage). |
-| Who can see it | Only the holder of the dashboard key. Never sold or shared. |
+| Processors | Vercel (hosting, functions, storage). Anthropic (Claude, the owner's AI assistant): results without names, since `akshar-v25`; may be processed outside India. |
+| Who can see it | The holder of the dashboard key. The AI assistant sees results without names or ids, read-only. Never sold. |
 
 ## What is processed
 
@@ -40,6 +40,12 @@ This file records what personal data the app processes, why, and how consent wor
 | Random learner id, hash of the phone's secret key | Make sure only that phone (or a restore link) can change the record | While used |
 
 **Never collected:** phone number, location, contacts, photos, voice or recordings, advertising ids, cookies, third-party analytics. The hosting provider may keep IP addresses in short-lived technical logs; the app does not link them to learning data.
+
+**What the AI assistant gets (since `akshar-v25`):** through `GET /api/results`, for learners who said "yes" and are not hidden, stopped or waiting for deletion: a code, lessons finished, per-screen answers and typical times, memory checks, active days, cards read, number of app errors. No name, id, clock time or error text. With one or few learners this still describes a known person, so it is treated as **personal data**, not as anonymous.
+
+- Purpose is unchanged: improve lessons. The recipient is new, and results may leave India (DPDP s.16 allows transfers except to countries the government restricts).
+- New learners hear it in the consent screen and see it in the small text. Learners who said "yes" earlier are **not** asked again: they agreed that their teacher sees their results to improve lessons, and the assistant works for the teacher. `privacy.html` covers them. **Lawyer to confirm that no fresh notice is needed, and the terms with Anthropic as processor.**
+- Results the assistant has read stay in the owner's Claude conversations until the owner deletes those. Approving a learner's deletion does not remove them, so delete such conversations too. Keep the "Help improve Claude" setting off so they are not used for training.
 
 **If the learner taps "no":** nothing is sent except the nameless totals above. Progress stays on the phone only and the app works fully.
 
@@ -77,6 +83,7 @@ Planned features and their privacy notes:
 | --- | --- |
 | 2026-12-15 | Consent screen, sync, learner names and dashboard built (PR #7, live 2026-12-16). |
 | 2026-12-17 | Second ask for learners who said no (PR #9). |
+| 2026-12-29 | AI assistant may read results without names (`/api/results`), at the owner's request. New recipient, same data and purpose. Consent screen (spoken and small text) and `privacy.html` updated; earlier learners not asked again. |
 | 2026-12-26 | Owner's rule: no learning history is deleted without their approval. "No" now stops sending instead of deleting; deletions wait for approval, never expire (overdue warning after 90 days), 30-day trash; learning history is no longer trimmed at 180 days or 4,000 events (older events move to history files). Longer retention, same data, purpose and recipient; asked for by the owner. `privacy.html` and the spoken "no" reply updated. |
 | 2026-12-25 | Reading-card progress added to progress and learning events (consented learners), and card sets to the nameless totals (every phone), at the owner's request that progress keeps being reported for all users. Same purpose, recipient and retention, so consent is not asked again; `privacy.html` updated. |
 | 2026-12-17 | Grievance contact privacy@niramay.me added (PR #10). |
