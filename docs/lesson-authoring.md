@@ -1,6 +1,6 @@
 # Lesson authoring guide
 
-_Last updated: 2026-12-26. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-29. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 How to add the next lesson to `js/app.js` without breaking voice, progress or offline use. Read [lessons.md](lessons.md) first for what comes next.
 
@@ -47,10 +47,12 @@ Step helpers (all return plain step objects):
 | `wRead(x,set)` | Read a word, tap its picture. |
 | `typeStep(x,seq,hint,keys)` | Type the word on a 6-key pad. |
 | `enIntro(x)` / `enRead(x,set)` | English whole word. |
-| `signStep(x,set,cls,tap,prompt,after)` | Read a board. `cls`: `stall`, `bank`, `road`, `rail` (yellow station board), `hosp`, `en`. |
+| `signStep(x,set,cls,tap,prompt,after)` | Read a board. `cls`: `stall`, `bank`, `road`, `rail` (yellow station board), `hosp`, `en`, `form`, `warn`, `sm` (all listed in `SIGNCLS`). |
 | `wordSteps(arr,set)` | Build + read steps for every word in `arr`. |
 | `earWord(x,set,prompt,after)` | Hear a word, tap it among written words (bus boards, place names). |
-| `numStep(text,opts,ok,prompt,after)` | Read a board with numbers (address, dose), tap the right number. |
+| `numStep(text,opts,ok,prompt,after)` | Read a board with numbers (address, dose), tap the right number. Options longer than 3 characters get wide buttons. |
+| `boardStep(text,x,set,cls,tap,prompt,after)` | A board that says more than the word (`पिता का नाम`, `कृपया धीरे चलें`); tap the picture of `x`. `cls` adds `form` (dashed form box) and `warn` (yellow warning). |
+| `rvSignOf(set)(x,cls)` | Review board for any word list; `rvOld` uses the half-letter and र-join words of lessons 10 and 11. End new lessons with two `rvOld` boards. |
 
 `matraStep` also teaches joins: `matraStep('स','्','स्',…)` for the half letter, `matraStep('प','्र','प्र',…)` for र under a letter, `matraStep('र्','म','र्म',…)` for र on top. Long words (6 or more wide letters) get a smaller font automatically (`isLong`).
 
@@ -79,3 +81,8 @@ Then add the lesson to `LESSONS` with `steps`, `icon` (short text for the map st
 - Devanagari joins (स्ट, स्प, प्र, ट्र) are best taught as "half letter + full letter". Show the half form next to the full letter first.
 - Split build parts where a reader would pause: स्टे-श-न, अ-स्प-ता-ल, प्र-वे-श.
 - Check that the phone voice reads each joined syllable correctly on its own; some voices misread a lone half letter. Give it the full syllable instead.
+
+## Daily memory check
+
+Every word taught with `wordSteps` (a `build` step with `learn:'word'`) can come back in the daily memory check: a picture, 3 look-alike written words, no sound, first tap recorded. So each word needs its own picture, and two words in the same lesson should not share a picture. Nothing else is needed; the check finds words by itself.
+

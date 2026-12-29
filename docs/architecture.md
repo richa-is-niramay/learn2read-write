@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-27 (service worker `akshar-v23`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-29 (service worker `akshar-v24`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -64,6 +64,7 @@ The app is a **Progressive Web App**: plain HTML, CSS and JavaScript with no fra
 | `akshar1` | First learner's progress (kept from before multi-learner, so old phones keep their progress). |
 | `akshar1:<pid>` | Other learners' progress. |
 | `akshar-q:<pid>` | Unsent learning events (capped). |
+| `akshar-m:<pid>` | Daily memory check schedule: the day of the last check, and for each word the day it was first reached, last checked and last first-tap result. Only scheduling; the answers themselves are events. |
 | `akshar-s` | Nameless totals not yet sent, and whether this phone was counted once (no id). |
 
 Progress (`v:2`): `stars`, `at` (resume step per lesson), `max` (furthest step), `fin` (finished flags), `day` (`last`, `streak`, `total`), `rd` (times each card was read; merged by keeping the higher count). The app also calls `navigator.storage.persist()` once a learner makes progress (not on Firefox).
@@ -100,7 +101,7 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 
 **Sync timing:** on open, after each lesson, when the app is hidden, and at most every 5 minutes while learning. Offline, up to 2,000 events wait in the queue and are sent in batches, one after another, once there is internet.
 
-**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `cr` card read (card, words tapped for help, ms), `cf` card set finished, `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. Nothing is trimmed: the record keeps the newest 4,000 and older ones move to history files (one learner page loads them all). The phone keeps up to 10,000 unsent events (about 400 KB); a single event the server refuses as malformed is the only one dropped.
+**Learning events** are short arrays `[time, kind, …numbers]`. Kinds: `o` open (installed?, voice, learner count), `ls`/`le` lesson start/end, `a` answer (lesson, step, right/wrong, ms, mode), `h` hear again, `i` 9-second idle, `q` quit mid-lesson, `bg` app hidden mid-lesson, `cs`/`ce` skip-ahead check start/end, `pe` practice end, `cr` card read (card, words tapped for help, ms), `cf` card set finished, `m` daily memory check answer (lesson and step where the word is taught, first tap right/wrong, ms), `mf` memory check finished (right, asked), `sw` learner switch, `e` app error (≤160 chars), `n` restored on a new phone. Nothing is trimmed: the record keeps the newest 4,000 and older ones move to history files (one learner page loads them all). The phone keeps up to 10,000 unsent events (about 400 KB); a single event the server refuses as malformed is the only one dropped.
 
 ## Security
 

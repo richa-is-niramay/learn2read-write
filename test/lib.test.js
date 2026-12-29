@@ -56,13 +56,15 @@ test('cards read: kept, merged to the higher count, and never dropped by an olde
 test('card events and nameless card sets are accepted', () => {
   const now = 1797300000;
   assert.deepEqual(L.cleanEvents([[now, 'cr', 3, 1, 4000], [now, 'cf', 10], [now, 'cr', 3]], now), [[now, 'cr', 3, 1, 4000], [now, 'cf', 10]]);
+  // daily memory check: first-tap answers (lesson, step, right, ms) and the finished check (right, asked)
+  assert.deepEqual(L.cleanEvents([[now, 'm', 9, 12, 1, 3200], [now, 'mf', 4, 5], [now, 'm', 9]], now), [[now, 'm', 9, 12, 1, 3200], [now, 'mf', 4, 5]]);
   const t = L.emptyStats(); delete t.cards; // totals from before cards
   assert.equal(L.addStats(t, L.cleanStats([['c'], ['c', 'name']])).cards, 2);
 });
 test('every card uses only letters taught by its lesson, known pictures, and matching roman words', () => {
   const box = { self: {} }; vm.runInNewContext(read('js/cards.js'), box);
   const app = read('js/app.js'), pics = new Set([...app.matchAll(/^([a-z]+):`<svg/gm)].map(m => m[1]));
-  const taught = { 1: 'कघबमस', 2: 'ाचतलरय', 3: 'नपदख', 4: 'जहगवआ', 5: 'टडिी', 6: 'ुूशफ', 7: 'भछेैं', 8: 'थधोौ', 10: '्ठढअ', 12: 'झष\u093cएऋ' };
+  const taught = { 1: 'कघबमस', 2: 'ाचतलरय', 3: 'नपदख', 4: 'जहगवआ', 5: 'टडिी', 6: 'ुूशफ', 7: 'भछेैं', 8: 'थधोौ', 10: '्ठढअ', 12: 'झष\u093cएऋ', 16: 'इृ' };
   const whole = { केला: 1, मछली: 1, OTP: 5, PIN: 7 }; // met as whole words
   assert.ok(box.self.AKSHAR_CARDS.length <= 500);
   for (const [n, text, ro, pic, hi, hiRo] of box.self.AKSHAR_CARDS) {
