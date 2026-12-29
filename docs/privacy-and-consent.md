@@ -1,6 +1,6 @@
 # Privacy and consent record (DPDP Act)
 
-_Last updated: 2026-12-27. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
+_Last updated: 2026-12-29. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). This is an internal record, not legal advice; have a lawyer review it before the app is offered widely._
 
 This file records what personal data the app processes, why, and how consent works, so every later change can be checked against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the DPDP Rules. The learner-facing notice is `privacy.html` (Hindi and English); the two must say the same thing.
 
@@ -36,7 +36,7 @@ This file records what personal data the app processes, why, and how consent wor
 | --- | --- | --- |
 | Name or nickname they type (optional), colour | Greet them, tell learners apart on the dashboard | While used; after 2 years without use a deletion request goes to the owner |
 | Progress: stars, lessons finished, position, learning days, times each reading card was read (since `akshar-v18`) | Never lose progress; restore on a new phone | Same |
-| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, reading card read (card, words tapped for help, time), app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | Whole history while the record is kept (since `akshar-v20`; before: 180 days, 4,000 events) |
+| Learning events: lesson opened, answer right/wrong, time taken, "hear again", stalls, early exits, reading card read (card, words tapped for help, time), daily memory check answers (which earlier word, first tap right or wrong, time; and the check's score; since `akshar-v24`), app errors (≤160 chars), upload gaps (days the phone could not send, tries, last server answer; since `akshar-v17`), app version, whether the phone has a Hindi voice | Find hard screens and improve lessons | Whole history while the record is kept (since `akshar-v20`; before: 180 days, 4,000 events) |
 | Random learner id, hash of the phone's secret key | Make sure only that phone (or a restore link) can change the record | While used |
 
 **Never collected:** phone number, location, contacts, photos, voice or recordings, advertising ids, cookies, third-party analytics. The hosting provider may keep IP addresses in short-lived technical logs; the app does not link them to learning data.

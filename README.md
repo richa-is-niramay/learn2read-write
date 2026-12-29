@@ -45,6 +45,12 @@ The whole app is about 250 KB, downloaded once.
 - Lesson 12: झ ष and the dot under ज (ज़), then गली, मकान, बाएं, दाएं, बाज़ार; reading house and lane numbers; finding the right bus board (हरिद्वार, ऋषिकेश, देहरादून) by ear; English ONE WAY and NO PARKING.
 - Lesson 13: medicine labels: त्र and श्री, then गोली, सुबह, शाम, रात, मात्रा, ठंडा; how many tablets a day; English EXP and MRP.
 - Lesson 14: a travel review: 14 boards from lessons 10 to 13, English boards, a bus board, an address and a dose.
+- Lesson 15: forms: क्ष, then पिता, जन्म, तिथि, हस्ताक्षर, फ़ोन; which box of a form asks for what; English NAME and DATE.
+- Lesson 16: driver papers and the road: इ and ृ, then कृपया, लाइसेंस, बीमा, चालान, टोल, पार्किंग; कृपया धीरे चलें; English PARKING and SLOW.
+- Lesson 17: the bank app, practice only: भुगतान, राशि, भेजें, सफल, विफल, शेष; reading the amount and the balance; English UPI and PIN.
+- Lesson 18: warnings and safe messages: सावधान, ख़तरा, बिजली, ज़हर, हिलाएं, बच्चों; a bank SMS; English OTP and DANGER.
+- Lesson 19: a review of lessons 15 to 18 with the hardest words from lessons 10 to 13.
+- Daily memory check: before the first lesson of a day, 5 words from earlier days, picture to written word, no sound.
 
 "One more round" at the end of a lesson mixes 2 questions from earlier finished lessons into the 6, so long sessions keep revisiting old words.
 

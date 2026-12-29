@@ -216,3 +216,7 @@ body[data-screen=cards]:not(.home) main{touch-action:none;padding:4px 0 10px}
 .eq.nowrap.n4 .big{width:min(17vw,14vh,100px)}.eq.nowrap.n4 .letter{font-size:min(10vw,8vh,60px)}
 .big.letter.long{font-size:min(15vw,12vh,110px)}
 .sign.sm{font-size:min(9vw,6vh,48px);padding:.2em .6em .1em;line-height:1.3}
+/* lesson 15+ boards: a form line (white, dashed box to fill) and a warning board (yellow and black) */
+.sign.form{background:#fffaf0;color:#1d1a4d;border:4px dashed #1d1a4d;outline:none;font-size:min(11vw,7vh,60px);padding:.25em .6em .15em;line-height:1.3}
+.sign.warn{background:#ffd23f;color:#1d1a4d;border-color:#1d1a4d;font-size:min(11vw,7vh,60px);padding:.25em .6em .15em;line-height:1.3}
+.sign.sm{max-width:calc(100% - 12px)}

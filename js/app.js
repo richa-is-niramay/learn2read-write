@@ -388,7 +388,7 @@ mrp:`<svg viewBox="0 0 120 120"><path d="M14 46 46 14h52q8 0 8 8v52l-32 32q-6 6-
 // Hear a word and tap it among written words (bus boards, place names): the choices are wide text buttons.
 const earWord=(x,set,prompt,after)=>({t:'choose',words:1,head:{kind:'ear',tap:[[x.w,x.wt]]},opts:()=>pickN(set,x,2).map(o=>({id:o.w,text:o.w,label:o.w})),ok:x.w,prompt,after});
 // Read a board with numbers and tap the right number (house and lane numbers, doses).
-const numStep=(text,opts,ok,prompt,after)=>({t:'choose',head:{kind:'sign',sm:1,text,tap:[[text,text]]},opts:()=>opts.map(o=>({id:o,text:o,label:o})),ok,prompt:[prompt],after:[after]});
+const numStep=(text,opts,ok,prompt,after)=>({t:'choose',words:opts.some(o=>o.length>3)?1:0,head:{kind:'sign',sm:1,text,tap:[[text,text]]},opts:()=>opts.map(o=>({id:o,text:o,label:o})),ok,prompt:[prompt],after:[after]});
 const wordSteps=(arr,set)=>arr.flatMap(x=>[{t:'build',learn:'word',x,prompt:[...x.parts.map(p=>[p[0]+'...',p[1]+'...']),[x.w+'!',x.wt+'!']]},wRead(x,set)]);
 
 // Lesson 10 (curriculum week 9, signboards part 1): the half letter. The slanted mark ् makes a letter half,
@@ -522,6 +522,159 @@ L14.push(earWord(BUS12[2],BUS12,[['बस देहरादून जावै�
 L14.push(numStep('मकान 8, गली 21',['8','21','12'],'21',['इस पते मैं गली का नंबर कौण सा सै? हाथ लगाओ।','Is pate main gali ka number kaun sa sai? Haath lagaao.'],['गली इक्कीस!','Gali ikkees!']));
 L14.push(numStep('सुबह 1, शाम 1, रात 1',['1','2','3'],'3',['दिन मैं कितनी बार दवा खाणी सै? हाथ लगाओ।','Din main kitni baar dawa khaani sai? Haath lagaao.'],['तीन बार! सुबह, शाम अर रात।','Teen baar! Subah, shaam ar raat.']));
 
+// ---- lessons 15 to 19 (curriculum weeks 12 to 15): forms, driver papers, the bank app, warnings and safe messages ----
+Object.assign(PIC,{
+father:`<svg viewBox="0 0 120 120"><circle cx="60" cy="34" r="20" fill="#f1c27d" ${S5}/><path d="M42 30q2-18 18-18t18 18q-6-6-18-6t-18 6z" fill="#1d1a4d"/><path d="M48 44q12 8 24 0" fill="none" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/><path d="M20 112q0-48 40-48t40 48z" fill="#1257b8" ${S5}/><path d="M60 66v46" stroke="#fff" stroke-width="4"/></svg>`,
+cake:`<svg viewBox="0 0 120 120"><rect x="18" y="60" width="84" height="44" rx="6" fill="#ff8fa3" ${S5}/><path d="M18 74q10 8 21 0t21 0 21 0 21 0" fill="none" stroke="#fff" stroke-width="5"/><rect x="10" y="102" width="100" height="10" rx="4" fill="#c9d6e3" ${S4}/><g ${S4} fill="#ffd23f"><rect x="34" y="38" width="8" height="22"/><rect x="56" y="38" width="8" height="22"/><rect x="78" y="38" width="8" height="22"/></g><g fill="#ff8a1d"><path d="M38 20q6 8 0 14-6-6 0-14zM60 20q6 8 0 14-6-6 0-14zM82 20q6 8 0 14-6-6 0-14z"/></g></svg>`,
+signpen:`<svg viewBox="0 0 120 120"><rect x="8" y="26" width="104" height="68" rx="6" fill="#fffaf0" ${S5}/><path d="M18 74q8-26 16-4t14-6 12 8 10-10 14 8" fill="none" stroke="#1257b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 84h80" stroke="#1d1a4d" stroke-width="3" stroke-dasharray="6 5"/><path d="M84 66 108 20l8 4-24 46-10 6z" fill="#ffd23f" ${S4}/></svg>`,
+challan:`<svg viewBox="0 0 120 120"><path d="M24 8h72v104l-12-8-12 8-12-8-12 8-12-8-12 8z" fill="#fff" ${S5}/><path d="M36 28h48M36 44h48M36 60h30" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="82" r="14" fill="#e8251a" ${S4}/><path d="M72 76h12M72 82h12M76 76q8 0 0 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+toll:`<svg viewBox="0 0 120 120"><rect x="8" y="34" width="34" height="74" fill="#ffd23f" ${S5}/><rect x="14" y="44" width="22" height="18" fill="#dff3ff" ${S4}/><path d="M4 34h42l-6-14H10z" fill="#e8251a" ${S5}/><path d="M42 72h70" stroke="#1d1a4d" stroke-width="14" stroke-linecap="round"/><path d="M42 72h70" stroke="#fff" stroke-width="8" stroke-dasharray="10 10"/><circle cx="42" cy="72" r="7" fill="#e8251a" ${S4}/></svg>`,
+parking:`<svg viewBox="0 0 120 120"><rect x="16" y="10" width="88" height="88" rx="12" fill="#1257b8" ${S5}/><path d="M46 84V28h20a15 15 0 0 1 0 30H46" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M60 98v18" stroke="#1d1a4d" stroke-width="7"/></svg>`,
+slow:`<svg viewBox="0 0 120 120"><path d="M60 8 112 104H8z" fill="#fff" stroke="#e8251a" stroke-width="9" stroke-linejoin="round"/><path d="M34 90q0-22 22-22 20 0 20 16 0 10-10 10H34z" fill="#c07a3a" ${S4}/><circle cx="56" cy="82" r="8" fill="#ffd23f" ${S4}/><path d="M76 90h10q4-10-2-14M84 76l2-8M88 78l6-6" fill="none" ${S4} stroke-linecap="round"/></svg>`,
+tick:`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#1f9d55" ${S5}/><path d="M34 62l18 18 36-38" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+cross:`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#e8251a" ${S5}/><path d="M40 40l40 40M80 40 40 80" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg>`,
+pay:`<svg viewBox="0 0 120 120"><rect x="34" y="6" width="52" height="108" rx="10" fill="#2b2b2b" ${S5}/><rect x="40" y="18" width="40" height="80" rx="3" fill="#dff3ff"/><circle cx="60" cy="52" r="16" fill="#1f9d55" ${S4}/><path d="M53 45h14M53 51h14M57 45q10 0 0 14l8 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="76" width="28" height="12" rx="6" fill="#1257b8"/></svg>`,
+send:`<svg viewBox="0 0 120 120"><rect x="10" y="16" width="44" height="88" rx="8" fill="#2b2b2b" ${S5}/><rect x="15" y="26" width="34" height="64" rx="3" fill="#dff3ff"/><path d="M56 60h44" stroke="#1f9d55" stroke-width="10" stroke-linecap="round"/><path d="M88 44l18 16-18 16" fill="none" stroke="#1f9d55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="48" width="20" height="14" rx="2" fill="#7cc576" ${S4}/></svg>`,
+warn:`<svg viewBox="0 0 120 120"><path d="M60 8 114 106H6z" fill="#ffd23f" stroke="#1d1a4d" stroke-width="7" stroke-linejoin="round"/><path d="M60 40v34" stroke="#1d1a4d" stroke-width="11" stroke-linecap="round"/><circle cx="60" cy="90" r="7" fill="#1d1a4d"/></svg>`,
+bolt:`<svg viewBox="0 0 120 120"><path d="M60 6 116 108H4z" fill="#ffd23f" stroke="#1d1a4d" stroke-width="7" stroke-linejoin="round"/><path d="M66 34 44 74h16l-6 26 24-40H62z" fill="#1d1a4d"/></svg>`,
+bulb:`<svg viewBox="0 0 120 120"><path d="M60 8a34 34 0 0 0-20 62v14h40V70A34 34 0 0 0 60 8z" fill="#ffd23f" ${S5}/><rect x="42" y="84" width="36" height="20" rx="4" fill="#9aa5b1" ${S4}/><path d="M50 112h20" stroke="#1d1a4d" stroke-width="6" stroke-linecap="round"/><path d="M52 70V52l8 8 8-8v18" fill="none" stroke="#c0601a" stroke-width="4" stroke-linejoin="round"/></svg>`,
+poison:`<svg viewBox="0 0 120 120"><path d="M48 8h24v18l14 14v68q0 6-6 6H40q-6 0-6-6V40l14-14z" fill="#7d3c98" ${S5}/><circle cx="60" cy="64" r="14" fill="#fff" ${S4}/><circle cx="55" cy="62" r="3" fill="#1d1a4d"/><circle cx="65" cy="62" r="3" fill="#1d1a4d"/><path d="M42 86l36 14M78 86 42 100" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`,
+child:`<svg viewBox="0 0 120 120"><circle cx="60" cy="38" r="22" fill="#f1c27d" ${S5}/><path d="M38 34q4-20 22-20t22 20q-10-8-22-8t-22 8z" fill="#1d1a4d"/><circle cx="52" cy="40" r="3" fill="#1d1a4d"/><circle cx="68" cy="40" r="3" fill="#1d1a4d"/><path d="M52 48q8 6 16 0" fill="none" stroke="#1d1a4d" stroke-width="4" stroke-linecap="round"/><path d="M30 112q0-46 30-46t30 46z" fill="#ff8a1d" ${S5}/></svg>`,
+shake:`<svg viewBox="0 0 120 120"><g transform="rotate(-14 60 64)"><path d="M50 10h20v14q14 6 14 22v58q0 6-6 6H42q-6 0-6-6V46q0-16 14-22z" fill="#1f9d55" ${S5}/><rect x="40" y="56" width="40" height="28" fill="#fff" ${S4}/></g><path d="M14 40q-8 20 0 40M24 46q-5 14 0 28M106 40q8 20 0 40M96 46q5 14 0 28" fill="none" stroke="#1d1a4d" stroke-width="5" stroke-linecap="round"/></svg>`
+});
+// A form line or a warning board: like signStep, but the board can say more than the word (पिता का नाम, कृपया धीरे चलें).
+const boardStep=(text,x,set,cls,tap,prompt,after)=>({t:'choose',head:{kind:'sign',[cls]:1,text,tap:[tap]},opts:()=>pickN(set.filter(o=>o===x||o.p!==x.p),x,2).map(wPic),ok:x.p,prompt:[prompt],after:[after]});
+// Review boards for any word list: the parts are spoken slowly, and the wrong pictures come from the same list.
+const rvSignOf=(set)=>(x,cls)=>({t:'choose',head:{kind:'sign',[cls]:1,text:x.w,tap:[[x.parts.map(p=>p[0]).join('... ')+'... '+x.w,x.parts.map(p=>p[1]).join('... ')+'... '+x.wt]]},
+ opts:()=>[x,...shuffle(set.filter(o=>o!==x&&o.p!==x.p)).slice(0,2)].map(wPic),ok:x.p,
+ prompt:[['बोर्ड पै के लिख्या सै? पढ़ कै सही फोटू पै हाथ लगाओ।','Board pai ke likhya sai? Padh kai sahi photu pai haath lagaao.']],after:[[x.w+'!',x.wt+'!']]});
+// Half letters and र joins were the hardest in lessons 10 and 11, so every new lesson brings two of those words back.
+const OLDHARD=[W10[0],W10[1],W10[2],W10[3],W11[0],W11[2],W11[3]];
+const rvOld=rvSignOf(OLDHARD);
+
+// Lesson 15 (curriculum week 12, forms): the join क्ष (in हस्ताक्षर), the form words पिता जन्म तिथि हस्ताक्षर फ़ोन,
+// reading which box of a form asks for what. English NAME, DATE.
+const SY15=[{k:'क्ष',st:'ksha'},{k:'न्म',st:'nma'},{k:'थि',st:'thi'},{k:'पि',st:'pi'},{k:'ति',st:'ti'},{k:'स्ता',st:'staa'}];
+const W15=[
+ {w:'पिता',wt:'pita',p:'father',parts:[['पि','pi'],['ता','taa']]},
+ {w:'जन्म',wt:'janm',p:'cake',parts:[['ज','ja'],['न्म','nma']]},
+ {w:'तिथि',wt:'tithi',p:'calendar',parts:[['ति','ti'],['थि','thi']]},
+ {w:'हस्ताक्षर',wt:'hastaakshar',p:'signpen',parts:[['ह','ha'],['स्ता','staa'],['क्ष','ksha'],['र','ra']]},
+ {w:'फ़ोन',wt:'phone',p:'phone',parts:[['फ़ो','pho'],['न','na']]}
+];
+const EN15=[{w:'NAME',say:'नेम',sayR:'name',hi:'नाम',hiR:'naam',p:'idcard',line:['फ़ॉर्म पै नेम लिख्या हो, तो उड़ै अपणा नाम भरो।','Form pai name likhya ho, to udai apna naam bharo.']},
+ {w:'DATE',say:'डेट',sayR:'date',hi:'तारीख',hiR:'taareekh',p:'calendar',line:['डेट मतलब तारीख।','Date matlab taareekh.']},
+ {w:'MOBILE',p:'phone',hi:'फ़ोन',hiR:'phone'}];
+const L15=[];
+L15.push({t:'intro',learn:'join',text:'क्ष',pic:'signpen',cap:'हस्ता<b>क्ष</b>र',tapA:[['क्ष','ksha']],tapB:[['हस्ताक्षर','hastaakshar']],
+ prompt:[['यो सै क्ष। क अर ष मिल कै बणै, पर शकल नई हो जावै सै।','Yo sai ksha. Ka ar sha mil kai banai, par shakal nayi ho jaavai sai.'],['हस्ताक्षर मैं सै क्ष।','Hastaakshar main sai ksha.']]});
+L15.push(syFind(SY15[0],SY15));
+L15.push({t:'build',learn:'join',x:{w:'न्म',wt:'nma',p:'cake',parts:[['न्','n'],['म','ma']]},prompt:[['आधा न अर पूरा म मिल कै बणै न्म।','Aadha na ar poora ma mil kai banai nma.'],['न्म... जन्म मैं।','nma... janm main.']]});
+L15.push(syFind(SY15[1],SY15));
+L15.push(...wordSteps(W15,W15));
+L15.push(typeStep(W15[0],['प','ि','त','ा'],[['प','pa'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['त','ta'],['आ की मात्रा','aa ki maatra']],['प','ि','त','ा','ी','थ']));
+L15.push(typeStep(W15[1],['ज','न','्','म'],[['ज','ja'],['न','na'],['हलंत, आधा करण आली लकीर','halant, aadha karan aali lakeer'],['म','ma']],['ज','न','्','म','ा','ग']));
+L15.push(boardStep('पिता का नाम',W15[0],W15,'form',['पि... ता... पिता का नाम','pi... taa... pita ka naam'],['फ़ॉर्म के इस खाने मैं के भरणा सै? फोटू पै हाथ लगाओ।','Form ke is khaane main ke bharna sai? Photu pai haath lagaao.'],['पिता का नाम! उड़ै बाबू जी का नाम लिखो।','Pita ka naam! Udai baabu ji ka naam likho.']));
+L15.push(boardStep('जन्म तिथि',W15[1],W15,'form',['जन्म... तिथि','janm... tithi'],['इस खाने मैं के भरणा सै? फोटू पै हाथ लगाओ।','Is khaane main ke bharna sai? Photu pai haath lagaao.'],['जन्म तिथि! जिस दिन थम पैदा होए, वा तारीख।','Janm tithi! Jis din tham paida hoye, vaa taareekh.']));
+L15.push(boardStep('हस्ताक्षर',W15[3],W15,'form',['ह... स्ता... क्ष... र... हस्ताक्षर','ha... staa... ksha... ra... hastaakshar'],['इस खाने मैं के करणा सै? फोटू पै हाथ लगाओ।','Is khaane main ke karna sai? Photu pai haath lagaao.'],['हस्ताक्षर! इड़ै अपणे दस्तखत करो।','Hastaakshar! Idai apne dastakhat karo.']));
+L15.push(numStep('जन्म तिथि 12.05.1990',['12','05','1990'],'1990',['जन्म का साल कौण सा सै? हाथ लगाओ।','Janm ka saal kaun sa sai? Haath lagaao.'],['उन्नीस सौ नब्बे! साल सबतै पाछै लिख्या जावै सै।','Unnees sau nabbe! Saal sabtai paachhai likhya jaavai sai.']));
+L15.push(enIntro(EN15[0]),enIntro(EN15[1]),enRead(EN15[0],EN15),enRead(EN15[1],EN15));
+L15.push(rvOld(W10[1],'hosp'),rvOld(W11[0],'road'));
+
+// Lesson 16 (curriculum week 12, driver papers and the road): the vowel letter इ, the sign ृ (कृ in कृपया),
+// words कृपया लाइसेंस बीमा चालान टोल पार्किंग, boards like कृपया धीरे चलें. English PARKING, SLOW.
+const L16L=[{k:'इ',st:'i',w:'इंजन',wt:'injan',p:'train'}];
+const SY16=[{k:'कृ',st:'kri'},{k:'र्किं',st:'rkin'},{k:'सें',st:'sen'},{k:'टो',st:'to'},{k:'बी',st:'bee'},{k:'चा',st:'chaa'}];
+const W16=[
+ {w:'कृपया',wt:'kripya',p:'hand',parts:[['कृ','kri'],['प','pa'],['या','yaa']]},
+ {w:'लाइसेंस',wt:'license',p:'idcard',parts:[['ला','laa'],['इ','i'],['सें','sen'],['स','sa']]},
+ {w:'बीमा',wt:'beema',p:'umbrella',parts:[['बी','bee'],['मा','maa']]},
+ {w:'चालान',wt:'chaalaan',p:'challan',parts:[['चा','chaa'],['ला','laa'],['न','na']]},
+ {w:'टोल',wt:'toll',p:'toll',parts:[['टो','to'],['ल','la']]},
+ {w:'पार्किंग',wt:'parking',p:'parking',parts:[['पा','paa'],['र्किं','rkin'],['ग','ga']]}
+];
+const SLOW16={w:'धीरे',wt:'dheere',p:'slow',parts:[['धी','dhee'],['रे','re']]};
+const EN16=[{w:'PARKING',say:'पार्किंग',sayR:'parking',hi:'गाड़ी खड़ी करण की जगह',hiR:'gaadi khadi karan ki jagah',p:'parking',line:['पी आला नीला बोर्ड मतलब इड़ै गाड़ी खड़ी कर सको सो।','P aala neela board matlab idai gaadi khadi kar sako so.']},
+ {w:'SLOW',say:'स्लो',sayR:'slow',hi:'धीरे',hiR:'dheere',p:'slow',line:['स्लो मतलब गाड़ी धीरे चलाओ।','Slow matlab gaadi dheere chalaao.']},
+ {w:'TOLL',p:'toll',hi:'टोल',hiR:'toll'}];
+const L16=[];
+L16.push(introL(L16L[0]),l1Find(L16L[0],[...L16L,{k:'ए',st:'e'},{k:'अ',st:'a'}]));
+L16.push(matraStep('क','ृ','कृ',['ऋ की मात्रा, नीचे छोटा सा हुक','ri ki maatra, neeche chhota sa hook'],'ka','kri',[['ऋ की मात्रा नीचे लाग्गै सै, अर बोलो री।','Ri ki maatra neeche laaggai sai, ar bolo ri.']]));
+L16.push(syFind(SY16[0],SY16));
+L16.push(...wordSteps(W16,W16));
+L16.push(typeStep(W16[4],['ट','ो','ल'],[['ट','ta'],['ओ की मात्रा','o ki maatra'],['ल','la']],['ट','ो','ल','ौ','ड','न']));
+L16.push(typeStep(W16[2],['ब','ी','म','ा'],[['ब','ba'],['बड़ी ई की मात्रा','badi ee ki maatra'],['म','ma'],['आ की मात्रा','aa ki maatra']],['ब','ी','म','ा','ि','न']));
+L16.push(boardStep('कृपया धीरे चलें',SLOW16,[SLOW16,W16[4],W16[5]],'warn',['कृपया... धीरे... चलें','kripya... dheere... chalen'],['सड़क के इस बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Sadak ke is board pai ke likhya sai? Photu pai haath lagaao.'],['धीरे चलें! इड़ै गाड़ी धीरे चलाओ।','Dheere chalen! Idai gaadi dheere chalaao.']));
+L16.push(signStep(W16[5],W16,'bank',['पा... र्किं... ग... पार्किंग','paa... rkin... ga... parking'],['इस बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Is board pai ke likhya sai? Photu pai haath lagaao.'],['पार्किंग! इड़ै गाड़ी खड़ी कर सको सो।','Parking! Idai gaadi khadi kar sako so.']));
+L16.push(numStep('टोल ₹ 65',['6','65','56'],'65',['टोल पै कितने रुपये देणे सैं? हाथ लगाओ।','Toll pai kitne rupaye dene sain? Haath lagaao.'],['पैंसठ रुपये!','Painsath rupaye!']));
+L16.push(enIntro(EN16[0]),enIntro(EN16[1]),enRead(EN16[1],EN16));
+L16.push(rvOld(W11[2],'rail'),rvOld(W10[0],'rail'));
+
+// Lesson 17 (curriculum week 13, the bank app): words भुगतान राशि भेजें सफल विफल शेष, as UPI apps show them
+// (भुगतान सफल, शेष राशि). Reading the amount before paying. English UPI, PIN. Practice only: no real app, no payment.
+const SY17=[{k:'भु',st:'bhu'},{k:'शि',st:'shi'},{k:'जें',st:'jen'},{k:'वि',st:'vi'},{k:'शे',st:'she'},{k:'फ',st:'pha'}];
+const W17=[
+ {w:'भुगतान',wt:'bhugtaan',p:'pay',parts:[['भु','bhu'],['ग','ga'],['ता','taa'],['न','na']]},
+ {w:'राशि',wt:'raashi',p:'cash',parts:[['रा','raa'],['शि','shi']]},
+ {w:'भेजें',wt:'bhejen',p:'send',parts:[['भे','bhe'],['जें','jen']]},
+ {w:'सफल',wt:'saphal',p:'tick',parts:[['स','sa'],['फ','pha'],['ल','la']]},
+ {w:'विफल',wt:'viphal',p:'cross',parts:[['वि','vi'],['फ','pha'],['ल','la']]},
+ {w:'शेष',wt:'shesh',p:'passbook',parts:[['शे','she'],['ष','sha']]}
+];
+const EN17=[{w:'UPI',say:'यू पी आई',sayR:'U P I',hi:'फ़ोन तै पैसे भेजण का तरीका',hiR:'phone tai paise bhejan ka tareeka',p:'pay',line:['यू पी आई तै फ़ोन पै पैसे भेजो अर लो।','U P I tai phone pai paise bhejo ar lo.']},
+ {w:'PIN',say:'पिन',sayR:'pin',hi:'गुप्त नंबर',hiR:'gupt number',p:'keypad',line:['पिन किसे नै ना बताओ, बैंक आले नै भी ना।','Pin kise nai na bataao, bank aale nai bhi na.']},
+ {w:'BANK',p:'bankb',hi:'बैंक',hiR:'bank'}];
+const L17=[{t:'intro',learn:'review',text:'₹',pic:'pay',cap:'फ़ोन तै <b>भुगतान</b>',tapA:[['रुपया','rupaya']],tapB:[['भुगतान','bhugtaan']],
+ prompt:[['आज फ़ोन के बैंक के शब्द सीखांगे। यो बस अभ्यास सै, असली पैसे ना जावैंगे।','Aaj phone ke bank ke shabd seekhaange. Yo bas abhyaas sai, asli paise na jaavainge.']]}];
+L17.push(syFind(SY17[3],SY17),syFind(SY17[4],SY17));
+L17.push(...wordSteps(W17,W17));
+L17.push(typeStep(W17[3],['स','फ','ल'],[['स','sa'],['फ','pha'],['ल','la']],['स','फ','ल','श','प','म']));
+L17.push(typeStep(W17[1],['र','ा','श','ि'],[['र','ra'],['आ की मात्रा','aa ki maatra'],['श','sha'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao']],['र','ा','श','ि','ी','स']));
+L17.push(boardStep('भुगतान सफल',W17[3],[W17[3],W17[4],W17[2]],'bank',['भुगतान... सफल','bhugtaan... saphal'],['फ़ोन पै यो लिख्या आया। पैसे गए के ना? फोटू पै हाथ लगाओ।','Phone pai yo likhya aaya. Paise gaye ke na? Photu pai haath lagaao.'],['सफल! पैसे पहुँच गए।','Saphal! Paise pahunch gaye.']));
+L17.push(boardStep('भुगतान विफल',W17[4],[W17[3],W17[4],W17[2]],'bank',['भुगतान... विफल','bhugtaan... viphal'],['इब फ़ोन पै यो आया। पैसे गए के ना? फोटू पै हाथ लगाओ।','Ib phone pai yo aaya. Paise gaye ke na? Photu pai haath lagaao.'],['विफल! पैसे ना गए। दोबारा भेजण तै पहलां शेष राशि देखो।','Viphal! Paise na gaye. Dobaara bhejan tai pahlaan shesh raashi dekho.']));
+L17.push(numStep('राशि ₹ 500',['50','500','5000'],'500',['कितने रुपये भेज रहे सो? पैसे भेजण तै पहलां राशि जरूर पढ़ो। हाथ लगाओ।','Kitne rupaye bhej rahe so? Paise bhejan tai pahlaan raashi jaroor padho. Haath lagaao.'],['पाँच सौ! सही राशि।','Paanch sau! Sahi raashi.']));
+L17.push(numStep('शेष राशि ₹ 1200',['120','1200','12'],'1200',['खाते मैं कितने रुपये बचे सैं? हाथ लगाओ।','Khaate main kitne rupaye bache sain? Haath lagaao.'],['बारह सौ! शेष राशि मतलब खाते मैं बचे पैसे।','Baarah sau! Shesh raashi matlab khaate main bache paise.']));
+L17.push(enIntro(EN17[0]),enIntro(EN17[1]),enRead(EN17[1],EN17));
+L17.push(rvOld(W11[3],''),rvOld(W10[3],''));
+
+// Lesson 18 (curriculum weeks 14 and 15, warnings, packets and safe messages): words सावधान ख़तरा बिजली ज़हर हिलाएं बच्चों,
+// a bank SMS with an amount, and never telling anyone an OTP. English OTP, DANGER.
+const SY18=[{k:'सा',st:'saa'},{k:'ख़',st:'kha'},{k:'बि',st:'bi'},{k:'ज़',st:'za'},{k:'हि',st:'hi'},{k:'च्चों',st:'chchon'}];
+const W18=[
+ {w:'सावधान',wt:'saavdhaan',p:'warn',parts:[['सा','saa'],['व','va'],['धा','dhaa'],['न','na']]},
+ {w:'ख़तरा',wt:'khatra',p:'bolt',parts:[['ख़','kha'],['त','ta'],['रा','raa']]},
+ {w:'बिजली',wt:'bijli',p:'bulb',parts:[['बि','bi'],['ज','ja'],['ली','lee']]},
+ {w:'ज़हर',wt:'zahar',p:'poison',parts:[['ज़','za'],['ह','ha'],['र','ra']]},
+ {w:'हिलाएं',wt:'hilaayen',p:'shake',parts:[['हि','hi'],['ला','laa'],['एं','en']]},
+ {w:'बच्चों',wt:'bachchon',p:'child',parts:[['ब','ba'],['च्चों','chchon']]}
+];
+const EN18=[{w:'OTP',say:'ओ टी पी',sayR:'O T P',hi:'एक बार का गुप्त नंबर',hiR:'ek baar ka gupt number',p:'otp',line:['ओ टी पी किसे नै ना बताओ। बैंक कदे ना मांगता।','O T P kise nai na bataao. Bank kade na maangta.']},
+ {w:'DANGER',say:'डेंजर',sayR:'danger',hi:'ख़तरा',hiR:'khatra',p:'bolt',line:['डेंजर मतलब ख़तरा, दूर रहो।','Danger matlab khatra, door raho.']},
+ {w:'STOP',p:'stopsign',hi:'रुको',hiR:'ruko'}];
+const L18=[];
+L18.push(...wordSteps(W18,W18));
+L18.push(typeStep(W18[2],['ब','ि','ज','ल','ी'],[['ब','ba'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['ज','ja'],['ल','la'],['बड़ी ई की मात्रा','badi ee ki maatra']],['ब','ि','ज','ल','ी','ा']));
+L18.push(typeStep(W18[3],['ज','़','ह','र'],[['ज','ja'],['नीचे की बिंदी','neeche ki bindi'],['ह','ha'],['र','ra']],['ज','़','ह','र','ं','स']));
+L18.push(boardStep('ख़तरा! 440 वोल्ट',W18[1],W18,'warn',['ख़... त... रा... ख़तरा','kha... ta... raa... khatra'],['खंभे के इस बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Khambhe ke is board pai ke likhya sai? Photu pai haath lagaao.'],['ख़तरा! बिजली सै, हाथ ना लगाओ।','Khatra! Bijli sai, haath na lagaao.']));
+L18.push(boardStep('बच्चों से दूर रखें',W18[5],[W18[5],W18[4],W13[5]],'form',['बच्चों... से... दूर... रखें','bachchon... se... door... rakhen'],['दवा के डिब्बे पै के लिख्या सै? फोटू पै हाथ लगाओ।','Dawa ke dibbe pai ke likhya sai? Photu pai haath lagaao.'],['बच्चों से दूर रखें! दवा ऊँची जगह राखो।','Bachchon se door rakhen! Dawa oonchi jagah raakho.']));
+L18.push(boardStep('उपयोग से पहले हिलाएं',W18[4],[W18[5],W18[4],W13[5]],'form',['उपयोग से पहले... हिलाएं','upyog se pahle... hilaayen'],['शीशी पै के लिख्या सै? पहलां के करणा सै? फोटू पै हाथ लगाओ।','Sheeshi pai ke likhya sai? Pahlaan ke karna sai? Photu pai haath lagaao.'],['हिलाएं! पहलां शीशी नै हिलाओ, फेर दवा ल्यो।','Hilaayen! Pahlaan sheeshi nai hilaao, pher dawa lyo.']));
+L18.push(numStep('आपके खाते में ₹ 800 जमा',['8','80','800'],'800',['बैंक का संदेसा आया। कितने रुपये जमा होए? हाथ लगाओ।','Bank ka sandesa aaya. Kitne rupaye jamaa hoye? Haath lagaao.'],['आठ सौ! जमा मतलब खाते मैं आए।','Aath sau! Jamaa matlab khaate main aaye.']));
+L18.push(enIntro(EN18[0]),enIntro(EN18[1]),enRead(EN18[0],EN18));
+L18.push(rvOld(W10[2],'road'),rvOld(W11[0],'road'));
+
+// Lesson 19: review of lessons 15 to 18, plus the half-letter and र-join words and EXP/MRP from lessons 10 to 13.
+const RV3=[W15[0],W15[3],W16[1],W16[2],W16[3],W16[5],W17[0],W17[3],W17[4],W18[0],W18[2],W18[3],W10[1],W11[2],W11[3],W10[0]];
+const CLS3=['form','form','','','','bank','bank','bank','bank','warn','warn','warn','hosp','rail','','rail'];
+const rvSign3=rvSignOf(RV3);
+const RVEN3=[EN13[0],EN13[1],EN15[0],EN15[1],EN16[0],EN16[1],EN17[0],EN17[1],EN18[0],EN18[1]];
+const L19=[
+ {t:'intro',learn:'review',text:'हस्ताक्षर',en:1,pic:'signpen',cap:'आज सब <b>दोहराओ</b>',tapA:[['ह... स्ता... क्ष... र... हस्ताक्षर','ha... staa... ksha... ra... hastaakshar']],tapB:[['हस्ताक्षर','hastaakshar']],
+  prompt:[['आज कोई नया शब्द ना। फ़ॉर्म, गाड़ी के कागज़, बैंक अर ख़तरे के बोर्ड, सब दोहरावांगे।','Aaj koi naya shabd na. Form, gaadi ke kaagaz, bank ar khatre ke board, sab dohraavaange.']]}
+];
+{let e=0;RV3.forEach((x,n)=>{L19.push(rvSign3(x,CLS3[n]));if(n%4===3&&e<RVEN3.length)L19.push(enRead(RVEN3[e++],RVEN3),enRead(RVEN3[e++],RVEN3))});}
+L19.push(numStep('भुगतान ₹ 250',['25','250','2500'],'250',['कितने रुपये का भुगतान सै? हाथ लगाओ।','Kitne rupaye ka bhugtaan sai? Haath lagaao.'],['ढाई सौ!','Dhaai sau!']));
+L19.push(numStep('सुबह 2, रात 1',['1','2','3'],'3',['दिन मैं कुल कितनी गोली? हाथ लगाओ।','Din main kul kitni goli? Haath lagaao.'],['तीन! दो सुबह, एक रात।','Teen! Do subah, ek raat.']));
+
 const LESSONS=[
  {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
   practice:()=>shuffle([...L.map(x=>l1Pic(x)),...L.map(x=>l1Find(x))]).slice(0,6)},
@@ -550,7 +703,17 @@ const LESSONS=[
  {steps:L13,icon:'त्र',pic:'pill',done:[['घणा बढ़िया! इब थम दवा का पत्ता पढ़ सको सो: कद अर कितनी खाणी सै!','Ghana badhiya! Ib tham dawa ka patta padh sako so: kad ar kitni khaani sai!']],
   practice:()=>shuffle([...W13.map(x=>wRead(x,W13)),...SY13.slice(0,4).map(s=>syFind(s,SY13)),enRead(EN13[0],EN13),enRead(EN13[1],EN13)]).slice(0,6)},
  {steps:L14,icon:'सफ़',pic:'train',done:[['घणा बढ़िया! थमनै सफ़र के सारे बोर्ड पढ़ लिए!','Ghana badhiya! Thamnai safar ke saare board padh liye!']],
-  practice:()=>shuffle([...RV2.map((x,n)=>rvSign2(x,CLS2[n])),...RVEN2.slice(0,6).map(x=>enRead(x,RVEN2))]).slice(0,6)}
+  practice:()=>shuffle([...RV2.map((x,n)=>rvSign2(x,CLS2[n])),...RVEN2.slice(0,6).map(x=>enRead(x,RVEN2))]).slice(0,6)},
+ {steps:L15,icon:'क्ष',pic:'signpen',done:[['घणा बढ़िया! इब थम फ़ॉर्म के खाने पढ़ सको सो: पिता का नाम, जन्म तिथि, हस्ताक्षर!','Ghana badhiya! Ib tham form ke khaane padh sako so: pita ka naam, janm tithi, hastaakshar!']],
+  practice:()=>shuffle([...W15.map(x=>wRead(x,W15)),...SY15.slice(0,3).map(s=>syFind(s,SY15)),enRead(EN15[0],EN15),enRead(EN15[1],EN15),rvOld(W10[1],'hosp')]).slice(0,6)},
+ {steps:L16,icon:'कृ',pic:'parking',done:[['घणा बढ़िया! इब थम गाड़ी के कागज़ अर सड़क के बोर्ड पढ़ सको सो!','Ghana badhiya! Ib tham gaadi ke kaagaz ar sadak ke board padh sako so!']],
+  practice:()=>shuffle([...W16.map(x=>wRead(x,W16)),syFind(SY16[0],SY16),enRead(EN16[0],EN16),enRead(EN16[1],EN16),rvOld(W11[2],'rail')]).slice(0,6)},
+ {steps:L17,icon:'₹',pic:'pay',done:[['घणा बढ़िया! इब थम फ़ोन पै भुगतान सफल अर विफल पढ़ सको सो!','Ghana badhiya! Ib tham phone pai bhugtaan saphal ar viphal padh sako so!']],
+  practice:()=>shuffle([...W17.map(x=>wRead(x,W17)),...SY17.slice(3,5).map(s=>syFind(s,SY17)),enRead(EN17[0],EN17),enRead(EN17[1],EN17),rvOld(W11[3],'')]).slice(0,6)},
+ {steps:L18,icon:'ख़',pic:'warn',done:[['घणा बढ़िया! इब थम ख़तरे के बोर्ड अर दवा के डिब्बे पढ़ सको सो। ओ टी पी किसे नै ना बताणा!','Ghana badhiya! Ib tham khatre ke board ar dawa ke dibbe padh sako so. O T P kise nai na bataana!']],
+  practice:()=>shuffle([...W18.map(x=>wRead(x,W18)),enRead(EN18[0],EN18),enRead(EN18[1],EN18),rvOld(W10[2],'road')]).slice(0,6)},
+ {steps:L19,icon:'सब',pic:'idcard',done:[['घणा बढ़िया! फ़ॉर्म, गाड़ी, बैंक अर ख़तरे के सारे बोर्ड पढ़ लिए!','Ghana badhiya! Form, gaadi, bank ar khatre ke saare board padh liye!']],
+  practice:()=>shuffle([...RV3.map((x,n)=>rvSign3(x,CLS3[n])),...RVEN3.slice(0,6).map(x=>enRead(x,RVEN3))]).slice(0,6)}
 ];
 // "One more round" after a lesson: 4 questions from that lesson and 2 from earlier finished lessons, so long
 // sessions keep meeting old words again (spaced review) instead of repeating the same six.
@@ -676,11 +839,11 @@ if('speechSynthesis' in window){pickVoices();speechSynthesis.addEventListener?.(
 // A syllable with a matra (का) or a romanised one (ka) counts as a letter only next to "...", before
 // से / se / मैं / main, after बणै / banai, or in a short line, since words like का, ka are also common grammar words.
 const CONS=/^[\u0915-\u0939\u0958-\u095F]\u093C?$/;
-const ALLSY=[...SY,...SY3,...SY4,...SY5,...SY6,...SY7,...SY8,...SY10,...SY11,...SY12,...SY13],ALLW=[...W,...W3,...W4,...W5,...W6,...W7,...W8,...W10,...W11,...W12,...W13];
+const ALLSY=[...SY,...SY3,...SY4,...SY5,...SY6,...SY7,...SY8,...SY10,...SY11,...SY12,...SY13,...SY15,...SY16,...SY17,...SY18],ALLW=[...W,...W3,...W4,...W5,...W6,...W7,...W8,...W10,...W11,...W12,...W13,...W15,...W16,...W17,...W18,SLOW16];
 // Common grammar words in the prompts (पै = on, सो = are) are never slowed down as letters, even when taught as syllables.
 const NOT_SYL=new Set(['आ','पै','सो','ने','ले','aa','pai','so','a','en']);
 const HI_SYL=new Set(ALLSY.map(x=>x.k).concat(ALLW.flatMap(x=>x.parts.map(p=>p[0]))).filter(k=>!CONS.test(k)&&!NOT_SYL.has(k))); // आ is said normally, as in 'आ की मात्रा'
-const ROMAN_LETTERS=new Set([...L,...L3L,...L4L,...L5L,...L6L,...L7L,...L8L,...L10L,...L12L,...ALLSY].map(x=>x.st).concat(ALLW.flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']).filter(r=>!NOT_SYL.has(r)));
+const ROMAN_LETTERS=new Set([...L,...L3L,...L4L,...L5L,...L6L,...L7L,...L8L,...L10L,...L12L,...L16L,...ALLSY].map(x=>x.st).concat(ALLW.flatMap(x=>x.parts.map(p=>p[1])),['cha','ya','ra','ta']).filter(r=>!NOT_SYL.has(r)));
 const LETTER_NEXT=new Set(['से','मैं','se','main']),LETTER_PREV=new Set(['बणै','banai']);
 const LETTER_RATE=.5,TALK_RATE=.82;
 const strip=w=>w.replace(/[।!?.,…]+/g,'');
@@ -791,7 +954,42 @@ const startCheck=to=>{
  STEPS=[{t:'checkstart'},...LESSONS[from].practice(),{t:'checkend'}];
  go(0);
 };
-const openLesson=n=>{check=null;
+// ---- daily memory check: once a day, before the first lesson, 5 words learned on earlier days ----
+// A picture is shown and the learner picks its word from 3 look-alike written words. No word is spoken before the
+// answer, and only the first tap is recorded (event m), so the teacher sees what is really remembered days later.
+// Words answered wrong come back first the next day. Scheduling data stays on the phone ('akshar-m:<id>');
+// losing it loses no history, because each answer is also an event like any other.
+const MEMO_N=5;
+let memo=null; // {to: lesson to open after, right, tapped:Set of steps}
+const mKey=p=>'akshar-m:'+p.pid;
+const reachedWords=()=>{const out=[],seen=new Set();
+ LESSONS.forEach((l,n)=>l.steps.forEach((st,i)=>{if(st.learn==='word'&&(mem.fin[n]||i<mem.max[n])&&!seen.has(st.x.w)){seen.add(st.x.w);out.push({n,i,x:st.x})}}));
+ return out};
+const readM=()=>{try{const m=JSON.parse(localStorage.getItem(mKey(P()))||'null');if(m&&typeof m.w==='object'&&m.w)return m}catch(e){}return null};
+const writeM=m=>{try{localStorage.setItem(mKey(P()),JSON.stringify(m))}catch(e){}};
+// w: word -> [day first reached (0 = before this check existed), day last checked, last first-tap result 1/0, -1 never]
+const memState=()=>{const t=today(),ws=reachedWords();let m=readM();const first=!m;if(!m)m={last:0,w:{}};
+ ws.forEach(o=>{if(!Array.isArray(m.w[o.x.w]))m.w[o.x.w]=[first?0:t,0,-1]});writeM(m);return {m,ws}};
+const memoPick=()=>{const t=today(),{m,ws}=memState();if(m.last===t)return null;
+ const old=ws.filter(o=>m.w[o.x.w][0]<t);if(old.length<MEMO_N)return null;
+ const r=o=>m.w[o.x.w],wrong=shuffle(old.filter(o=>r(o)[2]===0)).slice(0,2);
+ const rest=shuffle(old.filter(o=>!wrong.includes(o))).sort((a,b)=>r(a)[1]-r(b)[1]); // never or longest ago checked first
+ return {m,pick:shuffle([...wrong,...rest].slice(0,MEMO_N)),all:ws}};
+// Look-alike choices: other learned words that share the most letters with the right one, never with the same picture.
+const lookAlike=(x,all)=>{const cs=new Set([...x.w]);
+ const sc=all.map(o=>o.x).filter(o=>o.w!==x.w&&o.p!==x.p).map(o=>({o,s:[...new Set([...o.w])].filter(c=>cs.has(c)).length+(first(o.w)===first(x.w)?2:0)-Math.abs([...o.w].length-[...x.w].length)/2+Math.random()}));
+ return sc.sort((a,b)=>b.s-a.s).slice(0,2).map(a=>a.o)};
+const MEMOSAY=[['फोटू देखो। इसका शब्द कौण सा सै? पढ़ कै हाथ लगाओ।','Photu dekho. Iska shabd kaun sa sai? Padh kai haath lagaao.']];
+const memoStep=(o,all)=>({t:'choose',mem:[o.n,o.i],words:1,head:{kind:'pic',pic:o.x.p,tap:MEMOSAY},opts:()=>[o.x,...lookAlike(o.x,all)].map(y=>({id:y.w,text:y.w,label:y.w})),ok:o.x.w,prompt:MEMOSAY,after:[[o.x.w+'!',o.x.wt+'!']]});
+const startMemo=(n,p)=>{const t=today();p.m.last=t;p.pick.forEach(o=>{p.m.w[o.x.w][1]=t});writeM(p.m);
+ state.lesson=n;inPractice=true;pmax=0;check=null;lead=null;memo={to:n,right:0,tapped:new Set(),res:p.m};
+ if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){}
+ STEPS=[{t:'memostart'},...p.pick.map(o=>memoStep(o,p.all)),{t:'memoend'}];go(0)};
+const memoTap=(S,right)=>{if(memo.tapped.has(state.step))return;memo.tapped.add(state.step);if(right)memo.right++;
+ track('m',S.mem[0],S.mem[1],right?1:0,Date.now()-shownAt);
+ const m=readM();if(m&&m.w[S.ok]){m.w[S.ok][2]=right?1:0;writeM(m)}};
+const openLesson=n=>{check=null;memo=null;
+ {const p=memoPick();if(p){startMemo(n,p);return}}
  state.lesson=n;STEPS=LESSONS[n].steps;inPractice=false;track('ls',n,mem.at[n]);
  if(!history.state?.akshar)try{history.pushState({akshar:1},'')}catch(e){} // phone's back button returns to the map
  if(mem.at[n])lead=[['चालो, उड़ै तै शुरू करां जित छोड्या था।','Chaalo, udai tai shuru karaan jit chhodya tha.']];
@@ -827,6 +1025,7 @@ const renderMap=()=>{
  const target=stage.querySelector('.stop.now')||[...stage.querySelectorAll('.stop.done')].pop(),box=stage.parentElement;
  if(target){const r=target.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTop+=r.top-b.top-(box.clientHeight-r.height)/2}
 };
+const SIGNCLS=['stall','bank','road','sm','rail','hosp','en','form','warn'];
 const optHTML=o=>`<button class="choice" data-k="${o.id}" aria-label="${o.label}">${o.pic?PIC[o.pic]:`<span class="letter${o.text.length>1?' sm':''}">${o.text}</span>`}</button>`;
 
 // ---- who is learning, agreeing to share, and the learner's name ----
@@ -861,7 +1060,7 @@ const NAMESAY=[['थारा नाम के सै? अपणा नाम �
 let afterName='map';
 const needsAsk=p=>p.ok===null||(p.ok===0&&!p.ask2);
 const startScreen=()=>prof.list.length>1?'who':needsAsk(P())?'consent':'map';
-const toScreen=s=>{screen=s;try{speechSynthesis.cancel()}catch(e){}if(state.step>=0){inPractice=false;check=null;lead=null;state.step=-1}render();stage.querySelector('button,input')?.focus({preventScroll:true})};
+const toScreen=s=>{screen=s;try{speechSynthesis.cancel()}catch(e){}if(state.step>=0){inPractice=false;check=null;memo=null;lead=null;state.step=-1}render();stage.querySelector('button,input')?.focus({preventScroll:true})};
 const pickLearner=pid=>{save();prof.cur=pid;saveProf();loadProgress();dirty=false;track('sw');toScreen(needsAsk(P())?'consent':'map');sync(true)};
 const MAXP=12; // learners on one phone (the saved list is read back up to this many)
 let whoBack=false,addFrom='map'; // whoBack: the list was opened from the map, so the home button can lead back to it
@@ -1029,7 +1228,7 @@ const render=()=>{
  view++;drawDots();done=false;next.classList.remove('show');showInstall(state.step<0&&screen==='map');
  document.body.classList.toggle('home',state.step<0&&!SIDE.has(screen));
  document.body.classList.toggle('leave',state.step<0&&canLeave());
- back.classList.toggle('show',state.step>0&&!check);
+ back.classList.toggle('show',state.step>0&&!check&&!memo);
  document.body.dataset.screen=state.step<0?screen:'lesson';
  if(state.step<0){if(screen==='who')renderWho();else if(screen==='me')renderMe();else if(screen==='add')renderAdd();else if(screen==='consent')renderConsent();else if(screen==='name')renderName();else if(screen==='cards')renderCards();else if(screen==='wall')renderWall();else{renderMap();armIdle()}return}
  const S=STEPS[state.step];
@@ -1055,7 +1254,8 @@ const render=()=>{
  else if(S.t==='choose'){
   current={prompt:S.prompt,ok:S.ok,after:S.after};const h=S.head;
   const head=h.kind==='ear'?`<div class="prompt"><button class="ear" id="tapH" aria-label="सुनिए">${EAR}</button></div>`
-   :h.kind==='sign'?`<div class="signwrap"><button class="sign${h.stall?' stall':''}${h.bank?' bank':''}${h.road?' road':''}${h.sm?' sm':''}${h.rail?' rail':''}${h.hosp?' hosp':''}${h.en?' en':''}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
+   :h.kind==='sign'?`<div class="signwrap"><button class="sign${SIGNCLS.filter(k=>h[k]).map(k=>' '+k).join('')}" id="tapH" aria-label="बोर्ड">${h.text}</button></div>`
+   :h.kind==='pic'?`<div class="prompt"><button class="big pic" id="tapH" aria-label="फोटू">${PIC[h.pic]}</button></div>`
    :`<div class="prompt"><button class="big letter${h.wide?' wide':''}${isLong(h.text)?' long':''}" id="tapH" aria-label="${h.text}">${h.text}</button></div>`;
   stage.innerHTML=head+`<div class="choices${S.words?' words':''}">${shuffle(S.opts()).map(optHTML).join('')}</div>`;
   $('tapH').onclick=()=>say(h.tap);
@@ -1075,6 +1275,21 @@ const render=()=>{
     if(miss>=2)stage.querySelector(`.key[data-k="${seq[pos]}"]`)?.classList.add('hint');}
   });
   sayStep(S.prompt);
+ }
+ else if(S.t==='memostart'){
+  const q=STEPS.length-2;
+  current={prompt:[['पहलां याद की जांच! पुराणे शब्द याद सैं के?','Pahlaan yaad ki jaanch! Puraane shabd yaad sain ke?'],[`${q} फोटू आवैंगी। हर फोटू का शब्द पढ़ कै ढूँढो। शब्द बोल्या ना जावैगा।`,`${q} photu aavaingi. Har photu ka shabd padh kai dhoondho. Shabd bolya na jaavaiga.`],['शुरू करण खातर हरे तीर पै हाथ लगाओ।','Shuru karan khaatar hare teer pai haath lagaao.']]};
+  stage.innerHTML=`<div class="start">${FACE(true)}<div class="qs" aria-hidden="true">${Array.from({length:q},()=>'<i></i>').join('')}</div></div>`;
+  sayStep(current.prompt);later(()=>{done=true;next.classList.add('show')},1500);
+ }
+ else if(S.t==='memoend'){
+  const q=STEPS.length-2,r=memo.right,to=memo.to,L=LESSONS[to];
+  track('mf',r,q);sync(true);
+  current={prompt:[r===q?['वाह! सारे शब्द याद सैं!','Waah! Saare shabd yaad sain!']:r>=q-2?[`शाबाश! ${r} शब्द याद थे।`,`Shaabaash! ${r} shabd yaad the.`]:['कोई बात ना। भूले होए शब्द काल फेर आवैंगे।','Koi baat na. Bhoole hoye shabd kaal pher aavainge.'],['इब पाठ शुरू करो। चमकते बटन पै हाथ लगाओ।','Ib paath shuru karo. Chamakte button pai haath lagaao.']]};
+  stage.innerHTML=`<div class="start">${FACE(true)}<div class="stars" aria-label="${r} / ${q}">${Array.from({length:r},()=>STARON).join('')}</div><div class="pair"><button id="goL" class="node now" aria-label="पाठ ${to+1}"><span class="letter">${L.icon}</span>${PIC[L.pic]}</button><button id="again" class="icon" aria-label="घर"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4d" stroke-width="2.6" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div></div>`;
+  $('goL').onclick=()=>openLesson(to);
+  $('again').onclick=()=>$('home').click();
+  memo=null;say(current.prompt);if(r)yay();done=true;
  }
  else if(S.t==='checkstart'){
   const a=LESSONS[check.from],b=LESSONS[check.to],q=STEPS.length-2;
@@ -1113,7 +1328,7 @@ const win=(el)=>{
  done=true;clearTimeout(idle);
  el.classList.add('yes');
  stage.querySelectorAll('.choice').forEach(c=>{if(c!==el)c.style.opacity=.3});
- track('a',state.lesson,state.step,1,Date.now()-shownAt,mode());
+ if(!(memo&&STEPS[state.step].mem))track('a',state.lesson,state.step,1,Date.now()-shownAt,mode());
  state.stars++;markToday();save();
  el.insertAdjacentHTML('beforeend',`<span class="cheer">${STARON.replace('<svg','<svg width="48" height="48"')}</span>`);
  const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
@@ -1124,7 +1339,8 @@ const pick=(b)=>{
  if(done)return;
  armIdle();
  if(check&&b.dataset.k!==current.ok)check.miss.add(state.step);
- if(b.dataset.k!==current.ok)track('a',state.lesson,state.step,0,Date.now()-shownAt,mode());
+ const S=STEPS[state.step];if(memo&&S.mem)memoTap(S,b.dataset.k===current.ok);
+ else if(b.dataset.k!==current.ok)track('a',state.lesson,state.step,0,Date.now()-shownAt,mode());
  if(b.dataset.k===current.ok)win(b);
  else{
   b.classList.add('no');oops();
@@ -1136,7 +1352,7 @@ const go=(n)=>{state.step=n;shownAt=Date.now();if(inPractice)pmax=Math.max(pmax,
 next.onclick=()=>{if(state.step<0&&screen==='cards'){turnCard();return}if(state.step<STEPS.length-1)go(state.step+1)};
 back.onclick=()=>{if(state.step>0){lead=null;go(state.step-1)}};
 speakBtn.onclick=()=>{if(state.step>=0)track('h',state.lesson,state.step);if(current?.prompt){say(current.prompt);armIdle()}};
-const goHome=()=>{if(state.step>=0&&state.step<STEPS.length-1)track('q',state.lesson,state.step,Date.now()-shownAt);screen='map';inPractice=false;check=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
+const goHome=()=>{if(state.step>=0&&state.step<STEPS.length-1)track('q',state.lesson,state.step,Date.now()-shownAt);screen='map';inPractice=false;check=null;memo=null;lead=null;try{speechSynthesis.cancel()}catch(e){}clearTimeout(idle);go(-1)};
 // The home button and the phone's own back button do the same: back to the journey map (progress is already saved),
 // or to the list of names from the screens that add a learner.
 const leave=()=>{
@@ -1201,7 +1417,8 @@ const restoreFromLink=()=>{
 // ls lesson opened (lesson, step), cs skip-check started (lesson), a answer (lesson, step, right 1/0, ms on the screen, mode 0 lesson/1 practice/2 check),
 // le lesson finished, pe practice round finished, ce check finished (lesson, passed, wrong), q left a lesson early (lesson, step, ms),
 // h tapped "hear again" (lesson, step), i stuck 9 s with no tap (lesson, step), bg app put away mid-lesson (lesson, step),
-// cr card read (card, words tapped for help, ms), cf set of cards finished (cards), sw switched learner, e app error (message only).
+// cr card read (card, words tapped for help, ms), cf set of cards finished (cards), sw switched learner, e app error (message only),
+// m memory-check answer (lesson, step where the word is taught, first tap right 1/0, ms), mf memory check finished (right, asked).
 const QMAX=10000; // months of offline learning (about 400 KB); sent in batches once there is internet
 const qKey=p=>'akshar-q:'+p.pid;
 const readQ=p=>{try{const q=JSON.parse(localStorage.getItem(qKey(p))||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
@@ -1238,7 +1455,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v23';
+const APP_V='akshar-v24';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){

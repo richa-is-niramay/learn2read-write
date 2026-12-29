@@ -130,6 +130,8 @@ function describe(e) {
     case 'bg': return `Put the app away mid-lesson · ${where(a, b)}`;
     case 'cr': return `Read card ${a + 1}${b ? ` · ${b} word${b > 1 ? 's' : ''} tapped for help` : ' · no help'} · ${(c / 1000).toFixed(1)} s`;
     case 'cf': return `Finished a set of ${a} cards`;
+    case 'm': return `Memory check · ${where(a, b)} word · ${c ? 'remembered' : 'not remembered'} (first tap) · ${(d / 1000).toFixed(1)} s`;
+    case 'mf': return `Finished the daily memory check: ${a} of ${b} remembered`;
     case 'sw': return 'Switched to this learner';
     case 'n': return 'Restored on a new phone';
     case 'sf': return `Phone could not send for ${a < 1 ? 'under a day' : a + ' day' + (a > 1 ? 's' : '')} (${b} tries, last answer ${c || 'no connection'})`;
@@ -226,11 +228,13 @@ function wordsOf(l, map) {
   const by = new Map(); // word -> {w, kind, lessons:Set, right, wrong, last, seen}
   const p = l.prog || {}, ev = l.ev || [];
   const skipped = new Set(ev.filter(e => e[1] === 'ce' && e[3] === 1).map(e => e[2]));
+  // Passing the check also marks every screen as reached, so a skipped lesson is one with no answers on its own screens.
+  const answeredIn = new Set(ev.filter(e => e[1] === 'a' && e[6] === 0).map(e => e[2]));
   map.lessons.forEach((steps, li) => steps.forEach(([s, w, kind]) => {
     const o = by.get(w) || { w, kind, lessons: new Set(), right: 0, wrong: 0, last: null, seen: false, skip: false };
     o.lessons.add(li);
-    if (p.fin?.[li] || (p.max?.[li] || 0) > 0 && p.max[li] >= s) o.seen = true;
-    if (p.fin?.[li] && skipped.has(li) && !(p.max?.[li] > 0)) o.skip = true;
+    if (!(p.fin?.[li] && skipped.has(li) && !answeredIn.has(li)) && (p.fin?.[li] || (p.max?.[li] || 0) > 0 && p.max[li] >= s)) o.seen = true;
+    if (p.fin?.[li] && skipped.has(li) && !answeredIn.has(li)) o.skip = true;
     by.set(w, o);
   }));
   const at = new Map(); map.lessons.forEach((steps, li) => steps.forEach(([s, w]) => at.set(li + ':' + s, w)));
@@ -263,6 +267,28 @@ function wordsCard(l, map) {
     <p class="sub">Counts come from lesson screens only. Practice rounds and skip-ahead checks don't name a word, so they are not counted.</p></div>`;
 }
 
+// ---- daily memory check (events m and mf) ----
+// Words learned on earlier days, shown as a picture with 3 look-alike written words and no sound; only the first tap counts.
+function memoryCard(l, map) {
+  const ev = l.ev || [], at = new Map();
+  map?.lessons.forEach((steps, li) => steps.forEach(([s, w]) => at.set(li + ':' + s, w)));
+  const days = new Map(), per = new Map(); // day -> answers; word -> {right, wrong, last}
+  for (const e of ev) {
+    if (e[1] !== 'm') continue;
+    const w = at.get(e[2] + ':' + e[3]) || `L${e[2] + 1}·${e[3] + 1}`, k = dayKey(e[0]);
+    if (!days.has(k)) days.set(k, []); days.get(k).push({ w, ok: e[4] === 1 });
+    const o = per.get(w) || { w, right: 0, wrong: 0, last: 0 }; if (e[4] === 1) o.right++; else o.wrong++; o.last = e[4]; per.set(w, o);
+  }
+  if (!days.size) return '<div class="card"><h2>Daily memory check</h2><p class="msg">No memory checks yet. The first one comes before the first lesson of a day, once 5 words were learned on earlier days.</p></div>';
+  const all = [...days.values()].flat(), right = all.filter(x => x.ok).length;
+  const forgot = [...per.values()].filter(o => o.last === 0);
+  const tag = x => `<span class="chip ${x.ok ? 'learnt' : 'shaky'}" lang="hi">${esc(x.w)} <small>${x.ok ? '✓' : '✗'}</small></span>`;
+  return `<div class="card"><h2>Daily memory check</h2>
+    <p class="sub">5 words learned on earlier days: a picture and 3 look-alike written words, no sound, first tap only. Guessing would get about 1 in 3.</p>
+    <table><tr><td>Remembered on first tap</td><td class="n">${right} of ${all.length} (${Math.round(right * 100 / all.length)}%)</td></tr>${forgot.length ? `<tr><td>Forgotten last time (asked again first)</td><td class="n">${forgot.length}</td></tr>` : ''}</table>
+    ${[...days.entries()].reverse().slice(0, 14).map(([k, xs]) => `<h3>${fmtDay(k)} · ${xs.filter(x => x.ok).length} of ${xs.length}</h3><div class="chips">${xs.map(tag).join('')}</div>`).join('')}</div>`;
+}
+
 // ---- one learner ----
 async function openLearner(id) {
   status('Loading…');
@@ -288,6 +314,7 @@ async function openLearner(id) {
     <tr><td>Wrong first answers</td><td class="n">${s.wrongRate === null ? '–' : s.wrongRate + '%'}</td></tr><tr><td>Lessons left early</td><td class="n">${s.quits}</td></tr>
     ${(l.prog?.max || []).map((m, i) => `<tr><td>Lesson ${i + 1}</td><td class="n">${l.prog.fin[i] ? 'done' : m ? 'at screen ' + (m + 1) : 'not started'}</td></tr>`).join('')}</table></div>
    ${wordsCard(l, map)}
+   ${memoryCard(l, map)}
    <div class="card"><h2>Recent activity</h2><div class="tl"><table>${(l.ev || []).slice(-80).reverse().map(e => `<tr><td class="sub">${fmtTime(e[0])}</td><td>${esc(describe(e))}</td></tr>`).join('') || '<tr><td>No activity yet</td></tr>'}</table></div>
     ${errs.length ? `<h3>App errors</h3><table>${errs.map(e => `<tr><td class="sub">${fmtTime(e[0])}</td><td>${esc(e[2])}</td></tr>`).join('')}</table>` : ''}</div>
    <div class="card"><h2>Manage</h2>

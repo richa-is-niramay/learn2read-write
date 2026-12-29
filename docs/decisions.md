@@ -2,6 +2,11 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2026-12-29 — A daily memory check, and one set of lessons a day
+- **Why:** the first learner finished lessons 10 to 14 with 61–65% right on the first try, but word questions come right after the screen that speaks the same word, so right answers can be short-term memory. The owner asked to publish a set of lessons every day and to check memory daily.
+- **Decision:** before the first lesson of a day, 5 words learned on earlier days: a picture and 3 look-alike written words, no sound, only the first tap recorded (event `m`, plus `mf` for the score), and a "Daily memory check" card on the dashboard. Words answered wrong come back first the next day. Leaving the check early counts as done for that day (no nagging). The check runs for every learner (it also helps learning) but answers are only sent for learners who said yes. A "set" is about five lessons, since lessons measured 4 to 5 minutes each. New lessons each end with two boards from lessons 10 and 11, the weakest area.
+- **Rejected:** a spoken word with picture choices (tests hearing, not reading); counting every tap (guessing until right always finishes); asking it in the middle of lessons (would shift screen numbers that progress is saved by).
+
 ## 2026-12-27 — Adding a learner: a two-people button and a spoken question
 - **Why:** the only way to add a learner was behind the learner's own circle, where nobody would look for it, and one tap on + created a profile straight away.
 - **Decision:** a two-people button (with a + while there is one learner) on the map asks aloud whether someone else will learn on this phone. Only "yes" creates a profile; "no" or back changes nothing. With two or more learners the same button opens the list to switch. The learner's own circle now holds only their name and sharing choice. The button sits in the fixed top bar beside the speaker, because the row with the name scrolls out of view for learners further along.
