@@ -1054,6 +1054,7 @@ const ADDSAY=[['के इस फोन पै कोई और भी सीख
 const CONSENTSAY=()=>[
  ['थारी पढ़ाई कदे ना खोवै, इस खातर यो ऐप, जद नेट हो, थारा नाम अर थारी पढ़ाई इंटरनेट पै सँभाल कै राखैगा।','Thaari padhaai kade na khovai, is khaatar yo app, jad net ho, thaara naam ar thaari padhaai internet pai sambhaal kai raakhaiga.'],
  ['थारे मास्टर जी देख सकैंगे कि थम कितना सीखे अर कित अटके, ताकि पाठ और बढ़िया बणा सकैं। फोन नंबर अर जगह कोन्या लेवैं।','Thaare master ji dekh sakainge ki tham kitna seekhe ar kit atke, taaki paath aur badhiya bana sakain. Phone number ar jagah konya levain.'],
+ ['पाठ बणाण मैं मास्टर जी कंप्यूटर की मदद भी लेवैं सैं। उस ताईं थारा नाम ना जावै।','Paath banaan main master ji computer ki madad bhi levain sain. Us taain thaara naam na jaavai.'],
  ['जै थम अठारह साल तै बड़े सो अर राजी सो, तो हरे बटन पै हाथ लगाओ। ना तो लाल बटन दबाओ, ऐप फेर भी पूरा चालैगा।','Jai tham athaarah saal tai bade so ar raaji so, to hare button pai haath lagaao. Na to laal button dabaao, app pher bhi poora chaalaiga.'],
  ...(P().ok===1?[['इब थम राजी सो। बाद मैं कदे भी बदल सको सो।','Ib tham raaji so. Baad main kade bhi badal sako so.']]:[['बाद मैं कदे भी बदल सको सो।','Baad main kade bhi badal sako so.']])];
 const NAMESAY=[['थारा नाम के सै? अपणा नाम लिखो, या किसे तै लिखवा ल्यो। फेर हरे बटन पै हाथ लगाओ।','Thaara naam ke sai? Apna naam likho, ya kise tai likhwa lyo. Pher hare button pai haath lagaao.'],['नाम ना लिखणा हो, तो आगे के तीर पै हाथ लगाओ।','Naam na likhna ho, to aage ke teer pai haath lagaao.']];
@@ -1112,7 +1113,7 @@ const renderConsent=()=>{
  if(p.ok===0&&!p.ask2){p.ask2=1;saveProf()}
  stage.innerHTML=`<div class="consent">${SHARE_PIC}<button class="ear pulse" id="hear" aria-label="सुनिए">${EAR}</button>
  <div class="yn"><button class="yes${p.ok===1?' was':''}" id="yes" aria-label="हाँ, मैं राजी सूं">${TICKBIG}</button><button class="no${p.ok===0?' was':''}" id="no" aria-label="ना">${CROSS}</button></div>
- <p class="fine">हाँ दबाने पर नाम, पढ़ाई और ऐप की गलतियाँ सुरक्षित सर्वर पर रखी जाएँगी और शिक्षक देख सकेंगे। फोन नंबर, जगह या संपर्क नहीं लिए जाते। कभी भी बदल या मिटा सकते हैं। केवल 18+ के लिए। <a href="privacy.html" target="_blank" rel="noopener">पूरी जानकारी / Privacy</a></p></div>`;
+ <p class="fine">हाँ दबाने पर नाम, पढ़ाई और ऐप की गलतियाँ सुरक्षित सर्वर पर रखी जाएँगी और शिक्षक देख सकेंगे। पाठ बनाने में मदद करने वाला AI सहायक बिना नाम के नतीजे देखता है। फोन नंबर, जगह या संपर्क नहीं लिए जाते। कभी भी बदल या मिटा सकते हैं। केवल 18+ के लिए। <a href="privacy.html" target="_blank" rel="noopener">पूरी जानकारी / Privacy</a></p></div>`;
  $('hear').onclick=()=>{$('hear').classList.remove('pulse');say(current.prompt)};
  const after=()=>{if(!p.name){afterName='map';toScreen('name');return true}toScreen('map');return false};
  $('yes').onclick=()=>{const was=p.ok;p.ask2=1;startSharing(p);if(was!==1)track('o',isStandalone()?1:0,hiVoice?1:fallbackVoice?2:0,prof.list.length);yay();sync(true);if(!after())say([['घणा बढ़िया!','Ghana badhiya!'],...current.prompt])};
@@ -1455,7 +1456,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v24';
+const APP_V='akshar-v25';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){

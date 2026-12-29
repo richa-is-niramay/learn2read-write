@@ -307,6 +307,44 @@ function hasPass(request) {
 }
 export const isAdmin = request => hasAdminKey(request) || hasPass(request);
 
+// ---- results without names (api/results.js) ----
+// Its own key, so the reader never holds the dashboard key. No cookie and no other route accepts it.
+export function hasResultsKey(request) {
+  const key = process.env.RESULTS_KEY || '', given = (request.headers.get('x-results-key') || '').trim();
+  return key.length >= 32 && key !== process.env.ADMIN_KEY && given.length > 0 && given.length <= 200 && sameSecret(given, key);
+}
+// Stable label for one learner that does not give away their id. The dashboard shows it, so the teacher can match it.
+export const resultsCode = id => createHash('sha256').update(`results:v1:${id}`).digest('hex').slice(0, 6);
+const istDay = s => new Date((s + 19800) * 1000).toISOString().slice(0, 10); // India day, no clock time
+const median = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null;
+// Lessons and screens count from 0, as in the events. Only answers on a lesson's own screens count (not practice rounds
+// or skip checks, which can't be tied to a screen).
+export function resultsOf(rec, older = []) {
+  const p = cleanProg(rec.prog), ev = [...older, ...(rec.ev || [])].sort((a, b) => a[0] - b[0]);
+  const screens = new Map(), checks = new Map(), days = new Set(), count = { errors: 0 };
+  const at = (l, s) => { const k = l + ':' + s; if (!screens.has(k)) screens.set(k, { l, s, first: null, last: null, right: 0, wrong: 0, ms: [], again: 0, stuck: 0, left: 0 }); return screens.get(k); };
+  const check = d => { if (!checks.has(d)) checks.set(d, { day: d, score: null, answers: [] }); return checks.get(d); };
+  for (const [t, k, a, b, c, d, f] of ev) {
+    const day = istDay(t); days.add(day);
+    if (k === 'a' && f === 0) {
+      const x = at(a, b);
+      if (x.first === null) x.first = c;                    // the very first tap on this screen: the fairest signal
+      x.last = c; if (c) { x.right++; x.ms.push(d); } else x.wrong++;
+    } else if (k === 'h') at(a, b).again++;
+    else if (k === 'i') at(a, b).stuck++;
+    else if (k === 'q') at(a, b).left++;
+    else if (k === 'm') check(day).answers.push({ l: a, s: b, ok: c, ms: d });
+    else if (k === 'mf') check(day).score = [a, b];
+    else if (k === 'e') count.errors++;
+  }
+  return {
+    code: resultsCode(rec.id), app: rec.app || '', lastDay: [...days].at(-1) || null, daysActive: days.size,
+    finished: p.fin.flatMap((v, i) => v ? [i] : []), reached: p.max, cardsRead: p.rd.filter(Boolean).length, errors: count.errors,
+    screens: [...screens.values()].map(({ ms, ...x }) => ({ ...x, ms: median(ms) })).sort((x, y) => x.l - y.l || x.s - y.s),
+    checks: [...checks.values()]
+  };
+}
+
 // What the phone gets back: never the token hash or the event log.
 export const publicView = rec => ({ name: rec.name, nameAt: rec.nameAt, pic: rec.pic, prog: rec.prog });
 

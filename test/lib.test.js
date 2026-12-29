@@ -184,3 +184,40 @@ test('teacher sign-in: a pass cookie instead of the key, refused when changed, e
   try { assert.equal(await get(pass), 401); } finally { process.env.ADMIN_KEY = old; }
   assert.match((await post({ op: 'logout' })).headers.get('set-cookie'), /Max-Age=0/);
 });
+test('results: own key, read-only, no names or ids, only learners who are sharing', async () => {
+  const R = await import('../api/results.js'), A = await import('../api/admin.js');
+  const oldA = process.env.ADMIN_KEY, oldR = process.env.RESULTS_KEY;
+  const admin = 'admin-key-for-tests-000000000000', key = 'results-key-for-tests-00000000000';
+  process.env.ADMIN_KEY = admin; process.env.RESULTS_KEY = key;
+  const get = headers => R.GET(new Request('https://x.test/api/results', { headers }));
+  const mk = (c, extra) => L.writeLearner({ v: 1, id: c.repeat(22), th: 'hash-secret', created: 1, updated: Date.now(), name: 'गुप्तनाम' + c, nameAt: 1, pic: 0, hidden: false, app: 'akshar-v25', prog: L.cleanProg({ fin: [true], max: [3] }), ev: [], ...extra }, null);
+  // 2026-12-28 20:00 UTC is already 29 December in India.
+  const t = Date.UTC(2026, 11, 28, 20) / 1000;
+  await mk('R', { ev: [[t, 'a', 0, 1, 0, 900, 0], [t + 1, 'a', 0, 1, 1, 2000, 0], [t + 2, 'a', 0, 2, 1, 700, 0], [t + 3, 'a', 0, 2, 0, 1, 1], [t + 4, 'm', 0, 12, 0, 3000], [t + 5, 'mf', 4, 5], [t + 6, 'e', 'secret text']] });
+  await mk('S', { stopped: 1 }); await mk('T', { delReq: { at: 1, by: 'learner' } }); await mk('U', { hidden: true });
+  assert.equal((await get({})).status, 401);
+  assert.equal((await get({ 'x-results-key': admin })).status, 401);
+  assert.equal((await get({ 'x-admin-key': admin })).status, 401);
+  // The results key opens nothing on the dashboard.
+  for (const h of [{ 'x-admin-key': key }, { 'x-results-key': key }]) assert.equal((await A.GET(new Request('https://x.test/api/admin?op=list', { headers: h }))).status, 401);
+  const snap = () => JSON.stringify([...globalThis.__blobs]), before = snap();
+  const r = await get({ 'x-results-key': key }), text = await r.text(), d = JSON.parse(text);
+  assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(snap(), before); // nothing in the store changed
+  for (const bad of ['गुप्तनाम', 'hash-secret', 'secret text', 'R'.repeat(22)]) assert.ok(!text.includes(bad), bad);
+  const codes = d.learners.map(x => x.code);
+  for (const c of 'STU') assert.ok(!codes.includes(L.resultsCode(c.repeat(22))), c);
+  const me = d.learners.find(x => x.code === L.resultsCode('R'.repeat(22)));
+  assert.equal(me.lastDay, '2026-12-29'); assert.equal(me.errors, 1); assert.deepEqual(me.finished, [0]);
+  assert.deepEqual(me.screens.map(x => [x.s, x.first, x.last, x.right, x.wrong, x.ms]), [[1, 0, 1, 1, 1, 2000], [2, 1, 1, 1, 0, 700]]);
+  assert.deepEqual(me.checks, [{ day: '2026-12-29', score: [4, 5], answers: [{ l: 0, s: 12, ok: 0, ms: 3000 }] }]);
+  assert.deepEqual(Object.keys(R), ['GET']);
+  // Switched off without a key, and never the same key as the dashboard.
+  delete process.env.RESULTS_KEY; assert.equal((await get({ 'x-results-key': '' })).status, 401);
+  process.env.RESULTS_KEY = admin; assert.equal((await get({ 'x-results-key': admin })).status, 401);
+  const { report } = await import('../tools/results.mjs');
+  const one = { v: 1, unread: 0, learners: [me] };
+  assert.match(report(one, [[[12, 'बस', 'word']]]), /Next set: NEW[\s\S]*Bring back: बस/);
+  assert.match(report(one, [[], []]), /Next set: REVISION/);
+  for (const [k, v] of [['ADMIN_KEY', oldA], ['RESULTS_KEY', oldR]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+});

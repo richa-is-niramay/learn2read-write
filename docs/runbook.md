@@ -1,6 +1,6 @@
 # Runbook: run, test, deploy, fix
 
-_Last updated: 2026-12-27. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-29. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Phones run the copy saved by `sw.js`, not the live site. They only fetch new fil
 - A new file the app needs offline must be added to `ASSETS` in `sw.js`, or offline use breaks.
 - Changes only to `docs/`, `README.md`, `test/`, `api/` or `admin/` do not need a bump (`/api` and `/admin` are never cached on phones).
 - Updates switch on at the home map or when the app is hidden; nobody has to reinstall.
-- Current version: `akshar-v18` (2026-12-25). Record each bump in [changelog.md](changelog.md).
+- Current version: `akshar-v25` (2026-12-29). Record each bump in [changelog.md](changelog.md).
 
 ## Environment variables (Vercel project settings)
 
@@ -41,12 +41,23 @@ Phones run the copy saved by `sw.js`, not the live site. They only fetch new fil
 | --- | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | `api/*` | Added by Vercel when the Blob store `learn2read-progress` was connected. |
 | `ADMIN_KEY` | `api/admin.js` | Dashboard key, marked sensitive, set for production and preview. |
+| `RESULTS_KEY` | `api/results.js` | Read-only key for results without names. At least 32 random characters, different from `ADMIN_KEY`, sensitive, production only. Remove it to switch the route off. |
 
 Never commit or paste these values into the repository, docs, issues or chats.
 
 ## Common tasks
 
 **Rotate the dashboard key:** Vercel → project `learn2read-write` → Settings → Environment Variables → edit `ADMIN_KEY` (at least 20 random characters) → redeploy production. Old keys stop working and every signed-in device is signed out; share the new key privately.
+
+**Let the AI assistant read results (set up once):**
+1. Make a random key of 40 or more letters and digits in a password manager. Never paste it in a chat.
+2. Vercel → `learn2read-write` → Settings → Environment Variables: add `RESULTS_KEY` with that value, sensitive, production only, then redeploy production.
+3. Claude project settings → Cloud environment → Network secrets: host `learn2read-write.vercel.app`, header `X-Results-Key`, same value. The key is added to requests on the way out, so the assistant never sees it. The host must also be allowed under Network access.
+4. Test in a cloud session: `node tools/results.mjs`.
+
+**Read results:** `node tools/results.mjs` from an up-to-date `main` (add `--json` for raw numbers). It prints lessons finished, first taps right per lesson, hardest screens, memory checks, words to bring back, and whether the next set should be new or revision. Learners are shown by a code; the dashboard shows the same code on each learner's page.
+
+**Stop the assistant reading results:** delete `RESULTS_KEY` on Vercel and redeploy. To leave out one learner, use Hide from list on the dashboard.
 
 **Sign in to the dashboard:** open `/admin`, let the password manager fill the key, leave "Keep me signed in" on (own device only). It lasts 30 days. *Sign out* ends it on that device.
 

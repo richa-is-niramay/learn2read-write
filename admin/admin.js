@@ -299,7 +299,7 @@ async function openLearner(id) {
   const box = $('detail'); $('list').hidden = true; $('totals').hidden = true; box.hidden = false;
   box.innerHTML = `<button class="ghost back" id="back" type="button">← All learners</button>
   <div class="card"><div class="who">${avatar(l)}<div><div class="name">${esc(l.name || 'No name yet')}</div>
-   <div class="sub">Joined ${fmtTime(Math.floor((l.created || 0) / 1000))} · last seen ${ago(l.updated || l.created)} · app ${esc(l.app || '?')} · ${esc(s.voice || 'voice unknown')}${s.installed === null ? '' : s.installed ? ' · installed' : ' · in browser'}</div></div></div>
+   <div class="sub">Joined ${fmtTime(Math.floor((l.created || 0) / 1000))} · last seen ${ago(l.updated || l.created)} · app ${esc(l.app || '?')} · ${esc(s.voice || 'voice unknown')}${s.installed === null ? '' : s.installed ? ' · installed' : ' · in browser'}${l.code ? ` · results code ${esc(l.code)}` : ''}</div></div></div>
    <div class="kpis top"></div>
   </div>
   <div class="grid2">
