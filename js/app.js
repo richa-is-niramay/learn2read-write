@@ -675,6 +675,56 @@ const L19=[
 L19.push(numStep('भुगतान ₹ 250',['25','250','2500'],'250',['कितने रुपये का भुगतान सै? हाथ लगाओ।','Kitne rupaye ka bhugtaan sai? Haath lagaao.'],['ढाई सौ!','Dhaai sau!']));
 L19.push(numStep('सुबह 2, रात 1',['1','2','3'],'3',['दिन मैं कुल कितनी गोली? हाथ लगाओ।','Din main kul kitni goli? Haath lagaao.'],['तीन! दो सुबह, एक रात।','Teen! Do subah, ek raat.']));
 
+// ---- lessons 20 to 22: revision set (29 Dec results: half letters, र joins, medicine labels, typing them, and words forgotten in the memory check) ----
+// Read without sound: a picture, and its word among 3 look-alike written words. Nothing is spoken before the answer,
+// like the daily memory check, so the learner practises reading rather than matching a sound.
+const quietRead=(x,set)=>{const cs=new Set([...x.w]);
+ const alike=set.filter(o=>o.w!==x.w&&o.p!==x.p).map(o=>({o,s:[...new Set([...o.w])].filter(c=>cs.has(c)).length})).sort((a,b)=>b.s-a.s).slice(0,4).map(a=>a.o);
+ return {t:'choose',r:x.w,words:1,head:{kind:'pic',pic:x.p,tap:MEMOSAY_R},opts:()=>[x,...shuffle(alike).slice(0,2)].map(y=>({id:y.w,text:y.w,label:y.w})),ok:x.w,prompt:MEMOSAY_R,after:[[x.w+'!',x.wt+'!']]}};
+const MEMOSAY_R=[['फोटू देखो। इसका शब्द कौण सा सै? पढ़ कै हाथ लगाओ।','Photu dekho. Iska shabd kaun sa sai? Padh kai haath lagaao.']];
+const HARD20=[W10[3],W10[2],W10[0],W11[2],W11[1],W11[0],W11[4]];
+const QUIET=[...W10,...W11,...W13,...W5,...W15,...W16,W12[1],W12[0]];
+
+// Lesson 20: half letters and र joins again (स्कूल रास्ता स्टेशन ट्रेन निकास प्रवेश शौचालय), with slow typing help.
+const L20=[{t:'intro',learn:'review',text:'स्कूल',en:1,pic:'school',cap:'आज <b>दोबारा</b> पक्का करो',tapA:[['स्कू... ल... स्कूल','skoo... la... school']],tapB:[['स्कूल','school']],
+ prompt:[['आज नया कुछ ना। जो शब्द मुश्किल लागे, उननै पक्का करांगे।','Aaj naya kuchh na. Jo shabd mushkil laage, unnai pakka karaange.']]}];
+L20.push(matraStep('स','्','स्',['हलंत, आधा करण आली लकीर','halant, aadha karan aali lakeer'],'sa','s',[['याद सै? टेढ़ी लकीर अक्षर नै आधा कर दे सै।','Yaad sai? Tedhi lakeer akshar nai aadha kar de sai.']]));
+L20.push(syFind(SY10[3],SY10),syFind(SY10[2],SY10));
+L20.push(...wordSteps([W10[3],W10[2]],HARD20));
+L20.push(typeStep(W10[3],['स','्','क','ू','ल'],[['स','sa'],['हलंत, आधा करण आली लकीर','halant'],['क','ka'],['बड़े ऊ की मात्रा','bade oo ki maatra'],['ल','la']],['स','्','क','ू','ल','ु']));
+L20.push(typeStep(W10[2],['र','ा','स','्','त','ा'],[['र','ra'],['आ की मात्रा','aa ki maatra'],['स','sa'],['हलंत, आधा करण आली लकीर','halant'],['त','ta'],['फेर आ की मात्रा','pher aa ki maatra']],['र','ा','स','्','त','ट']));
+L20.push(matraStep('ट','्र','ट्र',['नीचे र की टांग','neeche ra ki taang'],'ta','tra',[['याद सै? नीचे की टांग मतलब र जुड़ गया।','Yaad sai? Neeche ki taang matlab ra jud gaya.']]));
+L20.push(syFind(SY11[1],SY11),syFind(SY11[0],SY11));
+L20.push(...wordSteps([W11[2],W11[1]],HARD20));
+L20.push(typeStep(W11[2],['ट','्','र','े','न'],[['ट','ta'],['हलंत','halant'],['र','ra'],['ए की मात्रा','e ki maatra'],['न','na']],['ट','्','र','े','न','ै']));
+L20.push(typeStep(W11[1],['न','ि','क','ा','स'],[['न','na'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['क','ka'],['आ की मात्रा','aa ki maatra'],['स','sa']],['न','ि','क','ा','स','ी']));
+L20.push(quietRead(W10[0],QUIET),quietRead(W11[0],QUIET),quietRead(W11[4],QUIET),quietRead(W10[3],QUIET));
+L20.push(rvOld(W11[2],'rail'),rvOld(W10[3],''));
+
+// Lesson 21: medicine labels and forgotten words: गोली मात्रा, EXP MRP, बिल सीट (forgotten in the memory check).
+const L21=[];
+L21.push(...wordSteps([W13[0],W13[4]],W13));
+L21.push(typeStep(W13[0],['ग','ो','ल','ी'],[['ग','ga'],['ओ की मात्रा','o ki maatra'],['ल','la'],['बड़ी ई की मात्रा','badi ee ki maatra']],['ग','ो','ल','ी','ौ','ि']));
+L21.push(enIntro(EN13[0]),enRead(EN13[0],EN13),enIntro(EN13[1]),enRead(EN13[1],EN13));
+L21.push(numStep('EXP 06/27',['06','27','12'],'27',['दवा कद तक ठीक सै? पाछै लिख्या साल पै हाथ लगाओ।','Dawa kad tak theek sai? Paachhai likhya saal pai haath lagaao.'],['सत्ताईस! मतलब सन दो हज़ार सत्ताईस, छठा महीना। उसके बाद दवा ना खाओ।','Sattaaees! Matlab san do hazaar sattaaees, chhatha maheena. Uske baad dawa na khaao.']));
+L21.push(numStep('MRP ₹ 45',['4','45','54'],'45',['इस दवा का सबतै ज़्यादा दाम कितना सै? हाथ लगाओ।','Is dawa ka sabtai zyaada daam kitna sai? Haath lagaao.'],['पैंतालीस! इसतै ज़्यादा ना दो।','Paintaalees! Istai zyaada na do.']));
+L21.push(...wordSteps([W5[0],W5[3]],W5));
+L21.push(typeStep(W5[0],['ब','ि','ल'],[['ब','ba'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['ल','la']],['ब','ि','ल','ी','म','न']));
+L21.push(typeStep(W5[3],['स','ी','ट'],[['स','sa'],['बड़ी ई की मात्रा','badi ee ki maatra'],['ट','ta']],['स','ी','ट','ि','श','ड']));
+L21.push(quietRead(W5[0],QUIET),quietRead(W5[3],QUIET),quietRead(W13[0],QUIET),quietRead(W13[4],QUIET));
+L21.push(rvOld(W10[0],'rail'),rvOld(W11[1],'stall'));
+
+// Lesson 22: papers, road and toilet boards read without sound first: पिता कृपया शौचालय प्रवेश, TOILET SLOW.
+const L22=[{t:'intro',learn:'review',text:'कृपया',en:1,pic:'hand',cap:'पढ़ो, <b>बिना सुणे</b>',tapA:[['कृ... प... या... कृपया','kri... pa... yaa... kripya']],tapB:[['कृपया','kripya']],
+ prompt:[['आज ज़्यादातर शब्द बोले ना जावैंगे। फोटू देखो अर खुद पढ़ो। फेर सुण कै जाँचो।','Aaj zyaadatar shabd bole na jaavainge. Photu dekho ar khud padho. Pher sun kai jaancho.']]}];
+L22.push(...wordSteps([W15[0],W16[0]],[...W15,...W16]));
+L22.push(typeStep(W15[0],['प','ि','त','ा'],[['प','pa'],['छोटी इ की मात्रा, अक्षर के बाद दबाओ','chhoti i ki maatra, akshar ke baad dabaao'],['त','ta'],['आ की मात्रा','aa ki maatra']],['प','ि','त','ा','ी','थ']));
+L22.push(...[W15[0],W16[0],W11[4],W11[0],W16[1],W16[3],W12[1],W10[1]].map(x=>quietRead(x,QUIET)));
+L22.push(enRead(EN10[1],EN10),enRead(EN16[1],EN16));
+L22.push(boardStep('कृपया धीरे चलें',SLOW16,[SLOW16,W16[4],W16[5]],'warn',['कृपया... धीरे... चलें','kripya... dheere... chalen'],['सड़क के इस बोर्ड पै के लिख्या सै? फोटू पै हाथ लगाओ।','Sadak ke is board pai ke likhya sai? Photu pai haath lagaao.'],['धीरे चलें!','Dheere chalen!']));
+L22.push(numStep('मकान 42, गली 7',['7','42','4'],'42',['मकान का नंबर कौण सा सै? हाथ लगाओ।','Makaan ka number kaun sa sai? Haath lagaao.'],['मकान बयालीस!','Makaan bayaalees!']));
+L22.push(rvOld(W11[0],'road'),rvOld(W10[2],'road'));
+
 const LESSONS=[
  {steps:L1,icon:'क',pic:'banana',done:[['घणा बढ़िया! थमनै चार अक्षर सीख लिए!','Ghana badhiya! Thamnai chaar akshar seekh liye!']],
   practice:()=>shuffle([...L.map(x=>l1Pic(x)),...L.map(x=>l1Find(x))]).slice(0,6)},
@@ -713,7 +763,13 @@ const LESSONS=[
  {steps:L18,icon:'ख़',pic:'warn',done:[['घणा बढ़िया! इब थम ख़तरे के बोर्ड अर दवा के डिब्बे पढ़ सको सो। ओ टी पी किसे नै ना बताणा!','Ghana badhiya! Ib tham khatre ke board ar dawa ke dibbe padh sako so. O T P kise nai na bataana!']],
   practice:()=>shuffle([...W18.map(x=>wRead(x,W18)),enRead(EN18[0],EN18),enRead(EN18[1],EN18),rvOld(W10[2],'road')]).slice(0,6)},
  {steps:L19,icon:'सब',pic:'idcard',done:[['घणा बढ़िया! फ़ॉर्म, गाड़ी, बैंक अर ख़तरे के सारे बोर्ड पढ़ लिए!','Ghana badhiya! Form, gaadi, bank ar khatre ke saare board padh liye!']],
-  practice:()=>shuffle([...RV3.map((x,n)=>rvSign3(x,CLS3[n])),...RVEN3.slice(0,6).map(x=>enRead(x,RVEN3))]).slice(0,6)}
+  practice:()=>shuffle([...RV3.map((x,n)=>rvSign3(x,CLS3[n])),...RVEN3.slice(0,6).map(x=>enRead(x,RVEN3))]).slice(0,6)},
+ {steps:L20,icon:'स्कू',pic:'school',done:[['घणा बढ़िया! आधे अक्षर अर र के जोड़ इब पक्के हो रहे सैं!','Ghana badhiya! Aadhe akshar ar ra ke jod ib pakke ho rahe sain!']],
+  practice:()=>shuffle([...HARD20.map(x=>quietRead(x,QUIET)),...HARD20.map(x=>rvOld(x,''))]).slice(0,6)},
+ {steps:L21,icon:'गो',pic:'pill',done:[['घणा बढ़िया! दवा का पत्ता, बिल अर सीट फेर तै पढ़ लिए!','Ghana badhiya! Dawa ka patta, bill ar seat pher tai padh liye!']],
+  practice:()=>shuffle([...[W13[0],W13[4],W5[0],W5[3]].map(x=>quietRead(x,QUIET)),enRead(EN13[0],EN13),enRead(EN13[1],EN13)]).slice(0,6)},
+ {steps:L22,icon:'शौ',pic:'hand',done:[['घणा बढ़िया! थमनै बिना सुणे शब्द पढ़ लिए!','Ghana badhiya! Thamnai bina sune shabd padh liye!']],
+  practice:()=>shuffle(QUIET.map(x=>quietRead(x,QUIET))).slice(0,6)}
 ];
 // "One more round" after a lesson: 4 questions from that lesson and 2 from earlier finished lessons, so long
 // sessions keep meeting old words again (spaced review) instead of repeating the same six.
@@ -1456,7 +1512,7 @@ window.addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message
 // Runs only for a learner who agreed. Works around the learner: on opening, every few minutes while
 // learning, after a lesson, and when the app is put away. With no internet it simply waits; the phone
 // keeps everything and sends it later. The answer is merged in, so a second phone or a restore never loses progress.
-const APP_V='akshar-v25';
+const APP_V='akshar-v26';
 let syncing=false,lastSync=0;
 const post=(url,body,keep)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep,credentials:'same-origin',cache:'no-store'});
 async function sync(force,keep){
