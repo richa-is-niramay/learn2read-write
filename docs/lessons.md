@@ -1,6 +1,6 @@
 # Lessons: published and remaining
 
-_Last updated: 2026-12-29. Live: lessons 1 to 14; lessons 15 to 19 in review (service worker `akshar-v24`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-30. Live: lessons 1 to 22 (service worker `akshar-v26`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 The plan comes from the 16-week curriculum draft (4 phases: money, street, getting around, reading for real; then graded readers in months 5 to 12). Because the first learner already knows Hindi letters and digits, the app skipped the curriculum's digits week and started straight with letters and words, so app lesson numbers run close to, but not exactly on, curriculum weeks.
 
@@ -29,8 +29,11 @@ Each lesson is about 20 to 25 screens (15 to 20 minutes): new letters with pictu
 | 17 | Week 13 bank app (practice only) | none | भुगतान, राशि, भेजें, सफल, विफल, शेष; typing सफल, राशि; amount and balance | UPI, PIN | भुगतान सफल / विफल | akshar-v24 |
 | 18 | Weeks 14 and 15 warnings, packets, messages | none (ख़ च्चों met in words) | सावधान, ख़तरा, बिजली, ज़हर, हिलाएं, बच्चों; typing बिजली, ज़हर; bank SMS amount | OTP, DANGER | ख़तरा 440 वोल्ट, बच्चों से दूर रखें, उपयोग से पहले हिलाएं | akshar-v24 |
 | 19 | Review of phase 3 | none | 16 boards from lessons 15 to 18 plus स्टेशन अस्पताल ट्रेन धर्मशाला; a payment, a dose | 10 English boards incl. EXP, MRP | Papers and bank day | akshar-v24 |
+| 20 | Revision: half letters and र joins | none | स्कूल, रास्ता, ट्रेन, निकास rebuilt and typed again; स्टेशन, प्रवेश, शौचालय read without sound | – | ट्रेन, स्कूल | akshar-v26 |
+| 21 | Revision: medicine and forgotten words | none | गोली, मात्रा, बिल, सीट (typed); EXP year and MRP amount | EXP, MRP | – | akshar-v26 |
+| 22 | Revision: reading without sound | none | पिता, कृपया (typed); 8 words read from a picture with no sound; कृपया धीरे चलें; a house number | TOILET, SLOW | Road boards | akshar-v26 |
 
-Every lesson also has endless 6-question practice rounds (from akshar-v21, 2 of the 6 come from earlier finished lessons) and a skip-ahead check. Reading cards (`js/cards.js`, 111 so far) unlock lesson by lesson. From akshar-v24, lessons 15 to 18 each end with two boards from lessons 10 and 11 (half letters and र joins were the weakest), and a daily memory check (5 earlier words, picture to written word, no sound, first tap only) runs before the first lesson of each day.
+Every lesson also has endless 6-question practice rounds (from akshar-v21, 2 of the 6 come from earlier finished lessons) and a skip-ahead check. Reading cards (`js/cards.js`, 129 so far) unlock lesson by lesson. From akshar-v24, lessons 15 to 18 each end with two boards from lessons 10 and 11 (half letters and र joins were the weakest), and a daily memory check (5 earlier words, picture to written word, no sound, first tap only) runs before the first lesson of each day.
 
 ### Letters taught so far
 
@@ -49,7 +52,7 @@ Every lesson also has endless 6-question practice rounds (from akshar-v21, 2 of 
 
 Notes for the remaining lessons:
 
-- **Lesson 20 is the next build:** a first story. Lessons are 4 to 5 minutes each, so one day's set is about five lessons.
+- **Next new build:** a first story. Lessons 20 to 22 (akshar-v26) are a revision set: the 29 Dec results (first-tap rate 46 to 82% per lesson, memory check 3 of 5) called for revision before new material, under the owner's rule. Lessons are 4 to 5 minutes each, so one day's set is about five lessons.
 - Lesson 17 uses the common UPI words भुगतान सफल/विफल, राशि, शेष राशि, भेजें. These still need checking against 3 or 4 popular Hindi banking apps; they vary. पुष्टि करें, रद्द करें need ष्ट and द्द and come later.
 - Local boards घाट, मंदिर (ँ/ं) are still to come.
 - Weeks 1 and 2 of the curriculum (digits, ₹, own name as a shape, र स ब न म क ल with no vowel signs) are not built as lessons. Fold them into a placement check or a "numbers and my name" lesson for learners who need them.

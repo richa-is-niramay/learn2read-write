@@ -50,6 +50,7 @@ The whole app is about 250 KB, downloaded once.
 - Lesson 17: the bank app, practice only: भुगतान, राशि, भेजें, सफल, विफल, शेष; reading the amount and the balance; English UPI and PIN.
 - Lesson 18: warnings and safe messages: सावधान, ख़तरा, बिजली, ज़हर, हिलाएं, बच्चों; a bank SMS; English OTP and DANGER.
 - Lesson 19: a review of lessons 15 to 18 with the hardest words from lessons 10 to 13.
+- Lessons 20 to 22: revision of the hardest words (half letters, र joins, medicine labels, forgotten words), with reading without sound.
 - Daily memory check: before the first lesson of a day, 5 words from earlier days, picture to written word, no sound.
 
 "One more round" at the end of a lesson mixes 2 questions from earlier finished lessons into the 6, so long sessions keep revisiting old words.

@@ -1,6 +1,6 @@
 # Lesson authoring guide
 
-_Last updated: 2026-12-29. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2026-12-30. Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 How to add the next lesson to `js/app.js` without breaking voice, progress or offline use. Read [lessons.md](lessons.md) first for what comes next.
 
@@ -52,6 +52,7 @@ Step helpers (all return plain step objects):
 | `earWord(x,set,prompt,after)` | Hear a word, tap it among written words (bus boards, place names). |
 | `numStep(text,opts,ok,prompt,after)` | Read a board with numbers (address, dose), tap the right number. Options longer than 3 characters get wide buttons. |
 | `boardStep(text,x,set,cls,tap,prompt,after)` | A board that says more than the word (`पिता का नाम`, `कृपया धीरे चलें`); tap the picture of `x`. `cls` adds `form` (dashed form box) and `warn` (yellow warning). |
+| `quietRead(x,set)` | Read without sound: a picture and its word among 3 look-alike written words from `set`, nothing spoken before the answer (like the memory check). |
 | `rvSignOf(set)(x,cls)` | Review board for any word list; `rvOld` uses the half-letter and र-join words of lessons 10 and 11. End new lessons with two `rvOld` boards. |
 
 `matraStep` also teaches joins: `matraStep('स','्','स्',…)` for the half letter, `matraStep('प','्र','प्र',…)` for र under a letter, `matraStep('र्','म','र्म',…)` for र on top. Long words (6 or more wide letters) get a smaller font automatically (`isLong`).

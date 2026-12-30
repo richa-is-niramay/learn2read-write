@@ -138,4 +138,25 @@ self.AKSHAR_CARDS=[
 [19,'बिजली का बिल जमा करें','bijli ka bill jamaa karen',[['bulb',0,0,80],['bill',50,50,66]],'आखिरी तारीख तै पहलां भरो।','Aakhiri taareekh tai pahlaan bharo.',1],
 [19,'भालू ने पिता का नाम लिखा शहद','bhaaloo ne pita ka naam likha shahad',[['bear',0,0,84],['signpen',50,56,62]],'फ़ॉर्म आला हँस-हँस कै लोटपोट!','Form aala hans-hans kai lotpot!'],
 [19,'बंदर ने अस्पताल में केला बेचा','bandar ne aspataal mein kela becha',[['hospital',0,0,84],['banana',54,56,60]],'डॉक्टर नै दो ले लिए!','Doctor nai do le liye!'],
+// after lesson 20: half letters and र joins again
+[20,'स्कूल का रास्ता','school ka raasta',[['school',0,0,84],['path',54,54,62]],'सीधे चलो, फेर बाएं।','Seedhe chalo, pher baayen.',1],
+[20,'ट्रेन स्टेशन पर है','train station par hai',[['train',0,0,84],['station',54,54,62]],'टिकट ले कै प्रवेश करो।','Tikat le kai pravesh karo.',1],
+[20,'निकास इधर है','nikaas idhar hai',[['exit',10,0,96]],'बाहर जाणा हो, तो निकास देखो।','Baahar jaana ho, to nikaas dekho.',1],
+[20,'स्टेशन पर शौचालय','station par shauchaalay',[['station',0,0,80],['toilet',54,54,62]],'पीले बोर्ड के धोरै, बाएं हाथ।','Peele board ke dhorai, baayen haath.',1],
+[20,'शेर स्कूल गया','sher school gaya',[['lion',0,0,80],['school',50,50,70]],'मास्टर जी छुट्टी पै चले गए!','Maastar ji chhutti pai chale gaye!'],
+[20,'गाय ने ट्रेन में सीट ली','gaay ne train mein seat li',[['cow',0,0,76],['seat',50,54,66]],'खिड़की आली, घास दिखणी चाहिए!','Khidki aali, ghaas dikhni chaahiye!'],
+// after lesson 21: medicine labels, bill and seat
+[21,'गोली का बिल लो','goli ka bill lo',[['pill',0,0,80],['bill',50,50,70]],'बिल हो तो दवा बदल सको सो।','Bill ho to dawa badal sako so.',1],
+[21,'EXP देखो, फिर गोली लो','EXP dekho, phir goli lo',[['strip',0,0,90],['pill',56,56,60]],'तारीख निकल गई तो दवा ना खाओ।','Taareekh nikal gayi to dawa na khaao.',1],
+[21,'MRP से ज़्यादा मत दो','MRP se zyaada mat do',[['mrp',0,0,84],['cash',54,56,60]],'MRP पै जो लिख्या, उसतै ज़्यादा ना।','MRP pai jo likhya, ustai zyaada na.',1],
+[21,'बस में सीट नंबर बारह','bas mein seat nambar baarah',[['bus',0,0,80],['seat',54,54,62]],'टिकट पै अपणी सीट देखो।','Tikat pai apni seat dekho.',1],
+[21,'मात्रा, एक चम्मच','maatra, ek chammach',[['spoon',10,0,96]],'ज़्यादा दवा ठीक ना, बस एक चम्मच।','Zyaada dawa theek na, bas ek chammach.',1],
+[21,'भालू ने शहद का बिल मांगा','bhaaloo ne shahad ka bill maanga',[['bear',0,0,84],['bill',50,50,66]],'दुकान आला बोल्या: पहलां पैसे!','Dukaan aala bolya: pahlaan paise!'],
+// after lesson 22: papers and road read without sound
+[22,'कृपया पिता का नाम लिखें','kripya pita ka naam likhen',[['father',0,0,80],['signpen',50,54,66]],'साफ़ अक्षर, पूरा नाम।','Saaf akshar, poora naam.',1],
+[22,'कृपया शौचालय साफ़ रखें','kripya shauchaalay saaf rakhen',[['toilet',10,0,96]],'सब खातर साफ़ जगह।','Sab khaatar saaf jagah.',1],
+[22,'लाइसेंस, बीमा, चालान की रसीद','license, beema, chaalaan ki raseed',[['idcard',0,0,70],['challan',50,46,70]],'तीनों गाड़ी मैं राखो।','Teenon gaadi main raakho.',1],
+[22,'प्रवेश बाएं, निकास दाएं','pravesh baayen, nikaas daayen',[['entry',0,0,64],['exit',56,56,64]],'भीतर बाएं तै, बाहर दाएं तै।','Bheetar baayen tai, baahar daayen tai.',1],
+[22,'मकान नंबर दो में पिता जी','makaan nambar do mein pita ji',[['house',0,0,84],['father',54,54,62]],'चाय तैयार सै, आ जाओ!','Chaay taiyaar sai, aa jaao!'],
+[22,'मछली ने पार्किंग में नाव खड़ी की','machhli ne parking mein naav khadi ki',[['fish',0,0,76],['parking',54,50,62]],'पुलिस बोली: यो तो पानी मैं लगाओ!','Police boli: yo to paani main lagaao!'],
 ];

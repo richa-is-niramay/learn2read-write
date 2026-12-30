@@ -65,7 +65,7 @@ test('every card uses only letters taught by its lesson, known pictures, and mat
   const box = { self: {} }; vm.runInNewContext(read('js/cards.js'), box);
   const app = read('js/app.js'), pics = new Set([...app.matchAll(/^([a-z]+):`<svg/gm)].map(m => m[1]));
   const taught = { 1: 'कघबमस', 2: 'ाचतलरय', 3: 'नपदख', 4: 'जहगवआ', 5: 'टडिी', 6: 'ुूशफ', 7: 'भछेैं', 8: 'थधोौ', 10: '्ठढअ', 12: 'झष\u093cएऋ', 16: 'इृ' };
-  const whole = { केला: 1, मछली: 1, OTP: 5, PIN: 7 }; // met as whole words
+  const whole = { केला: 1, मछली: 1, OTP: 5, PIN: 7, EXP: 13, MRP: 13 }; // met as whole words
   assert.ok(box.self.AKSHAR_CARDS.length <= 500);
   for (const [n, text, ro, pic, hi, hiRo] of box.self.AKSHAR_CARDS) {
     let ok = ''; for (let i = 1; i <= n; i++) ok += taught[i] || '';
