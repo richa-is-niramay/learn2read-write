@@ -1,6 +1,6 @@
 # Technical architecture
 
-_Last updated: 2026-12-29 (service worker `akshar-v25`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
+_Last updated: 2027-01-02 (service worker `akshar-v25`). Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md)._
 
 ## In one picture
 
@@ -116,6 +116,8 @@ All functions use the Web `Request`/`Response` API, run in Mumbai (`bom1`) and s
 ## Hosting
 
 - Vercel project `learn2read-write` (team-true-education), production branch `main`, live at https://learn2read-write.vercel.app.
+- Second address since 2027-01-02: https://learn2read-write.niramay.me serves the same production app. Its DNS is managed in GoDaddy: a `learn2read-write` CNAME to Vercel and a `_vercel` TXT record that proves ownership (keep both).
+- **Do not redirect one address to the other yet.** Progress, consent, the upload key and the installed app are stored per web address, so a redirected learner would start from zero. See [decisions.md](decisions.md).
 - Every push to `main` deploys production. Every pull request gets a preview link behind Vercel login (production has no login).
 - Environment variables: `BLOB_READ_WRITE_TOKEN` (added when the store was connected), `ADMIN_KEY` (sensitive) and `RESULTS_KEY` (sensitive, optional). Values never go in the repository or these docs.
 - Dependencies: only `@vercel/blob` 2.9.0 (with a `zod` override) for the functions. Node 20 or newer.

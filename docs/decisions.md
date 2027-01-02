@@ -2,6 +2,11 @@
 
 _Keep this file current: see [CONTRIBUTING.md](../CONTRIBUTING.md). Add new decisions at the top. Each entry: date, decision, why, and what was rejected._
 
+## 2027-01-02 — A second web address, with no redirect yet
+- **Why:** the owner wants the app on learn2read-write.niramay.me.
+- **Decision:** the new address runs alongside learn2read-write.vercel.app. Existing learners stay on the old one and see no new step.
+- **Rejected for now:** redirecting the old address. Phones store progress, consent and the installed app per address, so existing learners would look new. A redirect first needs a tested way to carry progress across, and the owner's go-ahead.
+
 ## 2026-12-29 — The AI assistant can read results, without names and read-only
 - **Why:** lessons are built daily, but the job building them could not see whether earlier ones were finished or remembered. The owner asked that it see results and adjust the next lessons.
 - **Decision:** a separate route, `GET /api/results`, with its own key. It returns results without names or ids and cannot change anything. The key sits in the cloud environment as a network secret, so the assistant never sees it. `tools/results.mjs` turns the answer into a report and applies the owner's rule: a new set only when all live lessons are finished and the latest finished memory check is at least 4 of 5, otherwise revision. First taps are reported because wrong taps are unlimited and lessons can always be finished by guessing.
